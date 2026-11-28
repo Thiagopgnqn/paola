@@ -6,7 +6,17 @@ export const createOrder = async (req, res, next) => {
     const result = await orderService.createOrder(req.body, userId);
     res.status(201).json(result);
   } catch (error) {
-    if (error.message.includes('not found or inactive') || error.message.includes('Insufficient stock')) {
+    if (
+      error.status === 400 ||
+      error.message.includes('Sin stock') ||
+      error.message.includes('Stock insuficiente') ||
+      error.message.includes('Debés elegir color y talle') ||
+      error.message.includes('Cupón inválido') ||
+      error.message.includes('carrito está vacío') ||
+      error.message.includes('no encontrado') ||
+      error.message.includes('not found or inactive') ||
+      error.message.includes('Insufficient stock')
+    ) {
       return res.status(400).json({ error: error.message });
     }
     next(error);

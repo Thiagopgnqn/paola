@@ -61,10 +61,10 @@ const CountdownTimer = ({
         role="timer"
         aria-live="off"
         aria-label={accessibleLabel}
-        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-full border ${borderClass} bg-surface-elevated text-xs text-content ${className}`}
+        className={`inline-flex items-center gap-2 text-xs text-content ${className}`}
       >
-        <span className="w-2 h-2 rounded-full animate-pulse" style={{ backgroundColor: accentColor }} />
-        <span className="font-mono font-semibold tracking-wider">
+        <span className="w-1.5 h-1.5 rounded-full bg-brand shrink-0" aria-hidden="true" />
+        <span className="font-semibold tabular-nums">
           {days > 0 ? `${days}d ` : ''}
           {pad(hours)}:{pad(minutes)}:{pad(seconds)}
         </span>

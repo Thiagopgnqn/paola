@@ -11,7 +11,7 @@
     "demo:build-data": "npm --prefix frontend run demo:build-data",
     "images:build": "npm --prefix frontend run images:build",
     "images:report": "npm --prefix frontend run images:report",
-    "test": "npx vitest run packages/pricing-engine/ frontend/src/__tests__/smoke.test.jsx",
+    "test": "npx vitest run packages/pricing-engine/ frontend/src/__tests__/",
     "build": "npm --prefix frontend run build",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev"

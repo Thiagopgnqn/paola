@@ -1,7 +1,6 @@
 import React from 'react';
-import BrandLogo from './BrandLogo';
 
-const FootwearMinimalIcon = ({ type = 'default', className = 'w-10 h-10' }) => {
+const FootwearMinimalIcon = ({ type = 'default', className = 'w-11 h-11' }) => {
   const normalized = String(type || '').toLowerCase();
 
   if (normalized.includes('sandal') || normalized.includes('ojota')) {
@@ -11,7 +10,7 @@ const FootwearMinimalIcon = ({ type = 'default', className = 'w-10 h-10' }) => {
         viewBox="0 0 40 40"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.35"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -31,7 +30,7 @@ const FootwearMinimalIcon = ({ type = 'default', className = 'w-10 h-10' }) => {
         viewBox="0 0 40 40"
         fill="none"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.35"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -49,7 +48,7 @@ const FootwearMinimalIcon = ({ type = 'default', className = 'w-10 h-10' }) => {
       viewBox="0 0 40 40"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.35"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -64,36 +63,20 @@ const FootwearMinimalIcon = ({ type = 'default', className = 'w-10 h-10' }) => {
 export const ProductPlaceholder = ({
   categoryName = '',
   label = '',
-  sku = '',
   size = 'md',
-  showLabel = true,
 }) => {
   const iconType = categoryName || label;
+  const iconSize = size === 'lg' ? 'w-14 h-14' : size === 'sm' ? 'w-8 h-8' : 'w-11 h-11';
+
   return (
-    <div className="w-full h-full paola-card-texture bg-surface-elevated flex flex-col items-center justify-center p-4 text-center relative overflow-hidden select-none">
-      <div
-        className="absolute inset-2.5 border border-border rounded-lg pointer-events-none"
-        aria-hidden="true"
+    <div
+      className="w-full h-full bg-surface-placeholder flex items-center justify-center p-4 select-none"
+      aria-hidden="true"
+    >
+      <FootwearMinimalIcon
+        type={iconType}
+        className={`${iconSize} text-content-secondary/50 transition-transform duration-200 ease-out motion-safe:group-hover:scale-105`}
       />
-
-      <div
-        className={`${
-          size === 'sm' ? 'w-10 h-10 mb-1' : 'w-14 h-14 mb-2.5'
-        } rounded-full bg-surface/90 border border-border flex items-center justify-center text-brand shadow-sm transition-transform duration-300 group-hover:scale-105`}
-      >
-        <FootwearMinimalIcon
-          type={iconType}
-          className={size === 'lg' ? 'w-9 h-9' : size === 'sm' ? 'w-5 h-5' : 'w-7 h-7'}
-        />
-      </div>
-
-      {showLabel && <BrandLogo variant="vertical" size="sm" />}
-
-      {showLabel && sku && (
-        <span className="mt-2 px-2 py-0.5 rounded bg-surface/85 border border-border text-[10px] font-mono text-content-secondary tracking-wider">
-          Cód. {sku}
-        </span>
-      )}
     </div>
   );
 };

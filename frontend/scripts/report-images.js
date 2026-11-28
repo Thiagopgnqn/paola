@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { parseCSV, processCatalogRows, slugify } from '../../backend/scripts/catalogParser.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -9,189 +10,155 @@ const rootDir = path.resolve(__dirname, '../..');
 const demoCsvPath = path.resolve(rootDir, 'catalogo_demo.csv');
 const fullCsvPath = path.resolve(rootDir, 'catalogo_paola.csv');
 const manifestPath = path.resolve(__dirname, '../src/api/demo/images-manifest.json');
-const outputProductsDir = path.resolve(__dirname, '../public/images/products');
 const outputBrandDir = path.resolve(__dirname, '../public/images/brand');
 const reportPath = path.resolve(rootDir, 'IMAGENES-PENDIENTES.md');
 
-function parseCsvLine(line) {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
-
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        current += '"';
-        i += 1;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (char === ',' && !inQuotes) {
-      result.push(current.trim());
-      current = '';
-    } else {
-      current += char;
-    }
+function loadAvailableProductKeys() {
+  if (!fs.existsSync(manifestPath)) return new Set();
+  try {
+    const data = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+    const products = data?.products || {};
+    return new Set(Object.keys(products).map((k) => k.toLowerCase()));
+  } catch {
+    return new Set();
   }
-  result.push(current.trim());
-  return result;
 }
 
-function parseCsv(content) {
-  const clean = content.replace(/^\uFEFF/, '');
-  const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
-  const headers = parseCsvLine(lines[0]);
-  return lines.slice(1).map((line, index) => {
-    const values = parseCsvLine(line);
-    const row = { _rowNumber: index + 2 };
-    headers.forEach((h, i) => {
-      row[h] = values[i] !== undefined ? values[i] : '';
-    });
-    return row;
-  });
-}
-
-function formatVariantSummary(row) {
-  const parts = [
-    row.variante_tipo,
-    row.variante_talle ? `Talle ${row.variante_talle}` : null,
-    row.variante_color,
-    row.variante_sabor_aroma,
-    row.variante_volumen_medida,
-  ].filter(Boolean);
-  return parts.length > 0 ? parts.join(' • ') : 'Única (Producto base)';
-}
-
-function assignNormalizedSkus(rows, autoPrefix) {
-  const usedSkus = new Set();
-  let autoCounter = 1;
-
-  return rows.map((row) => {
-    const raw = (row.sku || '').trim();
-    let finalSku = raw;
-
-    if (!finalSku) {
-      while (true) {
-        const candidate = `${autoPrefix}-${String(autoCounter++).padStart(4, '0')}`;
-        if (!usedSkus.has(candidate)) {
-          usedSkus.add(candidate);
-          finalSku = candidate;
-          break;
-        }
-      }
-    } else if (!usedSkus.has(finalSku)) {
-      usedSkus.add(finalSku);
-    } else {
-      let suffix = 2;
-      while (usedSkus.has(`${finalSku}-${suffix}`)) {
-        suffix += 1;
-      }
-      finalSku = `${finalSku}-${suffix}`;
-      usedSkus.add(finalSku);
-    }
-
+function buildModelColorTable(csvPath, availableKeys, defaultPrefix) {
+  if (!fs.existsSync(csvPath)) {
     return {
-      ...row,
-      resolvedSku: finalSku,
+      lines: ['| - | - | - | - | - | Sin archivo CSV |'],
+      withDirectColorCount: 0,
+      withFallbackCount: 0,
+      missingRows: [],
+      totalCombos: 0,
     };
-  });
-}
-
-function loadAvailableProductSkus() {
-  const available = new Set();
-  if (fs.existsSync(manifestPath)) {
-    try {
-      const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-      Object.keys(manifest.products || {}).forEach((k) => available.add(k));
-    } catch {
-      // ignore
-    }
   }
-  if (fs.existsSync(outputProductsDir)) {
-    for (const file of fs.readdirSync(outputProductsDir)) {
-      if (file.endsWith('.webp') && !file.endsWith('-thumb.webp')) {
-        available.add(path.parse(file).name);
+
+  const rawRows = parseCSV(fs.readFileSync(csvPath, 'utf-8'));
+  const { products } = processCatalogRows(rawRows, { autoPrefix: defaultPrefix });
+
+  const combos = [];
+  const seenCombos = new Set();
+
+  for (const product of products) {
+    const colorMap = new Map();
+    for (const v of product.variants) {
+      const color = (v.color || '').trim();
+      const colorSlug = slugify(color || 'unico');
+      const key = `${product.sku}::${colorSlug}`;
+      if (!colorMap.has(key)) {
+        colorMap.set(key, {
+          skuBase: product.sku,
+          nombre: product.name,
+          color: color || 'Sin color',
+          colorSlug,
+          sizes: [],
+        });
+      }
+      colorMap.get(key).sizes.push(v.size);
+    }
+
+    for (const combo of colorMap.values()) {
+      const dedupKey = `${combo.skuBase}::${combo.colorSlug}`;
+      if (!seenCombos.has(dedupKey)) {
+        seenCombos.add(dedupKey);
+        combos.push(combo);
       }
     }
   }
-  return available;
-}
 
-function buildTableRows(rows, availableSkus) {
-  // Mapear también por grupo si alguna variante del mismo grupo o el SKU base tiene foto
-  const groupHasPhoto = new Map();
-  for (const r of rows) {
-    if (availableSkus.has(r.resolvedSku) || (r.sku && availableSkus.has(r.sku.trim()))) {
-      groupHasPhoto.set(r.grupo || r.nombre, r.resolvedSku);
+  let withDirectColorCount = 0;
+  let withFallbackCount = 0;
+  const missingRows = [];
+
+  const lines = combos.map((combo, idx) => {
+    const colorKey = `${combo.skuBase}-${combo.colorSlug}`;
+    const baseKey = combo.skuBase;
+    const hasColorPhoto = availableKeys.has(colorKey.toLowerCase());
+    const hasBasePhoto = availableKeys.has(baseKey.toLowerCase());
+
+    let status;
+    if (hasColorPhoto) {
+      withDirectColorCount += 1;
+      status = '✅ Foto propia del color';
+    } else if (hasBasePhoto) {
+      withFallbackCount += 1;
+      status = `🟡 Usa foto base (\`${baseKey}.jpg\`) — falta foto de color`;
+      missingRows.push({
+        skuBase: combo.skuBase,
+        nombre: combo.nombre,
+        color: combo.color,
+        expectedFile: `${colorKey}.jpg`,
+      });
+    } else {
+      status = '⏳ Sin foto (usa Placeholder)';
+      missingRows.push({
+        skuBase: combo.skuBase,
+        nombre: combo.nombre,
+        color: combo.color,
+        expectedFile: `${colorKey}.jpg`,
+      });
     }
-  }
 
-  let withPhotoCount = 0;
-  const lines = rows.map((r, idx) => {
-    const sku = r.resolvedSku;
-    const rawSku = (r.sku || '').trim();
-    const hasDirect = availableSkus.has(sku) || (rawSku && availableSkus.has(rawSku));
-    const fallbackGroupSku = groupHasPhoto.get(r.grupo || r.nombre);
-    const hasPhoto = hasDirect || Boolean(fallbackGroupSku);
+    const sizesSummary =
+      combo.sizes.length > 0 ? `${combo.sizes[0]}–${combo.sizes[combo.sizes.length - 1]} (${combo.sizes.length})` : '-';
 
-    if (hasPhoto) withPhotoCount += 1;
-
-    const status = hasDirect
-      ? '✅ Con foto'
-      : fallbackGroupSku
-      ? `✅ Con foto (hereda ${fallbackGroupSku})`
-      : '⏳ Sin foto';
-
-    const expectedFile = `${sku}.jpg / .png / .webp`;
-    const groupOrName = (r.grupo || r.nombre || '').replace(/\|/g, '/');
-    const variantText = formatVariantSummary(r).replace(/\|/g, '/');
-
-    return `| ${idx + 1} | \`${sku}\` | ${groupOrName} | ${variantText} | \`images-source/products/${expectedFile}\` | ${status} |`;
+    return `| ${idx + 1} | \`${combo.skuBase}\` | ${combo.nombre} | ${combo.color} (${sizesSummary}) | \`images-source/products/${colorKey}.jpg\` | ${status} |`;
   });
 
-  return { lines, withPhotoCount, totalCount: rows.length };
+  return {
+    lines: lines.length > 0 ? lines : ['| - | - | - | - | - | Sin filas válidas |'],
+    withDirectColorCount,
+    withFallbackCount,
+    missingRows,
+    totalCombos: combos.length,
+  };
 }
 
 function generateReport() {
-  const availableSkus = loadAvailableProductSkus();
+  const availableKeys = loadAvailableProductKeys();
 
-  const demoRowsRaw = fs.existsSync(demoCsvPath)
-    ? parseCsv(fs.readFileSync(demoCsvPath, 'utf-8'))
-    : [];
-  const fullRowsRaw = fs.existsSync(fullCsvPath)
-    ? parseCsv(fs.readFileSync(fullCsvPath, 'utf-8'))
-    : [];
-
-  const demoRows = assignNormalizedSkus(demoRowsRaw, 'DEMO');
-  const fullRows = assignNormalizedSkus(fullRowsRaw, 'PAO');
-
-  const demoTable = buildTableRows(demoRows, availableSkus);
-  const fullTable = buildTableRows(fullRows, availableSkus);
+  const demoTable = buildModelColorTable(demoCsvPath, availableKeys, 'DEMO');
+  const fullTable = buildModelColorTable(fullCsvPath, availableKeys, 'PAO');
 
   const hasHero = fs.existsSync(path.join(outputBrandDir, 'hero.webp'));
   const hasHeroMobile = fs.existsSync(path.join(outputBrandDir, 'hero-mobile.webp'));
   const hasAbout = fs.existsSync(path.join(outputBrandDir, 'about.webp'));
   const hasOg = fs.existsSync(path.join(outputBrandDir, 'og-image.png'));
 
-  const md = `# Reporte de Imágenes de Productos y Marca — Paola Calzados
+  const missingSummaryList = (missing) =>
+    missing.length === 0
+      ? '- 🎉 Todas las combinaciones modelo + color tienen su propia foto cargada.'
+      : missing
+          .map(
+            (m) =>
+              `- **${m.nombre}** (\`${m.skuBase}\`) — Color **${m.color}** → guardar como \`images-source/products/${m.expectedFile}\``
+          )
+          .join('\n');
+
+  const md = `# Reporte de Imágenes por Modelo y Color — Paola Calzados
 
 Generado automáticamente mediante \`npm run images:report\`.
 
 ---
 
-## Cómo Cargar Nuevas Imágenes de Productos
+## Cómo Cargar Imágenes por Modelo y Color
 
-1. Guardá las fotos originales en la carpeta \`images-source/products/\` usando como nombre de archivo el **SKU exacto** del producto o variante que figura en las tablas de abajo:
-   - Ejemplo imagen principal: \`ZAP-URB-01B.jpg\`, \`SAN-BAJ-01N.png\`, \`MUJ-BOT-01N.webp\`
-   - Ejemplo galería adicional (opcional): \`ZAP-URB-01B-2.jpg\`, \`ZAP-URB-01B-3.jpg\`
-2. Ejecutá en la terminal:
+1. Guardá las fotos originales en \`images-source/products/\` siguiendo esta convención:
+   - **Foto por color (recomendada):** \`{sku_base}-{colorslug}.jpg\` — Ej: \`SAN01-negro.jpg\`, \`MUJ01-fucsia.jpg\`, \`HOM02-azul-marino.webp\`
+   - **Galería adicional del mismo color:** \`{sku_base}-{colorslug}-2.jpg\`, \`{sku_base}-{colorslug}-3.jpg\` (hasta \`-12\`)
+   - **Foto genérica de respaldo del modelo:** \`{sku_base}.jpg\` — Ej: \`SAN01.jpg\`
+2. Orden de resolución automático en la tienda:
+   1. Foto específica por SKU de variante (si existiera, compatibilidad)
+   2. Foto del **color** elegido (\`{sku_base}-{colorslug}\`) — al cambiar de color en la ficha cambia la foto; los talles mantienen la misma foto
+   3. Foto genérica del modelo (\`{sku_base}\`)
+   4. \`ProductPlaceholder\` de Paola Calzados
+3. Ejecutá en la terminal:
    \`\`\`bash
    npm run images:build
    npm run images:report
    \`\`\`
-3. El script \`images:build\` convierte cada imagen a WebP en \`frontend/public/images/products/{SKU}.webp\` (\`800 px\`) y \`{SKU}-thumb.webp\` (\`400 px\`), y actualiza \`frontend/src/api/demo/images-manifest.json\`.
-4. Si un producto tiene variantes (por ejemplo distintos colores) y subís la foto de cada SKU de variante (\`ZAP-URB-01B.jpg\`, \`ZAP-URB-01N.jpg\`), la ficha de producto cambia automáticamente la foto al elegir esa variante. Si solo subís la foto de una variante o del SKU del producto, todas las demás variantes usan esa foto como respaldo. Cuando un producto no tiene foto cargada, la tienda muestra automáticamente el \`ProductPlaceholder\` de Paola Calzados.
 
 ---
 
@@ -206,32 +173,40 @@ Generado automáticamente mediante \`npm run images:report\`.
 
 ---
 
-## 2. Catálogo de Demostración (\`catalogo_demo.csv\`)
+## 2. Catálogo Principal (\`catalogo_paola.csv\`) — Combinaciones Modelo × Color
 
-- **Total de filas (productos/variantes):** ${demoTable.totalCount}
-- **Con foto:** ${demoTable.withPhotoCount}
-- **Sin foto (usan \`ProductPlaceholder\`):** ${demoTable.totalCount - demoTable.withPhotoCount}
+- **Total de combinaciones modelo/color:** ${fullTable.totalCombos}
+- **Con foto propia del color:** ${fullTable.withDirectColorCount}
+- **Con foto base de respaldo:** ${fullTable.withFallbackCount}
+- **Sin foto propia del color (pendientes):** ${fullTable.missingRows.length}
 
-| # | SKU | Producto / Grupo | Variante | Archivo Esperado | Estado |
-|---|-----|------------------|----------|------------------|--------|
-${demoTable.lines.join('\n')}
+| # | SKU Base | Modelo | Color (Talles) | Archivo Esperado | Estado |
+|---|----------|--------|----------------|------------------|--------|
+${fullTable.lines.join('\n')}
+
+### Pendientes en \`catalogo_paola.csv\`
+${missingSummaryList(fullTable.missingRows)}
 
 ---
 
-## 3. Catálogo Principal (\`catalogo_paola.csv\`)
+## 3. Catálogo de Demostración (\`catalogo_demo.csv\`) — Combinaciones Modelo × Color
 
-- **Total de filas (productos/variantes):** ${fullTable.totalCount}
-- **Con foto:** ${fullTable.withPhotoCount}
-- **Sin foto (usan \`ProductPlaceholder\`):** ${fullTable.totalCount - fullTable.withPhotoCount}
+- **Total de combinaciones modelo/color:** ${demoTable.totalCombos}
+- **Con foto propia del color:** ${demoTable.withDirectColorCount}
+- **Con foto base de respaldo:** ${demoTable.withFallbackCount}
+- **Sin foto propia del color (pendientes):** ${demoTable.missingRows.length}
 
-| # | SKU | Producto / Grupo | Variante | Archivo Esperado | Estado |
-|---|-----|------------------|----------|------------------|--------|
-${fullTable.lines.join('\n')}
+| # | SKU Base | Modelo | Color (Talles) | Archivo Esperado | Estado |
+|---|----------|--------|----------------|------------------|--------|
+${demoTable.lines.join('\n')}
+
+### Pendientes en \`catalogo_demo.csv\`
+${missingSummaryList(demoTable.missingRows)}
 `;
 
   fs.writeFileSync(reportPath, md, 'utf-8');
   console.log(
-    `[images:report] Reporte generado en ${reportPath} — Demo: ${demoTable.withPhotoCount}/${demoTable.totalCount} con foto | Completo: ${fullTable.withPhotoCount}/${fullTable.totalCount} con foto.`
+    `[images:report] Reporte generado en ${reportPath} — Principal: ${fullTable.withDirectColorCount}/${fullTable.totalCombos} | Demo: ${demoTable.withDirectColorCount}/${demoTable.totalCombos} combinaciones modelo/color con foto.`
   );
 }
 

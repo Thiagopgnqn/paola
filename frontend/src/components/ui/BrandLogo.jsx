@@ -48,7 +48,7 @@ const BrandLogo = ({
           Paola
         </span>
         <span
-          className={`font-display font-bold uppercase leading-none mt-1 ${s.bold} ${boldColor}`}
+          className={`font-display font-semibold uppercase leading-none mt-1 ${s.bold} ${boldColor}`}
         >
           Calzados
         </span>
@@ -70,7 +70,7 @@ const BrandLogo = ({
         <span className={`font-script leading-none ${s.script} ${scriptColor}`}>
           Paola
         </span>
-        <span className={`font-display font-bold uppercase leading-none ${s.bold} ${boldColor}`}>
+        <span className={`font-display font-semibold uppercase leading-none ${s.bold} ${boldColor}`}>
           Calzados
         </span>
       </div>

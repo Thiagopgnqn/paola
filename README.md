@@ -95,11 +95,17 @@ npm run dev:frontend
    ```
 2. Copiá `.env.example` a `.env` en `backend/` (o raíz según tu configuración) y completá los valores reales.
 3. Aplicá migraciones y datos iniciales:
-   ```bash
-   npm --prefix backend run prisma:generate
-   npm --prefix backend run prisma:migrate
-   npm --prefix backend run prisma:seed
-   ```
+   - En un entorno nuevo:
+     ```bash
+     npm --prefix backend run prisma:generate
+     npx --prefix backend prisma migrate deploy
+     npm --prefix backend run prisma:seed
+     ```
+   - Si ya tenés una base PostgreSQL con datos de Fase 1, ejecutá **solo** `migrate deploy` (nunca `migrate reset`):
+     ```bash
+     npx --prefix backend prisma migrate deploy
+     npm --prefix backend run prisma:generate
+     ```
 4. Levantá backend y frontend:
    ```bash
    npm run dev:backend
@@ -152,10 +158,17 @@ npm run dev:frontend
 
 ## Cómo Pasar a Producción
 
-1. Completar los archivos `catalogo_paola.csv` con los productos reales y cargar las fotos por SKU en `images-source/products/`.
-2. Definir todas las variables de entorno en el servidor (`DATABASE_URL`, `JWT_*`, `CLOUDINARY_*`, `WHATSAPP_PHONE`, `FRONTEND_URL`).
-3. Ejecutar `npm run import:catalog`, `npm run images:build` y desplegar `frontend` con `VITE_DEMO_MODE=false`.
-4. Confirmar y reemplazar todos los placeholders listados abajo antes de publicar la tienda.
+1. Completar `catalogo_paola.csv` usando el formato de **12 columnas por modelo + color** (`categoria, subcategoria, sku_base, nombre, descripcion, color, talles, stock_por_talle, precio_minorista_ars, precio_mayorista_ars, estado, nota`):
+   - `talles` acepta rangos (`35-40`), listas (`35,36,38`) o talles con stock individual (`35:3,36:5,37:2`).
+   - Las filas con el mismo `sku_base` y distinto `color` se agrupan en un único modelo (`Product`) con variantes `color × talle` (`{sku_base}-{colorslug}-{talle}`).
+   - `Product.stock` es un campo derivado (suma del stock de variantes activas).
+2. Cargar las fotos en `images-source/products/` usando la convención por modelo y color:
+   - **Por color (recomendada):** `{sku_base}-{colorslug}.jpg` (ej. `SAN01-negro.jpg`, galería `{sku_base}-{colorslug}-2.jpg` hasta `-12`).
+   - **Respaldo general del modelo:** `{sku_base}.jpg`.
+   - Prioridad de resolución: SKU de variante → `{sku_base}-{colorslug}` → `{sku_base}` → `ProductPlaceholder`.
+3. Definir todas las variables de entorno en el servidor (`DATABASE_URL`, `JWT_*`, `CLOUDINARY_*`, `WHATSAPP_PHONE`, `FRONTEND_URL`).
+4. Ejecutar `npx --prefix backend prisma migrate deploy`, `npm run import:catalog`, `npm run images:build`, `npm run images:report` y desplegar `frontend` con `VITE_DEMO_MODE=false`.
+5. Confirmar y reemplazar todos los placeholders listados abajo antes de publicar la tienda.
 
 ---
 
@@ -163,6 +176,7 @@ npm run dev:frontend
 
 Antes de salir a producción es necesario pedirle a Paola estos datos para reemplazar los corchetes en [frontend/src/config/theme.js](frontend/src/config/theme.js), `.env` y textos legales:
 
+- **`[MEDIDAS A CONFIRMAR CON PAOLA]`** (`themeConfig.sizeGuide.placeholderNotice`): mientras este placeholder esté presente, `/guia-de-talles` oculta las tablas numéricas de equivalencias y muestra solo las instrucciones para medir el pie + el botón de consulta por WhatsApp. Al cargar las medidas oficiales y quitar los corchetes se habilita la tabla automáticamente.
 - **`[WHATSAPP]`** (`WHATSAPP_PHONE` y `VITE_DEMO_WHATSAPP`): número oficial de WhatsApp de pedidos (actualmente usa `5493510000000` marcado como TEST en modo demo).
 - **`[EMAIL]`**: casilla oficial de contacto y atención al cliente.
 - **`[DIRECCIÓN DEL LOCAL]`**: dirección física o punto de retiro en Córdoba (si corresponde mostrarla).

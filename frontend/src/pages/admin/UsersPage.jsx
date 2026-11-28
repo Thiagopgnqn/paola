@@ -107,14 +107,11 @@ const UsersPage = () => {
   return (
     <div className="space-y-6">
       <div className="pb-5 border-b border-border">
-        <span className="text-[10px] uppercase tracking-widest text-brand-deep font-semibold">
-          Cuentas &bull; Clientes
-        </span>
-        <h1 className="font-display text-2xl uppercase tracking-wider text-content mt-0.5">
-          Gestión de Usuarios
+        <h1 className="text-2xl font-semibold text-content">
+          Usuarios
         </h1>
-        <p className="text-xs text-content-secondary mt-0.5">
-          Administrá clientes registrados, asigná roles y permisos de acceso al sistema.
+        <p className="text-sm text-content-secondary mt-0.5">
+          Clientes registrados, roles y permisos de acceso.
         </p>
       </div>
 

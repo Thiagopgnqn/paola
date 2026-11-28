@@ -1,160 +1,377 @@
 {
   "categories": [
     {
-      "id": "cat_zapatillas",
-      "name": "Zapatillas",
-      "slug": "zapatillas",
+      "id": "cat_mujer",
+      "name": "Mujer",
+      "slug": "mujer",
       "parentId": null,
       "order": 1,
       "children": [
         {
-          "id": "cat_zapatillas-urbanas",
-          "name": "Urbanas",
-          "slug": "zapatillas-urbanas",
-          "parentId": "cat_zapatillas",
-          "order": 1
+          "id": "sub_mujer-zapatillas",
+          "name": "Zapatillas",
+          "slug": "mujer-zapatillas",
+          "parentId": "cat_mujer",
+          "order": 1,
+          "parent": {
+            "id": "cat_mujer",
+            "name": "Mujer",
+            "slug": "mujer"
+          },
+          "children": []
         }
       ]
     },
     {
-      "id": "cat_zapatillas-urbanas",
-      "name": "Urbanas",
-      "slug": "zapatillas-urbanas",
-      "parentId": "cat_zapatillas",
+      "id": "sub_mujer-zapatillas",
+      "name": "Zapatillas",
+      "slug": "mujer-zapatillas",
+      "parentId": "cat_mujer",
       "order": 1,
       "parent": {
-        "id": "cat_zapatillas",
-        "name": "Zapatillas",
-        "slug": "zapatillas"
+        "id": "cat_mujer",
+        "name": "Mujer",
+        "slug": "mujer"
       },
       "children": []
     },
     {
-      "id": "cat_sandalias",
-      "name": "Sandalias",
-      "slug": "sandalias",
+      "id": "cat_ninas",
+      "name": "Niñas",
+      "slug": "ninas",
       "parentId": null,
       "order": 2,
       "children": [
         {
-          "id": "cat_sandalias-sandalias-bajas",
-          "name": "Sandalias bajas",
-          "slug": "sandalias-sandalias-bajas",
-          "parentId": "cat_sandalias",
-          "order": 2
+          "id": "sub_ninas-sandalias",
+          "name": "Sandalias",
+          "slug": "ninas-sandalias",
+          "parentId": "cat_ninas",
+          "order": 2,
+          "parent": {
+            "id": "cat_ninas",
+            "name": "Niñas",
+            "slug": "ninas"
+          },
+          "children": []
         }
       ]
     },
     {
-      "id": "cat_sandalias-sandalias-bajas",
-      "name": "Sandalias bajas",
-      "slug": "sandalias-sandalias-bajas",
-      "parentId": "cat_sandalias",
+      "id": "sub_ninas-sandalias",
+      "name": "Sandalias",
+      "slug": "ninas-sandalias",
+      "parentId": "cat_ninas",
       "order": 2,
       "parent": {
-        "id": "cat_sandalias",
-        "name": "Sandalias",
-        "slug": "sandalias"
+        "id": "cat_ninas",
+        "name": "Niñas",
+        "slug": "ninas"
       },
       "children": []
     }
   ],
   "products": [
     {
-      "id": "prod_0001_zapatilla-urbana-modelo-",
-      "name": "Zapatilla Urbana Modelo Base",
+      "id": "prod_0001_pao01",
+      "name": "Zapatilla Urbana Ejemplo",
       "description": "Modelo de ejemplo genérico disponible para venta por mayor y menor.",
-      "sku": "GRP-ZAPATILLA-URBANA-MODELO-",
+      "sku": "PAO01",
       "price": 25000,
-      "transferPrice": null,
-      "stock": 0,
+      "wholesalePrice": 19500,
+      "transferPrice": 22500,
+      "stock": 31,
       "imageUrl": null,
       "badge": null,
       "brand": "Paola Calzados",
-      "categoryId": "cat_zapatillas-urbanas",
+      "categoryId": "sub_mujer-zapatillas",
       "active": true,
       "soldCount": 0,
-      "createdAt": "2026-11-24T21:25:23.516Z",
-      "updatedAt": "2026-11-24T21:25:23.518Z",
+      "createdAt": "2026-11-24T20:58:48.294Z",
+      "updatedAt": "2026-11-24T21:58:48.301Z",
       "category": {
-        "id": "cat_zapatillas-urbanas",
-        "name": "Urbanas",
-        "slug": "zapatillas-urbanas",
-        "parentId": "cat_zapatillas",
+        "id": "sub_mujer-zapatillas",
+        "name": "Zapatillas",
+        "slug": "mujer-zapatillas",
+        "parentId": "cat_mujer",
         "parent": {
-          "id": "cat_zapatillas",
-          "name": "Zapatillas",
-          "slug": "zapatillas"
+          "id": "cat_mujer",
+          "name": "Mujer",
+          "slug": "mujer"
         }
       },
       "variants": [
         {
-          "id": "var_prod_0001_zapatilla-urbana-modelo-_1",
-          "productId": "prod_0001_zapatilla-urbana-modelo-",
-          "sku": "PAO-EJ-001",
-          "type": null,
-          "size": null,
+          "id": "var_0001",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-35",
           "color": "Blanco",
-          "flavor": null,
-          "volume": null,
+          "size": "35",
           "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0002",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-36",
+          "color": "Blanco",
+          "size": "36",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0003",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-37",
+          "color": "Blanco",
+          "size": "37",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0004",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-38",
+          "color": "Blanco",
+          "size": "38",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0005",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-39",
+          "color": "Blanco",
+          "size": "39",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0006",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-blanco-40",
+          "color": "Blanco",
+          "size": "40",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0007",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-35",
+          "color": "Negro",
+          "size": "35",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0008",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-36",
+          "color": "Negro",
+          "size": "36",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 3,
+          "active": true
+        },
+        {
+          "id": "var_0009",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-37",
+          "color": "Negro",
+          "size": "37",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0010",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-38",
+          "color": "Negro",
+          "size": "38",
+          "price": 25000,
+          "wholesalePrice": 19500,
+          "stock": 4,
+          "active": true
+        },
+        {
+          "id": "var_0011",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-39",
+          "color": "Negro",
+          "size": "39",
+          "price": 25000,
+          "wholesalePrice": 19500,
           "stock": 0,
           "active": true
         },
         {
-          "id": "var_prod_0001_zapatilla-urbana-modelo-_2",
-          "productId": "prod_0001_zapatilla-urbana-modelo-",
-          "sku": "PAO-EJ-002",
-          "type": null,
-          "size": null,
+          "id": "var_0012",
+          "productId": "prod_0001_pao01",
+          "sku": "PAO01-negro-40",
           "color": "Negro",
-          "flavor": null,
-          "volume": null,
+          "size": "40",
           "price": 25000,
-          "stock": 0,
+          "wholesalePrice": 19500,
+          "stock": 2,
           "active": true
         }
       ]
     },
     {
-      "id": "prod_0002_sandalia-faja-ejemplo-ro",
-      "name": "Sandalia Faja Ejemplo Rosa",
-      "description": "Modelo de ejemplo genérico disponible para venta por mayor y menor.",
-      "sku": "PAO-EJ-003",
+      "id": "prod_0002_pao02",
+      "name": "Sandalia Faja Ejemplo",
+      "description": "Sandalia liviana con fajas regulables. Disponible por mayor y menor.",
+      "sku": "PAO02",
       "price": 18000,
-      "transferPrice": null,
-      "stock": 0,
+      "wholesalePrice": 14000,
+      "transferPrice": 16200,
+      "stock": 20,
       "imageUrl": null,
       "badge": null,
       "brand": "Paola Calzados",
-      "categoryId": "cat_sandalias-sandalias-bajas",
+      "categoryId": "sub_ninas-sandalias",
       "active": true,
       "soldCount": 0,
-      "createdAt": "2026-11-24T21:25:23.518Z",
-      "updatedAt": "2026-11-24T21:25:23.518Z",
+      "createdAt": "2026-11-24T19:58:48.301Z",
+      "updatedAt": "2026-11-24T21:58:48.301Z",
       "category": {
-        "id": "cat_sandalias-sandalias-bajas",
-        "name": "Sandalias bajas",
-        "slug": "sandalias-sandalias-bajas",
-        "parentId": "cat_sandalias",
+        "id": "sub_ninas-sandalias",
+        "name": "Sandalias",
+        "slug": "ninas-sandalias",
+        "parentId": "cat_ninas",
         "parent": {
-          "id": "cat_sandalias",
-          "name": "Sandalias",
-          "slug": "sandalias"
+          "id": "cat_ninas",
+          "name": "Niñas",
+          "slug": "ninas"
         }
       },
       "variants": [
         {
-          "id": "var_prod_0002_sandalia-faja-ejemplo-ro_1",
-          "productId": "prod_0002_sandalia-faja-ejemplo-ro",
-          "sku": "PAO-EJ-003",
-          "type": null,
-          "size": null,
-          "color": "Rosa",
-          "flavor": null,
-          "volume": null,
+          "id": "var_0013",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-25",
+          "color": "Fucsia",
+          "size": "25",
           "price": 18000,
-          "stock": 0,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0014",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-26",
+          "color": "Fucsia",
+          "size": "26",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0015",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-27",
+          "color": "Fucsia",
+          "size": "27",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0016",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-28",
+          "color": "Fucsia",
+          "size": "28",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0017",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-29",
+          "color": "Fucsia",
+          "size": "29",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0018",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-30",
+          "color": "Fucsia",
+          "size": "30",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0019",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-31",
+          "color": "Fucsia",
+          "size": "31",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0020",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-32",
+          "color": "Fucsia",
+          "size": "32",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0021",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-33",
+          "color": "Fucsia",
+          "size": "33",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
+          "active": true
+        },
+        {
+          "id": "var_0022",
+          "productId": "prod_0002_pao02",
+          "sku": "PAO02-fucsia-34",
+          "color": "Fucsia",
+          "size": "34",
+          "price": 18000,
+          "wholesalePrice": 14000,
+          "stock": 2,
           "active": true
         }
       ]
@@ -162,52 +379,242 @@
   ],
   "priceHistory": [
     {
-      "id": "ph_prod_0001_zapatilla-urbana-modelo-_base",
-      "productId": "prod_0001_zapatilla-urbana-modelo-",
+      "id": "ph_prod_0001_pao01_base",
+      "productId": "prod_0001_pao01",
       "variantId": null,
       "oldPrice": 25000,
       "newPrice": 25000,
-      "changedAt": "2026-11-24T21:25:23.518Z",
+      "changedAt": "2026-11-24T21:58:48.301Z",
       "changedBy": "CATALOG_SNAPSHOT",
       "reason": "CATALOG_SNAPSHOT_INITIAL"
     },
     {
-      "id": "ph_var_prod_0001_zapatilla-urbana-modelo-_1",
-      "productId": "prod_0001_zapatilla-urbana-modelo-",
-      "variantId": "var_prod_0001_zapatilla-urbana-modelo-_1",
+      "id": "ph_var_0001",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0001",
       "oldPrice": 25000,
       "newPrice": 25000,
-      "changedAt": "2026-11-24T21:25:23.518Z",
+      "changedAt": "2026-11-24T21:58:48.301Z",
       "changedBy": "CATALOG_SNAPSHOT",
       "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
     },
     {
-      "id": "ph_var_prod_0001_zapatilla-urbana-modelo-_2",
-      "productId": "prod_0001_zapatilla-urbana-modelo-",
-      "variantId": "var_prod_0001_zapatilla-urbana-modelo-_2",
+      "id": "ph_var_0002",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0002",
       "oldPrice": 25000,
       "newPrice": 25000,
-      "changedAt": "2026-11-24T21:25:23.518Z",
+      "changedAt": "2026-11-24T21:58:48.301Z",
       "changedBy": "CATALOG_SNAPSHOT",
       "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
     },
     {
-      "id": "ph_prod_0002_sandalia-faja-ejemplo-ro_base",
-      "productId": "prod_0002_sandalia-faja-ejemplo-ro",
+      "id": "ph_var_0003",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0003",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0004",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0004",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0005",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0005",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0006",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0006",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0007",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0007",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0008",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0008",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0009",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0009",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0010",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0010",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0011",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0011",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0012",
+      "productId": "prod_0001_pao01",
+      "variantId": "var_0012",
+      "oldPrice": 25000,
+      "newPrice": 25000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_prod_0002_pao02_base",
+      "productId": "prod_0002_pao02",
       "variantId": null,
       "oldPrice": 18000,
       "newPrice": 18000,
-      "changedAt": "2026-11-24T21:25:23.518Z",
+      "changedAt": "2026-11-24T21:58:48.301Z",
       "changedBy": "CATALOG_SNAPSHOT",
       "reason": "CATALOG_SNAPSHOT_INITIAL"
     },
     {
-      "id": "ph_var_prod_0002_sandalia-faja-ejemplo-ro_1",
-      "productId": "prod_0002_sandalia-faja-ejemplo-ro",
-      "variantId": "var_prod_0002_sandalia-faja-ejemplo-ro_1",
+      "id": "ph_var_0013",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0013",
       "oldPrice": 18000,
       "newPrice": 18000,
-      "changedAt": "2026-11-24T21:25:23.518Z",
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0014",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0014",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0015",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0015",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0016",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0016",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0017",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0017",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0018",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0018",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0019",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0019",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0020",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0020",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0021",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0021",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
+      "changedBy": "CATALOG_SNAPSHOT",
+      "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
+    },
+    {
+      "id": "ph_var_0022",
+      "productId": "prod_0002_pao02",
+      "variantId": "var_0022",
+      "oldPrice": 18000,
+      "newPrice": 18000,
+      "changedAt": "2026-11-24T21:58:48.301Z",
       "changedBy": "CATALOG_SNAPSHOT",
       "reason": "CATALOG_SNAPSHOT_VARIANT_INITIAL"
     }

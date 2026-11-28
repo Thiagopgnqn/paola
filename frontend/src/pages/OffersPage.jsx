@@ -12,6 +12,7 @@ import {
   FiTruck,
 } from 'react-icons/fi';
 import themeConfig from '../config/theme';
+import { cleanPublicText } from '../utils/placeholders';
 
 const CATEGORY_TABS = [
   { id: 'all', label: 'Todas las ofertas' },
@@ -81,7 +82,12 @@ const OffersPage = () => {
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <span className="px-3 py-1.5 rounded-md bg-surface border border-border text-content font-medium inline-flex items-center gap-1.5">
                 <FiTruck className="text-brand-deep" />
-                <span>Envíos en {themeConfig.contact.deliveryZone}</span>
+                <span>
+                  {cleanPublicText(
+                    themeConfig.contact.deliveryZone,
+                    'Envíos a coordinar por WhatsApp'
+                  )}
+                </span>
               </span>
               <span className="px-3 py-1.5 rounded-md bg-surface border border-border text-status-success font-semibold inline-flex items-center gap-1.5">
                 <FiPercent />

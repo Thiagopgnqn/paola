@@ -1,10 +1,95 @@
 {
-  "generatedAt": "2026-11-24T21:25:53.924Z",
+  "generatedAt": "2026-11-28T21:14:24.088Z",
   "brand": {
-    "hero": null,
+    "hero": "/images/brand/hero.webp",
     "heroMobile": null,
+    "category-mujer": null,
+    "category-hombre": null,
+    "category-ninas": null,
+    "category-ninos": null,
     "about": null,
     "ogImage": "/images/brand/og-image.png"
   },
-  "products": {}
+  "products": {
+    "HOM01-negro.jpg": {
+      "main": "/images/products/HOM01-negro.jpg.webp",
+      "thumb": "/images/products/HOM01-negro.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/HOM01-negro.jpg.webp",
+          "thumb": "/images/products/HOM01-negro.jpg-thumb.webp"
+        }
+      ]
+    },
+    "MUJ01-negro.jpg": {
+      "main": "/images/products/MUJ01-negro.jpg.webp",
+      "thumb": "/images/products/MUJ01-negro.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/MUJ01-negro.jpg.webp",
+          "thumb": "/images/products/MUJ01-negro.jpg-thumb.webp"
+        }
+      ]
+    },
+    "MUJ02-beige.jpg": {
+      "main": "/images/products/MUJ02-beige.jpg.webp",
+      "thumb": "/images/products/MUJ02-beige.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/MUJ02-beige.jpg.webp",
+          "thumb": "/images/products/MUJ02-beige.jpg-thumb.webp"
+        }
+      ]
+    },
+    "MUJ03-fucsia.jpg": {
+      "main": "/images/products/MUJ03-fucsia.jpg.webp",
+      "thumb": "/images/products/MUJ03-fucsia.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/MUJ03-fucsia.jpg.webp",
+          "thumb": "/images/products/MUJ03-fucsia.jpg-thumb.webp"
+        }
+      ]
+    },
+    "MUJ05-blanco.jpg": {
+      "main": "/images/products/MUJ05-blanco.jpg.webp",
+      "thumb": "/images/products/MUJ05-blanco.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/MUJ05-blanco.jpg.webp",
+          "thumb": "/images/products/MUJ05-blanco.jpg-thumb.webp"
+        }
+      ]
+    },
+    "MUJ08-negro.jpg": {
+      "main": "/images/products/MUJ08-negro.jpg.webp",
+      "thumb": "/images/products/MUJ08-negro.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/MUJ08-negro.jpg.webp",
+          "thumb": "/images/products/MUJ08-negro.jpg-thumb.webp"
+        }
+      ]
+    },
+    "NIN01-azul.jpg": {
+      "main": "/images/products/NIN01-azul.jpg.webp",
+      "thumb": "/images/products/NIN01-azul.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/NIN01-azul.jpg.webp",
+          "thumb": "/images/products/NIN01-azul.jpg-thumb.webp"
+        }
+      ]
+    },
+    "NNA01-fucsia.jpg": {
+      "main": "/images/products/NNA01-fucsia.jpg.webp",
+      "thumb": "/images/products/NNA01-fucsia.jpg-thumb.webp",
+      "gallery": [
+        {
+          "main": "/images/products/NNA01-fucsia.jpg.webp",
+          "thumb": "/images/products/NNA01-fucsia.jpg-thumb.webp"
+        }
+      ]
+    }
+  }
 }

@@ -49,17 +49,12 @@ const FAQ_ITEMS = [
   {
     question: '¿Venden por mayor y por menor?',
     answer:
-      'Sí, en Paola Calzados vendemos tanto por menor (desde 1 par) como por mayor para comercios y revendedores. Para compras mayoristas: [MÍNIMO DE COMPRA MAYORISTA].',
+      'Sí, en Paola Calzados vendemos por mayor y por menor. Consultanos por precios mayoristas y condiciones vigentes directo por WhatsApp.',
   },
   {
-    question: '¿Cómo funcionan los envíos y el retiro en Córdoba?',
+    question: '¿Cómo coordinan los envíos y retiros?',
     answer:
-      'Realizamos envíos en [ZONA DE ENVÍO] ([COSTOS Y PLAZOS DE ENVÍO]). También podés retirar tu pedido por nuestro local en [DIRECCIÓN DEL LOCAL] dentro del horario de [HORARIOS], coordinando previamente por WhatsApp.',
-  },
-  {
-    question: '¿Qué medios de pago aceptan?',
-    answer:
-      'Podés abonar por transferencia bancaria (con el descuento configurado en tienda si corresponde) o coordinar otros medios disponibles al confirmar tu pedido por WhatsApp.',
+      'Coordinamos pago y envío por WhatsApp una vez que enviás tu pedido, indicándote las opciones disponibles para tu localidad.',
   },
   {
     question: '¿Cómo consulto disponibilidad de talles o modelos?',
@@ -67,7 +62,7 @@ const FAQ_ITEMS = [
       'Escribinos directo por WhatsApp o por Instagram (@paola_calzadoss) con el nombre o código del calzado y te confirmamos los talles y colores disponibles en stock.',
   },
   {
-    question: '¿Cuál es la política de cambios y devoluciones?',
+    question: '¿Cómo gestiono un cambio?',
     answer:
       'Los cambios se gestionan dentro de [PLAZO DE CAMBIOS] cumpliendo con [CONDICIONES DE CAMBIO POR TALLE O FALLA]. Para iniciar una gestión escribinos por WhatsApp o a [EMAIL].',
   },
@@ -92,41 +87,75 @@ export const themeConfig = {
     unitNamePlural: 'pares',
   },
 
+  ui: {
+    productImageAspect: '4/5',
+    newBadgeDays: 30,
+  },
+
+  /**
+   * Textos operativos pendientes de confirmar con Paola.
+   * Mientras conserven [PLACEHOLDER], la UI pública muestra el `fallback` neutro
+   * y `/admin/configuracion` los enumera en "Datos pendientes de completar".
+   */
+  pendingCopy: {
+    wholesaleConditions: {
+      label: 'Condiciones de compra mayorista (mínimos / packs)',
+      value: '[MÍNIMO DE COMPRA MAYORISTA]',
+      fallback: 'Consultanos por precios mayoristas.',
+    },
+    paymentMethods: {
+      label: 'Medios de pago confirmados',
+      value: '[MEDIOS DE PAGO CONFIRMADOS]',
+      fallback: 'Coordinamos pago y envío por WhatsApp.',
+    },
+    shippingZonesAndTimes: {
+      label: 'Costos y plazos de envío',
+      value: '[COSTOS Y PLAZOS DE ENVÍO]',
+      fallback: 'Coordinamos pago y envío por WhatsApp.',
+    },
+    pickupAddressAndHours: {
+      label: 'Dirección del local y horarios de retiro',
+      value: '[DIRECCIÓN DEL LOCAL] · [HORARIOS]',
+      fallback: 'Retiro a coordinar por WhatsApp.',
+    },
+    exchangePolicy: {
+      label: 'Plazo y condiciones de cambios',
+      value: '[PLAZO DE CAMBIOS] · [CONDICIONES DE CAMBIO POR TALLE O FALLA]',
+      fallback: 'Consultanos por cambios vía WhatsApp.',
+    },
+  },
+
   navigation: [
-    { label: 'Inicio', href: '/' },
-    { label: 'Catálogo', href: '/catalogo' },
-    { label: 'Mujer', href: '/catalogo?category=mujer' },
-    { label: 'Hombre', href: '/catalogo?category=hombre' },
-    { label: 'Niños y Niñas', href: '/catalogo?category=ninos' },
-    { label: 'Sandalias', href: '/catalogo?category=sandalias' },
-    { label: 'Zapatillas', href: '/catalogo?category=zapatillas' },
-    { label: 'Ofertas', href: '/ofertas' },
+    { label: 'Mujer', href: '/catalogo?category=mujer', slug: 'mujer' },
+    { label: 'Hombre', href: '/catalogo?category=hombre', slug: 'hombre' },
+    { label: 'Niñas', href: '/catalogo?category=ninas', slug: 'ninas' },
+    { label: 'Niños', href: '/catalogo?category=ninos', slug: 'ninos' },
+    { label: 'Ofertas', href: '/ofertas', slug: 'ofertas' },
+  ],
+
+  catalogMenuSubcategories: [
+    { label: 'Sandalias', slug: 'sandalias' },
+    { label: 'Zapatillas', slug: 'zapatillas' },
+    { label: 'Botas y borcegos', slug: 'botas-y-borcegos' },
+    { label: 'Zapatos y mocasines', slug: 'zapatos-y-mocasines' },
+    { label: 'Ojotas', slug: 'ojotas' },
   ],
 
   benefits: [
     {
       id: 'wholesale',
       title: 'Por mayor y por menor',
-      description:
-        'Comprá desde 1 par o armá tu pedido mayorista ([MÍNIMO DE COMPRA MAYORISTA]).',
+      description: 'Consultanos por precios mayoristas.',
     },
     {
       id: 'shipping',
       title: 'Envíos y retiro',
-      description:
-        'Entregas en [ZONA DE ENVÍO] ([COSTOS Y PLAZOS DE ENVÍO]) o retiro en [DIRECCIÓN DEL LOCAL].',
+      description: 'Coordinamos pago y envío por WhatsApp.',
     },
     {
       id: 'whatsapp',
       title: 'Atención por WhatsApp',
-      description:
-        'Consultá talles, colores, curvas mayoristas y disponibilidad de forma directa.',
-    },
-    {
-      id: 'transfer',
-      title: 'Beneficio por transferencia',
-      description:
-        'Ahorrá en el total de tu compra abonando por transferencia bancaria según promos vigentes.',
+      description: 'Consultá talles, colores y disponibilidad de forma directa.',
     },
   ],
 
@@ -170,6 +199,7 @@ export const themeConfig = {
     {
       id: 'sandalias',
       slug: 'sandalias',
+      href: '/catalogo?subcategory=sandalias',
       title: 'Sandalias',
       subtitle: 'Plataformas, fajas bajas y ojotas',
       description:
@@ -179,6 +209,7 @@ export const themeConfig = {
     {
       id: 'zapatillas',
       slug: 'zapatillas',
+      href: '/catalogo?subcategory=zapatillas',
       title: 'Zapatillas',
       subtitle: 'Urbanas, plataformas y deportivas',
       description:
@@ -186,6 +217,63 @@ export const themeConfig = {
       iconType: 'zapatillas',
     },
   ],
+
+  sizeGuide: {
+    placeholderNotice: '[MEDIDAS A CONFIRMAR CON PAOLA]',
+    note: 'Las medidas pueden variar levemente según la horma y material de cada modelo. Ante la duda entre dos talles, conviene elegir el más grande o consultarnos por WhatsApp.',
+    steps: [
+      {
+        title: '1. Apoyá el pie sobre una hoja',
+        description:
+          'Colocá una hoja blanca en el piso pegada a una pared. Parate descalzo/a (o con el tipo de media que usás habitualmente) apoyando el talón suavemente contra la pared.',
+      },
+      {
+        title: '2. Marcá el dedo más largo',
+        description:
+          'Con un lápiz vertical, hacé una marca justo delante de la punta del dedo más largo de cada pie. Si un pie mide un poco más que el otro, tomá la medida del más largo.',
+      },
+      {
+        title: '3. Medí en centímetros y consultanos',
+        description:
+          'Medí con una regla desde el borde de la hoja hasta la marca. Escribinos esa medida por WhatsApp para confirmarte cómo calza el modelo que elegiste.',
+      },
+    ],
+    tables: [
+      {
+        id: 'adultos',
+        title: 'Referencia Mujer y Hombre (ejemplo para completar)',
+        rows: [
+          { talle: '35', cm: '22.5', note: 'Horma estándar' },
+          { talle: '36', cm: '23.0', note: 'Horma estándar' },
+          { talle: '37', cm: '23.8', note: 'Horma estándar' },
+          { talle: '38', cm: '24.5', note: 'Horma estándar' },
+          { talle: '39', cm: '25.2', note: 'Horma estándar' },
+          { talle: '40', cm: '25.8', note: 'Horma estándar' },
+          { talle: '41', cm: '26.5', note: 'Horma estándar' },
+          { talle: '42', cm: '27.2', note: 'Horma estándar' },
+          { talle: '43', cm: '27.8', note: 'Horma estándar' },
+          { talle: '44', cm: '28.5', note: 'Horma estándar' },
+          { talle: '45', cm: '29.2', note: 'Horma estándar' },
+        ],
+      },
+      {
+        id: 'infantil',
+        title: 'Referencia Niños y Niñas (ejemplo para completar)',
+        rows: [
+          { talle: '25', cm: '15.8', note: 'Infantil' },
+          { talle: '26', cm: '16.5', note: 'Infantil' },
+          { talle: '27', cm: '17.2', note: 'Infantil' },
+          { talle: '28', cm: '17.8', note: 'Infantil' },
+          { talle: '29', cm: '18.5', note: 'Infantil' },
+          { talle: '30', cm: '19.2', note: 'Infantil' },
+          { talle: '31', cm: '19.8', note: 'Infantil' },
+          { talle: '32', cm: '20.5', note: 'Infantil' },
+          { talle: '33', cm: '21.2', note: 'Juvenil' },
+          { talle: '34', cm: '21.8', note: 'Juvenil' },
+        ],
+      },
+    ],
+  },
 
   policies: {
     shippingNotice: SHIPPING_NOTICE,

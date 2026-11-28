@@ -99,14 +99,11 @@ const CategoriesPage = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-border">
         <div>
-          <span className="text-[10px] uppercase tracking-widest text-brand-deep font-bold">
-            Organización del Catálogo
-          </span>
-          <h1 className="font-display font-bold text-2xl text-content mt-0.5">
-            Categorías y Subcategorías
+          <h1 className="text-2xl font-semibold text-content">
+            Categorías y subcategorías
           </h1>
-          <p className="text-xs text-content-secondary mt-0.5">
-            Administrá la jerarquía de rubros de calzado
+          <p className="text-sm text-content-secondary mt-0.5">
+            Administrá la jerarquía de rubros de calzado.
           </p>
         </div>
         <Button

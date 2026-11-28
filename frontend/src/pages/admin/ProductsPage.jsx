@@ -36,7 +36,9 @@ const applyRounding = (val, mode) => {
 
 const getTotalStock = (product) => {
   if (Array.isArray(product.variants) && product.variants.length > 0) {
-    return product.variants.reduce((sum, v) => sum + Number(v.stock || 0), 0);
+    return product.variants
+      .filter((v) => v.active !== false)
+      .reduce((sum, v) => sum + Number(v.stock || 0), 0);
   }
   return Number(product.stock || 0);
 };
@@ -165,8 +167,6 @@ const ProductsPage = () => {
             (v) =>
               (v.sku || '').toLowerCase().includes(q) ||
               (v.color || '').toLowerCase().includes(q) ||
-              (v.flavor || '').toLowerCase().includes(q) ||
-              (v.type || '').toLowerCase().includes(q) ||
               (v.size || '').toLowerCase().includes(q)
           );
         if (!matchMain && !matchVariants) return false;
@@ -377,10 +377,9 @@ const ProductsPage = () => {
       }
       return v;
     });
-    const newTotalStock = updatedVariants.reduce(
-      (sum, v) => sum + Number(v.stock || 0),
-      0
-    );
+    const newTotalStock = updatedVariants
+      .filter((v) => v.active !== false)
+      .reduce((sum, v) => sum + Number(v.stock || 0), 0);
     try {
       await client.put(`/products/${id}`, {
         variants: updatedVariants,
@@ -536,9 +535,10 @@ const ProductsPage = () => {
       'SKU',
       'Producto',
       'Categoria',
-      'Precio_Lista',
+      'Precio_Minorista',
+      'Precio_Mayorista',
       'Precio_Transferencia',
-      'Stock_Total',
+      'Total_Pares',
       'Variantes',
       'Estado',
       'Destacado',
@@ -559,6 +559,7 @@ const ProductsPage = () => {
         escapeCSV(p.name || ''),
         escapeCSV(catLabel),
         Number(p.price || 0),
+        p.wholesalePrice != null ? Number(p.wholesalePrice) : '',
         p.transferPrice ? Number(p.transferPrice) : '',
         getTotalStock(p),
         Array.isArray(p.variants) ? p.variants.length : 0,
@@ -598,19 +599,31 @@ const ProductsPage = () => {
     statusFilter !== 'ALL' ||
     sortBy !== 'name_asc';
 
+  const sizeGuidePlaceholder = themeConfig.sizeGuide?.placeholderNotice || '';
+  const hasPendingSizeGuide = /\[[^\]]+\]/.test(sizeGuidePlaceholder);
+
   return (
     <div className="space-y-5">
+      {hasPendingSizeGuide && (
+        <div className="p-3.5 rounded-lg bg-status-warning-bg border border-status-warning-border flex items-start gap-2.5 text-xs text-content">
+          <FiAlertTriangle className="text-status-warning shrink-0 mt-0.5" size={16} />
+          <div>
+            <p className="font-semibold">
+              Guía de talles pendiente de confirmación ({sizeGuidePlaceholder})
+            </p>
+            <p className="text-content-secondary mt-0.5">
+              Mientras figure el placeholder en <code className="font-mono">frontend/src/config/theme.js</code>, la página <code className="font-mono">/guia-de-talles</code> oculta las tablas numéricas de equivalencias y muestra solo las instrucciones para medir el pie y el botón de WhatsApp.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-border">
         <div>
-          <span className="text-[10px] uppercase tracking-widest text-brand-deep font-semibold">
-            Catálogo &bull; Inventario &bull; Precios
-          </span>
-          <h1 className="font-display text-2xl uppercase tracking-wider text-content mt-0.5">
-            Gestión de Productos
-          </h1>
-          <p className="text-xs text-content-secondary mt-0.5">
-            Control rápido de stock por variante, actualización masiva de precios y visibilidad en tienda
+          <h1 className="text-2xl font-semibold text-content">Productos</h1>
+          <p className="text-sm text-content-secondary mt-0.5">
+            Stock por variante, precios y publicación del catálogo.
           </p>
         </div>
 
@@ -618,10 +631,9 @@ const ProductsPage = () => {
           <button
             type="button"
             onClick={handleExportCSV}
-            className="inline-flex items-center px-3 py-2 rounded-md text-xs font-medium bg-surface hover:bg-surface-elevated text-content-secondary hover:text-content border border-border-strong transition-colors"
-            title="Descargar listado en formato Excel / CSV"
+            className="min-h-[44px] inline-flex items-center px-3.5 rounded-[10px] text-xs font-medium bg-surface hover:bg-surface-hover text-content border border-border-strong transition-colors"
           >
-            <FiDownload className="mr-1.5 text-brand" size={14} />
+            <FiDownload className="mr-1.5" size={14} aria-hidden="true" />
             Exportar CSV
           </button>
 
@@ -631,266 +643,127 @@ const ProductsPage = () => {
               setBulkScope(selectedIds.length > 0 ? 'SELECTED' : 'ALL');
               setIsBulkPriceOpen(true);
             }}
-            className="inline-flex items-center px-3.5 py-2 rounded-md text-xs font-medium bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors"
+            className="min-h-[44px] inline-flex items-center px-3.5 rounded-[10px] text-xs font-medium bg-surface hover:bg-surface-hover text-content border border-border-strong transition-colors"
           >
-            <FiPercent className="mr-1.5" size={14} />
-            Ajuste Masivo de Precios
+            <FiPercent className="mr-1.5" size={14} aria-hidden="true" />
+            Ajuste masivo
           </button>
 
           <Button
             onClick={() => handleOpenModal()}
             variant="primary"
-            className="inline-flex items-center py-2 text-xs"
+            className="min-h-[44px]"
           >
-            <FiPlus className="mr-1.5" /> Nuevo Producto
+            <FiPlus className="mr-1.5" /> Nuevo producto
           </Button>
         </div>
       </div>
 
-      {/* Quick Filter Pills / Inventory Health Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-        <button
-          type="button"
-          onClick={() => setStatusFilter('ALL')}
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'ALL'
-              ? 'bg-brand/30 border-mauve text-content'
-              : 'bg-surface border-brand-border/20 text-content-secondary hover:border-brand-border/40'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Total Catálogo
-          </span>
-          <span className="text-lg font-semibold text-content mt-0.5 block">
-            {summaryStats.total}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setStatusFilter(statusFilter === 'ACTIVE' ? 'ALL' : 'ACTIVE')}
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'ACTIVE'
-              ? 'bg-status-success-bg border-status-success-border text-status-success'
-              : 'bg-surface border-border text-content-secondary hover:border-border-strong'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Activos / Pausados
-          </span>
-          <span className="text-lg font-semibold text-status-success mt-0.5 block">
-            {summaryStats.active}{' '}
-            <span className="text-xs text-content-muted font-normal">
-              / {summaryStats.paused} paus.
-            </span>
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(statusFilter === 'FEATURED' ? 'ALL' : 'FEATURED')
-          }
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'FEATURED'
-              ? 'bg-status-warning-bg border-status-warning-border text-status-warning'
-              : 'bg-surface border-border text-content-secondary hover:border-border-strong'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted flex items-center gap-1">
-            <FiStar size={10} className="text-status-warning" /> Destacados Home
-          </span>
-          <span className="text-lg font-semibold text-status-warning mt-0.5 block">
-            {summaryStats.featured}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(statusFilter === 'LOW_STOCK' ? 'ALL' : 'LOW_STOCK')
-          }
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'LOW_STOCK'
-              ? 'bg-status-warning-bg border-status-warning-border text-status-warning'
-              : 'bg-surface border-border text-content-secondary hover:border-border-strong'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted flex items-center gap-1">
-            <FiAlertTriangle size={10} className="text-status-warning" /> Stock Bajo (≤ 3)
-          </span>
-          <span className="text-lg font-semibold text-status-warning mt-0.5 block">
-            {summaryStats.lowStock}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(statusFilter === 'OUT_OF_STOCK' ? 'ALL' : 'OUT_OF_STOCK')
-          }
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'OUT_OF_STOCK'
-              ? 'bg-status-error-bg border-status-error-border text-status-error'
-              : 'bg-surface border-border text-content-secondary hover:border-border-strong'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Agotados (0 un.)
-          </span>
-          <span className="text-lg font-semibold text-status-error mt-0.5 block">
-            {summaryStats.outOfStock}
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            setStatusFilter(statusFilter === 'NO_PHOTO' ? 'ALL' : 'NO_PHOTO')
-          }
-          className={`p-3 rounded-lg border text-left transition-colors ${
-            statusFilter === 'NO_PHOTO'
-              ? 'bg-surface-elevated border-brand text-content'
-              : 'bg-surface border-border text-content-secondary hover:border-border-strong'
-          }`}
-        >
-          <span className="text-[10px] uppercase tracking-wider text-content-muted flex items-center gap-1">
-            <FiImage size={10} className="text-brand" /> Cobertura Fotos
-          </span>
-          <span className="text-lg font-semibold text-content mt-0.5 block">
-            {summaryStats.withPhoto}/{summaryStats.total}{' '}
-            <span className="text-[11px] text-status-warning font-normal">
-              ({summaryStats.total - summaryStats.withPhoto} sin foto)
-            </span>
-          </span>
-        </button>
-      </div>
-
-      {/* Search & Cascading Category Filters Bar */}
-      <div className="bg-surface p-4 rounded-lg border border-brand-border/20 space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-          {/* Search input */}
-          <div className="lg:col-span-4 relative">
+      {/* Filtros en una sola fila compacta + contador */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative w-full sm:w-64">
             <FiSearch
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none"
               size={14}
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por nombre, SKU, variante, sabor o color..."
-              className="w-full pl-9 pr-8 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content placeholder-content-muted focus:outline-none focus:border-mauve"
+              placeholder="Buscar por nombre, SKU, color o talle…"
+              aria-label="Buscar productos"
+              className="w-full min-h-[44px] pl-9 pr-8 bg-surface border border-border-strong rounded-[10px] text-xs text-content placeholder:text-content-secondary focus:outline-none focus:border-brand"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-content-muted hover:text-content"
-                title="Limpiar búsqueda"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-content-secondary hover:text-content p-1"
+                aria-label="Limpiar búsqueda"
               >
-                <FiX size={13} />
+                <FiX size={14} />
               </button>
             )}
           </div>
 
-          {/* Parent Category */}
-          <div className="lg:col-span-2">
-            <select
-              value={parentCatFilter}
-              onChange={(e) => {
-                setParentCatFilter(e.target.value);
-                setSubCatFilter('');
-              }}
-              aria-label="Filtrar por categoría principal"
-              className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
-            >
-              <option value="">Todas las categorías</option>
-              {parentCategories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Subcategory (cascading) */}
-          <div className="lg:col-span-2">
-            <select
-              value={subCatFilter}
-              onChange={(e) => setSubCatFilter(e.target.value)}
-              disabled={!parentCatFilter || subCategoriesForSelectedParent.length === 0}
-              aria-label="Filtrar por subcategoría"
-              className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content disabled:opacity-40 focus:outline-none focus:border-mauve"
-            >
-              <option value="">
-                {!parentCatFilter
-                  ? 'Subcategoría (elegí cat.)'
-                  : subCategoriesForSelectedParent.length === 0
-                  ? 'Sin subcategorías'
-                  : 'Todas las subcategorías'}
+          <select
+            value={parentCatFilter}
+            onChange={(e) => {
+              setParentCatFilter(e.target.value);
+              setSubCatFilter('');
+            }}
+            aria-label="Filtrar por categoría"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
+          >
+            <option value="">Categoría: Todas</option>
+            {parentCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
               </option>
-              {subCategoriesForSelectedParent.map((sub) => (
-                <option key={sub.id} value={sub.id}>
-                  {sub.name}
-                </option>
-              ))}
-            </select>
-          </div>
+            ))}
+          </select>
 
-          {/* Status / Filter dropdown */}
-          <div className="lg:col-span-2">
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-              aria-label="Filtrar por estado o stock"
-              className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
-            >
-              <option value="ALL">Estado: Todos</option>
-              <option value="ACTIVE">Solo Activos</option>
-              <option value="PAUSED">Solo Pausados</option>
-              <option value="FEATURED">Destacados en Home (★)</option>
-              <option value="LOW_STOCK">Stock Bajo (1 a 3 un.)</option>
-              <option value="OUT_OF_STOCK">Sin Stock (0 un.)</option>
-              <option value="NO_PHOTO">Sin Foto cargada</option>
-              <option value="WITH_PHOTO">Con Foto cargada</option>
-              <option value="WITH_VARIANTS">Con Variantes</option>
-            </select>
-          </div>
+          <select
+            value={subCatFilter}
+            onChange={(e) => setSubCatFilter(e.target.value)}
+            disabled={!parentCatFilter || subCategoriesForSelectedParent.length === 0}
+            aria-label="Filtrar por subcategoría"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content disabled:opacity-45 focus:outline-none focus:border-brand"
+          >
+            <option value="">
+              {!parentCatFilter ? 'Subcategoría' : 'Subcategoría: Todas'}
+            </option>
+            {subCategoriesForSelectedParent.map((sub) => (
+              <option key={sub.id} value={sub.id}>
+                {sub.name}
+              </option>
+            ))}
+          </select>
 
-          {/* Sort dropdown */}
-          <div className="lg:col-span-2">
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Ordenar productos"
-              className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
-            >
-              <option value="name_asc">Orden: Nombre (A-Z)</option>
-              <option value="price_asc">Precio: Menor a Mayor</option>
-              <option value="price_desc">Precio: Mayor a Menor</option>
-              <option value="stock_asc">Stock: Menor a Mayor</option>
-              <option value="stock_desc">Stock: Mayor a Menor</option>
-              <option value="sold_desc">Más Vendidos</option>
-            </select>
-          </div>
-        </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filtrar por estado o stock"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
+          >
+            <option value="ALL">Estado: Todos</option>
+            <option value="ACTIVE">Activos</option>
+            <option value="PAUSED">Pausados</option>
+            <option value="FEATURED">Destacados</option>
+            <option value="LOW_STOCK">Stock bajo (1-3)</option>
+            <option value="OUT_OF_STOCK">Sin stock (0)</option>
+            <option value="NO_PHOTO">Sin foto</option>
+          </select>
 
-        {hasActiveFilters && (
-          <div className="flex items-center justify-between pt-2 border-t border-brand-border/15 text-xs">
-            <span className="text-content-secondary">
-              Mostrando <strong className="text-content">{filteredProducts.length}</strong> de{' '}
-              {allProducts.length} productos
-            </span>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Ordenar productos"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
+          >
+            <option value="name_asc">Orden: Nombre</option>
+            <option value="price_asc">Precio: menor a mayor</option>
+            <option value="price_desc">Precio: mayor a menor</option>
+            <option value="stock_asc">Stock: menor a mayor</option>
+            <option value="stock_desc">Stock: mayor a menor</option>
+            <option value="sold_desc">Más vendidos</option>
+          </select>
+
+          {hasActiveFilters && (
             <button
               type="button"
               onClick={clearFilters}
-              className="text-brand-deep hover:text-brand inline-flex items-center gap-1 font-medium"
+              className="min-h-[44px] px-2 text-xs font-medium text-content-secondary underline underline-offset-4 hover:text-content"
             >
-              <FiX size={13} /> Limpiar filtros
+              Limpiar
             </button>
-          </div>
-        )}
+          )}
+        </div>
+
+        <span className="text-xs text-content-secondary tabular-nums shrink-0">
+          {filteredProducts.length} de {allProducts.length} productos
+        </span>
       </div>
 
       {/* Multi-select Bulk Actions Bar */}
@@ -962,6 +835,7 @@ const ProductsPage = () => {
         selectedIds={selectedIds}
         onToggleSelect={handleToggleSelect}
         onToggleSelectAll={handleToggleSelectAllPage}
+        onClearFilters={hasActiveFilters ? clearFilters : undefined}
       />
 
       {/* Pagination */}

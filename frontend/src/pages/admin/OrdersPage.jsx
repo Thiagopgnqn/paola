@@ -63,8 +63,11 @@ const cleanPhoneForWhatsApp = (rawPhone) => {
 
 const formatVariantLabel = (v) => {
   if (!v) return '';
-  const parts = [v.type, v.size, v.color, v.flavor, v.volume].filter(Boolean);
-  return parts.length > 0 ? parts.join(' / ') : v.sku || '';
+  const parts = [
+    v.color ? `Color: ${v.color}` : null,
+    v.size ? `Talle: ${v.size}` : null,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : v.sku || '';
 };
 
 const OrdersPage = () => {
@@ -516,16 +519,11 @@ const OrdersPage = () => {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-brand-border/20">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-border">
         <div>
-          <span className="text-[10px] uppercase tracking-widest text-brand-deep font-semibold">
-            Operaciones &bull; Ventas &bull; Despacho y Armado
-          </span>
-          <h1 className="font-display text-2xl uppercase tracking-wider text-content mt-0.5">
-            Gestión de Pedidos
-          </h1>
-          <p className="text-xs text-content-secondary mt-0.5">
-            Seguimiento de órdenes, contacto rápido por WhatsApp, etiquetas de envío y ventas manuales
+          <h1 className="text-2xl font-semibold text-content">Pedidos</h1>
+          <p className="text-sm text-content-secondary mt-0.5">
+            Seguimiento de órdenes, contacto por WhatsApp y ventas manuales.
           </p>
         </div>
 
@@ -533,129 +531,68 @@ const OrdersPage = () => {
           <button
             type="button"
             onClick={handleExportOrdersCSV}
-            className="inline-flex items-center px-3 py-2 rounded-md text-xs font-medium bg-surface hover:bg-surface-elevated text-content-secondary hover:text-content border border-border-strong transition-colors"
+            className="min-h-[44px] inline-flex items-center px-3.5 rounded-[10px] text-xs font-medium bg-surface hover:bg-surface-hover text-content border border-border-strong transition-colors"
           >
-            <FiDownload className="mr-1.5 text-brand" size={14} />
+            <FiDownload className="mr-1.5" size={14} aria-hidden="true" />
             Exportar CSV
           </button>
 
           <Button
             onClick={() => setIsManualModalOpen(true)}
             variant="primary"
-            className="inline-flex items-center py-2 text-xs"
+            className="min-h-[44px]"
           >
-            <FiPlus className="mr-1.5" /> Registrar Venta Manual
+            <FiPlus className="mr-1.5" /> Registrar venta manual
           </Button>
         </div>
       </div>
 
-      {/* KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-surface p-3.5 rounded-lg border border-border">
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Total Pedidos
-          </span>
-          <span className="text-xl font-semibold text-content mt-0.5 block">
-            {orderMetrics.totalCount}
-          </span>
-        </div>
-
-        <div className="bg-surface p-3.5 rounded-lg border border-border">
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Pendientes de Confirmar
-          </span>
-          <span className="text-xl font-semibold text-status-warning mt-0.5 block">
-            {orderMetrics.pendingCount}
-          </span>
-        </div>
-
-        <div className="bg-surface p-3.5 rounded-lg border border-border">
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Facturación Acumulada
-          </span>
-          <span className="text-xl font-semibold text-status-success mt-0.5 block">
-            {themeConfig.brand.currencySymbol}
-            {orderMetrics.totalRevenue.toLocaleString('es-AR')}
-          </span>
-        </div>
-
-        <div className="bg-surface p-3.5 rounded-lg border border-border">
-          <span className="text-[10px] uppercase tracking-wider text-content-muted block">
-            Ticket Promedio
-          </span>
-          <span className="text-xl font-semibold text-content mt-0.5 block">
-            {themeConfig.brand.currencySymbol}
-            {orderMetrics.avgTicket.toLocaleString('es-AR')}
-          </span>
-        </div>
-      </div>
-
-      {/* Search & Filters Row */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        {/* Status tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-surface rounded-lg overflow-x-auto border border-border">
-          {statusTabs.map((tab) => {
-            const isActive = filter === tab.id;
-            const count =
-              tab.id === 'ALL'
-                ? orders.length
-                : orders.filter((o) => (o.status || '').toUpperCase() === tab.id).length;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold tracking-normal whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'bg-brand text-white shadow-soft'
-                    : 'text-content-secondary hover:text-content'
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`ml-2 text-[10px] px-1.5 py-0.5 rounded font-mono ${
-                    isActive
-                      ? 'bg-canvas/40 text-content font-semibold'
-                      : 'bg-surface-elevated text-content-muted'
-                  }`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Search + Delivery Filter */}
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
+      {/* Filtros en una sola fila compacta + contador de resultados */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+          <div className="relative w-full sm:w-60">
             <FiSearch
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-content-muted"
-              size={13}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-content-secondary pointer-events-none"
+              size={14}
             />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar cliente, tel, ID o producto..."
-              className="w-full pl-8 pr-7 py-1.5 bg-surface border border-brand-border/30 rounded-md text-xs text-content placeholder-content-muted focus:outline-none focus:border-mauve"
+              placeholder="Buscar cliente, tel o pedido…"
+              aria-label="Buscar pedidos"
+              className="w-full min-h-[44px] pl-9 pr-8 bg-surface border border-border-strong rounded-[10px] text-xs text-content placeholder:text-content-secondary focus:outline-none focus:border-brand"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-content-muted hover:text-content"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-content-secondary hover:text-content p-1"
+                aria-label="Limpiar búsqueda"
               >
-                <FiX size={12} />
+                <FiX size={14} />
               </button>
             )}
           </div>
 
           <select
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            aria-label="Filtrar por estado"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
+          >
+            {statusTabs.map((tab) => (
+              <option key={tab.id} value={tab.id}>
+                Estado: {tab.label}
+              </option>
+            ))}
+          </select>
+
+          <select
             value={periodFilter}
             onChange={(e) => setPeriodFilter(e.target.value)}
-            aria-label="Filtrar ingresos y pedidos por período"
-            className="px-3 py-1.5 bg-surface border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+            aria-label="Filtrar por período"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
           >
             {periodOptions.map((opt) => (
               <option key={opt.id} value={opt.id}>
@@ -667,14 +604,18 @@ const OrdersPage = () => {
           <select
             value={deliveryFilter}
             onChange={(e) => setDeliveryFilter(e.target.value)}
-            aria-label="Filtrar por modalidad de entrega"
-            className="px-3 py-1.5 bg-surface border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+            aria-label="Filtrar por entrega"
+            className="min-h-[44px] px-3 bg-surface border border-border-strong rounded-[10px] text-xs text-content focus:outline-none focus:border-brand"
           >
             <option value="ALL">Entrega: Todas</option>
-            <option value="SHIPPING">Envíos a domicilio</option>
-            <option value="PICKUP">Retiro acordado</option>
+            <option value="SHIPPING">Envío a domicilio</option>
+            <option value="PICKUP">Retiro en local</option>
           </select>
         </div>
+
+        <span className="text-xs text-content-secondary tabular-nums shrink-0">
+          {filteredOrders.length} {filteredOrders.length === 1 ? 'resultado' : 'resultados'}
+        </span>
       </div>
 
       <OrderTable

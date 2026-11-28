@@ -47,18 +47,43 @@ export const generateWhatsAppLink = (order, items) => {
   }
 
   message += `\n*Productos seleccionados:*\n`;
-  items.forEach((item) => {
-    const productName = item.product?.name || 'Producto';
-    const sku = item.variant?.sku || item.product?.sku;
-    const variantLabel = item.variantDescription
-      ? ` [${item.variantDescription}]`
-      : '';
-    const skuLabel = sku ? ` (Cód: ${sku})` : '';
-    const unitPriceFormatted = Number(item.unitPrice || item.price || 0).toLocaleString('es-AR');
-    const subtotalFormatted = Number(item.subtotal || 0).toLocaleString('es-AR');
-
-    message += `• ${item.quantity}x ${productName}${variantLabel}${skuLabel} — $${unitPriceFormatted} c/u ($${subtotalFormatted})\n`;
+  const groupedModels = new Map();
+  (items || []).forEach((item) => {
+    const key = item.productId || item.product?.id || item.product?.name || 'item';
+    if (!groupedModels.has(key)) {
+      groupedModels.set(key, {
+        name: item.product?.name || item.name || 'Calzado',
+        baseSku: item.product?.sku || null,
+        entries: [],
+      });
+    }
+    groupedModels.get(key).entries.push(item);
   });
+
+  for (const group of groupedModels.values()) {
+    const skuLabel = group.baseSku ? ` (Cód: ${group.baseSku})` : '';
+    message += `• *${group.name}*${skuLabel}\n`;
+    for (const item of group.entries) {
+      const qty = Number(item.quantity || 1);
+      const pairWord = qty === 1 ? 'par' : 'pares';
+      const fallbackDesc =
+        item.variant?.color || item.variant?.size
+          ? [
+              item.variant?.color ? `Color: ${item.variant.color}` : null,
+              item.variant?.size ? `Talle: ${item.variant.size}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : '';
+      const variantDesc = item.variantDescription || fallbackDesc;
+      const unitPriceFormatted = Number(item.unitPrice || item.price || 0).toLocaleString('es-AR');
+      const subtotalFormatted = Number(
+        item.subtotal != null ? item.subtotal : Number(item.unitPrice || item.price || 0) * qty
+      ).toLocaleString('es-AR');
+      const detail = variantDesc ? ` · ${variantDesc}` : '';
+      message += `  - ${qty} ${pairWord}${detail} — $${unitPriceFormatted} c/u ($${subtotalFormatted})\n`;
+    }
+  }
 
   const subtotalVal = Number(order.subtotal || order.total || 0);
   message += `\n*Subtotal de productos:* $${subtotalVal.toLocaleString('es-AR')}\n`;

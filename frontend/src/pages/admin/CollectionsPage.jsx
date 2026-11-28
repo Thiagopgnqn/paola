@@ -289,11 +289,11 @@ const CollectionsPage = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-display font-semibold text-content">
-            Colecciones y Etiquetas
+          <h1 className="text-2xl font-semibold text-content">
+            Colecciones y etiquetas
           </h1>
-          <p className="text-xs sm:text-sm text-content-secondary mt-1">
-            Organizá agrupaciones temáticas de productos y etiquetas para destacar en la tienda.
+          <p className="text-sm text-content-secondary mt-1">
+            Agrupaciones temáticas de productos y etiquetas para destacar en la tienda.
           </p>
         </div>
 

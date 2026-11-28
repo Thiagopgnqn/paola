@@ -5,31 +5,43 @@ import Footer from './Footer';
 import AnnouncementBar from './AnnouncementBar';
 import ErrorBoundary from './ErrorBoundary';
 import DemoBanner from './DemoBanner';
+import WhatsAppFab from './WhatsAppFab';
+import CartDrawer from '../cart/CartDrawer';
+import useCart from '../../hooks/useCart';
 import { initMetaPixel } from '../../utils/metaPixel';
-import { isDemoMode } from '../../api/demo/demoAdapter';
 
 const Layout = () => {
   const location = useLocation();
+  const { isCartDrawerOpen, closeCartDrawer } = useCart();
+
+  const isCheckoutFlow =
+    location.pathname === '/checkout' || location.pathname === '/pedido/confirmado';
 
   useEffect(() => {
     initMetaPixel();
   }, []);
 
   return (
-    <div
-      className={`min-h-screen flex flex-col bg-canvas text-content selection:bg-brand selection:text-white ${
-        isDemoMode() ? 'pb-16 sm:pb-12' : ''
-      }`}
-    >
-      <AnnouncementBar />
-      <Header />
+    <div className="min-h-screen flex flex-col bg-canvas text-content selection:bg-brand selection:text-white">
+      {!isCheckoutFlow && <AnnouncementBar />}
+      <Header
+        simplified={isCheckoutFlow}
+        backTo={location.pathname === '/pedido/confirmado' ? '/catalogo' : '/carrito'}
+        backLabel={
+          location.pathname === '/pedido/confirmado'
+            ? 'Volver a la tienda'
+            : 'Volver al carrito'
+        }
+      />
       <main className="flex-grow">
         <ErrorBoundary resetKey={location.pathname + location.search}>
           <Outlet />
         </ErrorBoundary>
       </main>
-      <Footer />
+      <Footer hideNewsletter={isCheckoutFlow} />
+      {!isCheckoutFlow && <WhatsAppFab />}
       <DemoBanner />
+      <CartDrawer isOpen={isCartDrawerOpen} onClose={closeCartDrawer} />
     </div>
   );
 };

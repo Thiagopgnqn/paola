@@ -1,54 +1,55 @@
 # REVISAR — Observaciones del Catálogo Paola Calzados
 
-Este documento fue generado automáticamente por el script de importación (`npm run import:catalog`) a partir de `catalogo_paola.csv`.
+Este documento fue generado automáticamente por `npm run import:catalog` a partir de `catalogo_paola.csv`.
 
 ## Resumen General de Importación
 
-- **Filas totales procesadas en el CSV:** 3
-- **Productos únicos (agrupados por columna `grupo`):** 2
-- **Filas con `estado = revisar` (cargadas como borrador / inactivas):** 0
-- **Filas sin precio (`precio_ars` vacío, cargadas como inactivas):** 0
-- **SKUs duplicados renombrados con sufijo único:** 0
-- **SKUs vacíos completados con código interno (`PAO-XXXX`):** 0
+- **Filas procesadas en el CSV (modelo + color):** 3
+- **Modelos únicos (agrupados por `sku_base`):** 2
+- **Variantes expandidas (color × talle):** 22
+- **Filas con `estado = revisar`:** 0
+- **Filas sin `precio_minorista_ars` válido:** 0
+- **Filas con `talles` o `stock_por_talle` inválidos:** 0
+- **Filas con `color` vacío:** 0
+- **`sku_base` duplicados con distinto `nombre`:** 0
+- **`sku_base` vacíos completados automáticamente (`PAO-XXXX`):** 0
 
 ---
 
-## 1. Filas con `estado = revisar` (Cargadas como Borrador / Inactivas)
+## 1. Filas con `estado = revisar`
 
-| Fila | Grupo / Producto | Variante / Nombre | Categoría | SKU Asignado | Precio | Nota del Catálogo |
-|------|------------------|-------------------|-----------|--------------|--------|-------------------|
-
----
-
-## 2. Filas sin Precio (`precio_ars` vacío — Cargadas como Inactivas)
-
-| Fila | Grupo / Producto | Nombre | Categoría | SKU Asignado | Estado CSV | Nota |
-|------|------------------|--------|-----------|--------------|------------|------|
+_Sin filas marcadas como `revisar`._
 
 ---
 
-## 3. SKUs Duplicados en el Catálogo (Sufijos Aplicados)
+## 2. Filas sin Precio Minorista (`precio_minorista_ars` vacío o inválido)
 
-En caso de detectarse códigos repetidos entre distintas filas, se asigna un sufijo único para mantener la integridad de la base de datos:
-
-| Fila | SKU Original | SKU Único Asignado | Producto / Grupo | Categoría | Observación |
-|------|--------------|--------------------|------------------|-----------|-------------|
+_Todas las filas tienen `precio_minorista_ars` válido._
 
 ---
 
-## 4. Productos sin SKU de Proveedor (Código Interno `PAO-XXXX` Generado)
+## 3. Filas con Talles o Stock Inválidos
 
-| Fila | SKU Generado | Grupo | Nombre | Categoría | Nota |
-|------|--------------|-------|--------|-----------|------|
+_Sin errores en columnas `talles` ni `stock_por_talle`._
 
 ---
 
-## 5. Otras Notas e Inferencias en Filas Activas (`estado = ok`)
+## 4. Filas con Color Vacío
 
-Estas filas tienen precio y `estado = ok`, pero poseen observaciones en la columna `nota` para validar con el cliente:
+_Todas las filas tienen `color` definido._
 
-| Fila | Producto / Variante | SKU | Nota para confirmar con el cliente |
-|------|---------------------|-----|------------------------------------|
-| 2 | Zapatilla Urbana Modelo Base Blanca | `PAO-EJ-001` | Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real |
-| 3 | Zapatilla Urbana Modelo Base Negra | `PAO-EJ-002` | Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real |
-| 4 | Sandalia Faja Ejemplo Rosa | `PAO-EJ-003` | Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real |
+---
+
+## 5. `sku_base` Duplicado con Nombre Distinto
+
+_No se detectaron conflictos de nombre dentro de un mismo `sku_base`._
+
+---
+
+## 6. Notas en Filas Activas
+
+| Fila | SKU Base | Nombre | Color | Nota |
+|------|----------|--------|-------|------|
+| 2 | `PAO01` | Zapatilla Urbana Ejemplo | Blanco | Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real |
+| 3 | `PAO01` |  | Negro | Segundo color del mismo sku_base (hereda nombre y descripción) — PRECIO FICTICIO DE PRUEBA |
+| 4 | `PAO02` | Sandalia Faja Ejemplo | Fucsia | Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real |

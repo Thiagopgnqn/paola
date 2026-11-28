@@ -10,14 +10,11 @@ export const CartContext = createContext();
 export const formatVariantDescription = (variant) => {
   if (!variant) return '';
   return [
-    variant.type,
-    variant.size ? `Talle ${variant.size}` : null,
-    variant.color,
-    variant.flavor,
-    variant.volume,
+    variant.color ? `Color: ${variant.color}` : null,
+    variant.size ? `Talle: ${variant.size}` : null,
   ]
     .filter(Boolean)
-    .join(' • ');
+    .join(' · ');
 };
 
 export const getCartItemKey = (productId, variantId = null) =>
@@ -54,9 +51,14 @@ export const CartProvider = ({ children }) => {
   const [couponError, setCouponError] = useState(null);
   const [couponSuccess, setCouponSuccess] = useState(null);
   const [storeSettings, setStoreSettings] = useState(null);
+  const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+
+  const openCartDrawer = useCallback(() => setIsCartDrawerOpen(true), []);
+  const closeCartDrawer = useCallback(() => setIsCartDrawerOpen(false), []);
 
   useEffect(() => {
-    client.get('/settings')
+    client
+      .get('/settings')
       .then((res) => {
         if (res.data) setStoreSettings(res.data);
       })
@@ -106,7 +108,7 @@ export const CartProvider = ({ children }) => {
           setCouponSuccess(null);
         } else if (res.data?.coupon) {
           setCouponError(null);
-          setCouponSuccess(`¡Cupón ${res.data.coupon.code} aplicado con éxito!`);
+          setCouponSuccess(`Cupón ${res.data.coupon.code} aplicado.`);
         }
       } else {
         setCouponError(null);
@@ -206,7 +208,6 @@ export const CartProvider = ({ children }) => {
       ];
     });
 
-    // Meta Pixel AddToCart
     trackAddToCart({
       id: variant?.sku || product.sku || productId,
       price: unitPrice,
@@ -247,7 +248,27 @@ export const CartProvider = ({ children }) => {
           const maxStock = item.variant
             ? Number(item.variant.stock ?? 0)
             : Number(item.product.stock ?? 0);
-          return { ...item, quantity: Math.max(1, Math.min(quantity, maxStock)) };
+          const safeMax = Math.max(1, maxStock);
+          return { ...item, quantity: Math.max(1, Math.min(quantity, safeMax)) };
+        }
+        return item;
+      })
+    );
+  };
+
+  const adjustItemToAvailableStock = (productId, variantId = null, availableStock = 0) => {
+    const avail = Math.max(0, Number(availableStock || 0));
+    if (avail <= 0) {
+      removeFromCart(productId, variantId);
+      return;
+    }
+    const targetKey = getCartItemKey(productId, variantId);
+    setItems((prev) =>
+      prev.map((item) => {
+        const itemProdId = item.product.id || item.product._id;
+        const itemVarId = item.variant?.id || null;
+        if (getCartItemKey(itemProdId, itemVarId) === targetKey) {
+          return { ...item, quantity: avail };
         }
         return item;
       })
@@ -258,6 +279,28 @@ export const CartProvider = ({ children }) => {
     setItems([]);
     setQuote(null);
   };
+
+  // Detecta discrepancias de stock respecto a cada ítem
+  const stockIssues = useMemo(() => {
+    const map = {};
+    for (const item of items) {
+      const productId = item.product.id || item.product._id;
+      const variantId = item.variant?.id || null;
+      const key = item.key || getCartItemKey(productId, variantId);
+      const maxStock = item.variant
+        ? Number(item.variant.stock ?? 0)
+        : Number(item.product.stock ?? 0);
+      if (maxStock <= 0 || item.quantity > maxStock) {
+        map[key] = {
+          available: Math.max(0, maxStock),
+          requested: item.quantity,
+          outOfStock: maxStock <= 0,
+          exceedsStock: maxStock > 0 && item.quantity > maxStock,
+        };
+      }
+    }
+    return map;
+  }, [items]);
 
   const cartCount = items.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -271,24 +314,28 @@ export const CartProvider = ({ children }) => {
   const cartTotal = quote?.total != null ? quote.total : fallbackSubtotal;
   const totalSavings = quote?.totalSavings ?? 0;
 
-  // Barra de progreso de envío gratis
-  const freeShippingThreshold = quote?.shipping?.freeShippingThreshold || storeSettings?.freeShippingThreshold || 45000;
+  // Solo mostrar envío gratis si existe un umbral positivo configurado en settings
+  const rawThreshold =
+    quote?.shipping?.freeShippingThreshold ?? storeSettings?.freeShippingThreshold ?? 0;
+  const freeShippingThreshold = Number(rawThreshold) > 0 ? Number(rawThreshold) : 0;
+
   const transferDiscountPercent =
-    storeSettings?.transferDiscountEnabled !== false ? (storeSettings?.transferDiscountPercent ?? 10) : 0;
-  const transferDiscountEnabled = storeSettings?.transferDiscountEnabled !== false && transferDiscountPercent > 0;
+    storeSettings?.transferDiscountEnabled !== false
+      ? Number(storeSettings?.transferDiscountPercent ?? 0)
+      : 0;
+  const transferDiscountEnabled =
+    Boolean(storeSettings?.transferDiscountEnabled) && transferDiscountPercent > 0;
 
   const subtotalForShipping = quote?.subtotalAfterPromotions ?? cartSubtotal;
-  const isFreeShipping = Boolean(quote?.shipping?.isFree);
-  const remainingForFreeShipping = Math.max(0, freeShippingThreshold - subtotalForShipping);
-  const freeShippingProgress = Math.min(
-    100,
-    Math.round((subtotalForShipping / freeShippingThreshold) * 100)
-  );
-
-  // Aviso de promoción por cantidad (calculado dinámicamente según promos activas)
-  const quantityPromoNotice = useMemo(() => {
-    return null;
-  }, [items]);
+  const isFreeShipping = freeShippingThreshold > 0 && Boolean(quote?.shipping?.isFree);
+  const remainingForFreeShipping =
+    freeShippingThreshold > 0
+      ? Math.max(0, freeShippingThreshold - subtotalForShipping)
+      : 0;
+  const freeShippingProgress =
+    freeShippingThreshold > 0
+      ? Math.min(100, Math.round((subtotalForShipping / freeShippingThreshold) * 100))
+      : 0;
 
   return (
     <CartContext.Provider
@@ -297,7 +344,10 @@ export const CartProvider = ({ children }) => {
         addToCart,
         removeFromCart,
         updateQuantity,
+        adjustItemToAvailableStock,
         clearCart,
+        stockIssues,
+        hasStockIssues: Object.keys(stockIssues).length > 0,
         cartCount,
         cartSubtotal,
         cartTotal,
@@ -317,10 +367,12 @@ export const CartProvider = ({ children }) => {
         remainingForFreeShipping,
         freeShippingProgress,
         isFreeShipping,
-        quantityPromoNotice,
         storeSettings,
         transferDiscountPercent,
         transferDiscountEnabled,
+        isCartDrawerOpen,
+        openCartDrawer,
+        closeCartDrawer,
       }}
     >
       {children}

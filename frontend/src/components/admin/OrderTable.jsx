@@ -1,14 +1,10 @@
-import React from 'react';
-import Badge from '../ui/Badge';
+import React, { useState, useEffect, useRef } from 'react';
 import {
-  FiEye,
-  FiCalendar,
-  FiUser,
-  FiChevronRight,
+  FiMoreHorizontal,
   FiMessageCircle,
+  FiEye,
   FiTruck,
   FiMapPin,
-  FiFileText,
 } from 'react-icons/fi';
 
 const cleanPhoneForWhatsApp = (rawPhone) => {
@@ -19,28 +15,34 @@ const cleanPhoneForWhatsApp = (rawPhone) => {
   return `549${digits}`;
 };
 
-const OrderTable = ({ orders, onViewDetails, onStatusChange }) => {
-  const getStatusVariant = (status) => {
-    const s = (status || '').toLowerCase();
-    const map = {
-      pending: 'pending',
-      confirmed: 'confirmed',
-      delivered: 'delivered',
-      cancelled: 'cancelled',
-    };
-    return map[s] || 'default';
-  };
+const STATUS_META = {
+  PENDING: { label: 'Pendiente', dotClass: 'bg-status-warning' },
+  CONFIRMED: { label: 'Confirmado', dotClass: 'bg-brand' },
+  DELIVERED: { label: 'Entregado', dotClass: 'bg-status-success' },
+  CANCELLED: { label: 'Cancelado', dotClass: 'bg-status-error' },
+};
 
-  const getStatusText = (status) => {
-    const s = (status || '').toUpperCase();
-    const map = {
-      PENDING: 'Pendiente',
-      CONFIRMED: 'Confirmado',
-      DELIVERED: 'Entregado',
-      CANCELLED: 'Cancelado',
+const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) => {
+  const [openMenuId, setOpenMenuId] = useState(null);
+  const menuContainerRef = useRef(null);
+
+  useEffect(() => {
+    if (!openMenuId) return undefined;
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') setOpenMenuId(null);
     };
-    return map[s] || status;
-  };
+    const handleOutside = (e) => {
+      if (menuContainerRef.current && !menuContainerRef.current.contains(e.target)) {
+        setOpenMenuId(null);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    document.addEventListener('mousedown', handleOutside);
+    return () => {
+      window.removeEventListener('keydown', handleEsc);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [openMenuId]);
 
   const buildQuickWhatsAppUrl = (order) => {
     const phone = cleanPhoneForWhatsApp(order.customerPhone || order.phone);
@@ -48,207 +50,149 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange }) => {
     const orderId = (order.id || order._id || '').substring(0, 8);
     const customerName = order.customerName || order.name || 'Cliente';
     const total = Number(order.total || 0).toLocaleString('es-AR');
-    const text = `Hola ${customerName}! Te escribimos de Paola Calzados por tu pedido #${orderId} ($${total}). ¿Cómo estás?`;
+    const text = `Hola ${customerName}! Te escribimos de Paola Calzados por tu pedido #${orderId} ($${total}).`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   };
 
   if (!orders || orders.length === 0) {
     return (
-      <div className="p-10 text-center bg-surface rounded-lg border border-border text-content-secondary text-xs">
+      <div className="p-10 text-center bg-surface rounded-[12px] border border-border text-content-secondary text-sm">
         No se encontraron pedidos con los criterios seleccionados.
       </div>
     );
   }
 
+  const cellPad = compact ? 'px-2.5' : 'px-4';
+
   return (
-    <div>
-      {/* Mobile Card List (screens < 768px) */}
-      <div className="md:hidden space-y-3">
-        {orders.map((order) => {
-          const orderId = order.id || order._id;
-          const customerName = order.customerName || order.name || 'Cliente';
-          const totalFormatted = Number(order.total || 0).toLocaleString('es-AR');
-          const waUrl = buildQuickWhatsAppUrl(order);
-          const itemCount = Array.isArray(order.items)
-            ? order.items.reduce((sum, i) => sum + Number(i.quantity || 1), 0)
-            : 0;
-
-          return (
-            <div
-              key={orderId}
-              onClick={() => onViewDetails(order)}
-              className="bg-surface p-4 rounded-lg border border-border shadow-soft hover:border-brand transition-colors cursor-pointer"
+    <div
+      ref={menuContainerRef}
+      tabIndex={0}
+      role="region"
+      aria-label="Tabla de pedidos"
+      className="overflow-x-auto bg-surface rounded-[12px] border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+    >
+      <table className="min-w-full divide-y divide-border text-sm">
+        <thead className="bg-surface sticky top-0 z-10 border-b border-border">
+          <tr>
+            <th
+              scope="col"
+              className={`sticky left-0 z-20 bg-surface ${cellPad} py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap`}
             >
-              <div className="flex items-center justify-between pb-2 border-b border-border-subtle mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono font-semibold text-content-secondary">
-                    #{orderId.substring(0, 8)}
-                  </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-surface-elevated text-content font-medium border border-border">
-                    {order.deliveryMethod === 'PICKUP' ? 'Retiro' : 'Envío'}
-                  </span>
-                </div>
-                <Badge variant={getStatusVariant(order.status)}>
-                  {getStatusText(order.status)}
-                </Badge>
-              </div>
+              Pedido
+            </th>
+            <th
+              scope="col"
+              className={`${cellPad} py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap`}
+            >
+              Cliente
+            </th>
+            {!compact && (
+              <th
+                scope="col"
+                className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              >
+                Entrega
+              </th>
+            )}
+            <th
+              scope="col"
+              className={`${cellPad} py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap`}
+            >
+              Total
+            </th>
+            <th
+              scope="col"
+              className={`${cellPad} py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap`}
+            >
+              Estado
+            </th>
+            <th
+              scope="col"
+              className={`${cellPad} py-3 text-right text-xs font-medium text-content-secondary whitespace-nowrap`}
+            >
+              Acciones
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {orders.map((order) => {
+            const orderId = order.id || order._id;
+            const shortId = String(orderId).substring(0, 8);
+            const customerName = order.customerName || order.name || 'Cliente';
+            const customerPhone = order.customerPhone || order.phone || '';
+            const totalFormatted = Number(order.total || 0).toLocaleString('es-AR');
+            const waUrl = buildQuickWhatsAppUrl(order);
+            const isPickup = order.deliveryMethod === 'PICKUP';
+            const statusKey = (order.status || 'PENDING').toUpperCase();
+            const statusMeta = STATUS_META[statusKey] || STATUS_META.PENDING;
+            const isMenuOpen = openMenuId === orderId;
 
-              <div className="flex justify-between items-center">
-                <div>
-                  <h4 className="text-xs sm:text-sm font-semibold text-content flex items-center">
-                    <FiUser className="mr-1.5 text-xs text-brand-deep" />
-                    {customerName}
-                  </h4>
-                  <p className="text-[11px] text-content-secondary flex items-center mt-1">
-                    <FiCalendar className="mr-1.5 text-[11px] text-content-secondary" />
-                    {new Date(order.createdAt).toLocaleDateString('es-AR')} &bull; {itemCount}{' '}
-                    un.
-                  </p>
-                </div>
-
-                <div className="text-right flex items-center space-x-2">
-                  {waUrl && (
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2 rounded bg-status-success-bg text-status-success border border-status-success-border"
-                      title="Escribir por WhatsApp"
-                    >
-                      <FiMessageCircle size={14} />
-                    </a>
-                  )}
-                  <div>
-                    <span className="text-[9px] text-content-secondary block uppercase font-semibold">
-                      Total
-                    </span>
-                    <span className="text-sm font-bold text-content">${totalFormatted}</span>
+            return (
+              <tr
+                key={orderId}
+                onClick={() => onViewDetails(order)}
+                className="group h-14 hover:bg-surface-hover/50 cursor-pointer transition-colors"
+              >
+                <td className={`sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 ${cellPad} py-2 whitespace-nowrap transition-colors`}>
+                  <div className="font-mono text-xs font-semibold text-content">
+                    #{shortId}
                   </div>
-                  <FiChevronRight className="text-content-secondary text-xs" />
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                  <div className="text-xs text-content-secondary tabular-nums">
+                    {new Date(order.createdAt).toLocaleDateString('es-AR')}
+                  </div>
+                </td>
 
-      {/* Desktop Table (screens >= 768px) */}
-      <div
-        tabIndex={0}
-        role="region"
-        aria-label="Tabla de pedidos"
-        className="hidden md:block overflow-x-auto bg-surface rounded-lg border border-border shadow-soft focus:outline-none focus:ring-1 focus:ring-brand"
-      >
-        <table className="min-w-full divide-y divide-border">
-          <thead className="bg-surface-elevated sticky top-0 z-10">
-            <tr>
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-content uppercase tracking-wider">
-                ID / Fecha
-              </th>
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-content uppercase tracking-wider">
-                Cliente / Contacto
-              </th>
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-content uppercase tracking-wider">
-                Entrega / Artículos
-              </th>
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-content uppercase tracking-wider">
-                Total
-              </th>
-              <th className="px-4 py-3 text-left text-[11px] font-bold text-content uppercase tracking-wider">
-                Estado
-              </th>
-              <th className="px-4 py-3 text-right text-[11px] font-bold text-content uppercase tracking-wider">
-                Acciones Rápidas
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border-subtle">
-            {orders.map((order) => {
-              const orderId = order.id || order._id;
-              const customerName = order.customerName || order.name || 'Cliente';
-              const customerPhone = order.customerPhone || order.phone || '';
-              const customerEmail = order.customerEmail || order.email || '';
-              const totalFormatted = Number(order.total || 0).toLocaleString('es-AR');
-              const waUrl = buildQuickWhatsAppUrl(order);
-              const isPickup = order.deliveryMethod === 'PICKUP';
-              const itemCount = Array.isArray(order.items)
-                ? order.items.reduce((sum, i) => sum + Number(i.quantity || 1), 0)
-                : 0;
-
-              return (
-                <tr
-                  key={orderId}
-                  className="hover:bg-surface-elevated/45 cursor-pointer transition-colors"
-                  onClick={() => onViewDetails(order)}
-                >
-                  <td className="px-4 py-3.5 whitespace-nowrap">
-                    <div className="flex items-center gap-1.5">
-                      <span
-                        className="text-xs font-semibold text-content font-mono"
-                        title={orderId}
-                      >
-                        #{orderId.substring(0, 8)}
-                      </span>
-                      {order.adminNotes && (
-                        <FiFileText
-                          size={12}
-                          className="text-status-warning"
-                          title={`Nota interna: ${order.adminNotes}`}
-                        />
-                      )}
+                <td className={`${cellPad} py-2 whitespace-nowrap`}>
+                  <div className="text-sm font-medium text-content truncate max-w-[140px]">
+                    {customerName}
+                  </div>
+                  {!compact && customerPhone && (
+                    <div className="text-xs text-content-secondary font-mono">
+                      {customerPhone}
                     </div>
-                    <div className="text-[11px] text-content-secondary">
-                      {new Date(order.createdAt).toLocaleDateString('es-AR')}{' '}
-                      {new Date(order.createdAt).toLocaleTimeString('es-AR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </div>
-                  </td>
+                  )}
+                </td>
 
-                  <td className="px-4 py-3.5 whitespace-nowrap">
-                    <div className="text-xs font-semibold text-content">{customerName}</div>
-                    <div className="text-[11px] text-content-secondary font-mono">
-                      {customerPhone || customerEmail || 'Sin teléfono'}
-                    </div>
-                  </td>
-
-                  <td className="px-4 py-3.5 whitespace-nowrap">
-                    <div className="inline-flex items-center gap-1 text-xs text-content-secondary">
+                {!compact && (
+                  <td className="px-4 py-2 whitespace-nowrap text-xs text-content-secondary">
+                    <span className="inline-flex items-center gap-1.5">
                       {isPickup ? (
                         <>
-                          <FiMapPin size={12} className="text-brand-deep" />
+                          <FiMapPin size={13} aria-hidden="true" />
                           <span>Retiro en local</span>
                         </>
                       ) : (
                         <>
-                          <FiTruck size={12} className="text-brand-deep" />
+                          <FiTruck size={13} aria-hidden="true" />
                           <span className="truncate max-w-[160px]">
-                            {order.customerAddress || 'Envío a domicilio'}
+                            {order.customerAddress || 'Envío'}
                           </span>
                         </>
                       )}
-                    </div>
-                    <div className="text-[10px] text-content-secondary mt-0.5">
-                      {itemCount} {itemCount === 1 ? 'par/unidad' : 'pares/unidades'}
-                    </div>
+                    </span>
                   </td>
+                )}
 
-                  <td className="px-4 py-3.5 whitespace-nowrap text-xs font-bold text-content tracking-tight">
-                    ${totalFormatted}
-                  </td>
+                <td className={`${cellPad} py-2 whitespace-nowrap text-sm font-semibold text-content tabular-nums`}>
+                  ${totalFormatted}
+                </td>
 
-                  <td
-                    className="px-4 py-3.5 whitespace-nowrap"
-                    onClick={(e) => e.stopPropagation()}
-                  >
+                <td
+                  className={`${cellPad} py-2 whitespace-nowrap`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="inline-flex items-center gap-1.5">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${statusMeta.dotClass}`}
+                      aria-hidden="true"
+                    />
                     {onStatusChange ? (
                       <select
-                        value={(order.status || 'PENDING').toUpperCase()}
+                        value={statusKey}
                         onChange={(e) => onStatusChange(orderId, e.target.value)}
-                        aria-label={`Cambiar estado del pedido ${orderId.substring(0, 8)}`}
-                        className="px-2.5 py-1 rounded text-[11px] font-semibold bg-surface border border-border-strong text-content focus:outline-none focus:border-brand cursor-pointer"
+                        aria-label={`Cambiar estado del pedido ${shortId}`}
+                        className="min-h-[36px] pl-1 pr-6 py-1 rounded-[8px] border border-transparent hover:border-border-strong bg-transparent text-xs font-medium text-content focus:outline-none focus:border-brand cursor-pointer"
                       >
                         <option value="PENDING">Pendiente</option>
                         <option value="CONFIRMED">Confirmado</option>
@@ -256,45 +200,63 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange }) => {
                         <option value="CANCELLED">Cancelado</option>
                       </select>
                     ) : (
-                      <Badge variant={getStatusVariant(order.status)}>
-                        {getStatusText(order.status)}
-                      </Badge>
+                      <span className="text-xs font-medium text-content">
+                        {statusMeta.label}
+                      </span>
                     )}
-                  </td>
+                  </div>
+                </td>
 
-                  <td
-                    className="px-4 py-3.5 whitespace-nowrap text-right text-xs font-medium"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <div className="inline-flex items-center gap-1.5">
-                      {waUrl && (
-                        <a
-                          href={waUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded bg-status-success-bg hover:bg-emerald-100 text-status-success border border-status-success-border transition-colors text-[11px] font-semibold"
-                          title="Contactar cliente por WhatsApp"
+                <td
+                  className={`${cellPad} py-2 whitespace-nowrap text-right`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="inline-flex items-center justify-end gap-0.5 relative">
+                    <button
+                      type="button"
+                      onClick={() => onViewDetails(order)}
+                      className="min-h-[44px] px-2.5 rounded-[10px] text-xs font-medium text-content hover:bg-surface-hover transition-colors inline-flex items-center gap-1"
+                      aria-label={`Ver pedido ${shortId}`}
+                    >
+                      <FiEye size={14} aria-hidden="true" />
+                      {!compact && <span>Ver</span>}
+                    </button>
+
+                    {waUrl && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setOpenMenuId(isMenuOpen ? null : orderId)}
+                          aria-expanded={isMenuOpen}
+                          aria-label={`Más acciones para pedido ${shortId}`}
+                          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] text-content-secondary hover:text-content hover:bg-surface-hover transition-colors"
                         >
-                          <FiMessageCircle size={13} />
-                          <span>WhatsApp</span>
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        className="text-content-secondary hover:text-brand-deep p-1.5 rounded hover:bg-surface-elevated transition-colors"
-                        onClick={() => onViewDetails(order)}
-                        title="Ver detalle, nota interna e imprimir hoja de armado"
-                      >
-                        <FiEye size={15} />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                          <FiMoreHorizontal size={16} />
+                        </button>
+
+                        {isMenuOpen && (
+                          <div className="absolute right-0 top-11 w-48 rounded-[12px] bg-surface border border-border shadow-lifted py-1.5 z-30 text-left">
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => setOpenMenuId(null)}
+                              className="min-h-[40px] px-3.5 py-2 flex items-center gap-2 text-xs text-content hover:bg-surface-hover transition-colors"
+                            >
+                              <FiMessageCircle size={14} aria-hidden="true" />
+                              <span>Escribir por WhatsApp</span>
+                            </a>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 };

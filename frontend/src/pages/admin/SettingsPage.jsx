@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import client from '../../api/client';
+import themeConfig from '../../config/theme';
+import { getPendingPlaceholdersReport } from '../../utils/placeholders';
 import {
-  FiSettings,
-  FiTruck,
-  FiPercent,
-  FiClock,
-  FiFileText,
   FiSave,
   FiCheckCircle,
   FiAlertTriangle,
@@ -26,6 +23,7 @@ const DEFAULT_SETTINGS = {
 
 const SettingsPage = () => {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  const [savedSnapshot, setSavedSnapshot] = useState(JSON.stringify(DEFAULT_SETTINGS));
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
@@ -37,10 +35,9 @@ const SettingsPage = () => {
     try {
       const res = await client.get('/settings');
       if (res.data) {
-        setSettings({
-          ...DEFAULT_SETTINGS,
-          ...res.data,
-        });
+        const merged = { ...DEFAULT_SETTINGS, ...res.data };
+        setSettings(merged);
+        setSavedSnapshot(JSON.stringify(merged));
       }
     } catch (err) {
       console.warn('Error al cargar configuración:', err);
@@ -53,6 +50,11 @@ const SettingsPage = () => {
   useEffect(() => {
     fetchSettings();
   }, []);
+
+  const isDirty = useMemo(
+    () => JSON.stringify(settings) !== savedSnapshot,
+    [settings, savedSnapshot]
+  );
 
   const handleChange = (field, value) => {
     setSettings((prev) => ({
@@ -73,7 +75,10 @@ const SettingsPage = () => {
         shippingCost: Math.max(0, Math.round(Number(settings.shippingCost) || 0)),
         freeShippingThreshold: Math.max(0, Math.round(Number(settings.freeShippingThreshold) || 0)),
         freePickupEnabled: Boolean(settings.freePickupEnabled),
-        transferDiscountPercent: Math.max(0, Math.min(100, Math.round(Number(settings.transferDiscountPercent) || 0))),
+        transferDiscountPercent: Math.max(
+          0,
+          Math.min(100, Math.round(Number(settings.transferDiscountPercent) || 0))
+        ),
         transferDiscountEnabled: Boolean(settings.transferDiscountEnabled),
         priceHistoryDays: Math.max(1, Math.round(Number(settings.priceHistoryDays) || 30)),
         generalTermsText: settings.generalTermsText || '',
@@ -82,14 +87,16 @@ const SettingsPage = () => {
       };
 
       const res = await client.put('/settings', payload);
-      if (res.data) {
-        setSettings((prev) => ({ ...prev, ...res.data }));
-      }
-      setSuccessMessage('¡Configuración de la tienda guardada exitosamente!');
+      const next = res.data ? { ...settings, ...res.data } : { ...settings, ...payload };
+      setSettings(next);
+      setSavedSnapshot(JSON.stringify(next));
+      setSuccessMessage('Configuración guardada.');
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
       console.error('Error al guardar configuración:', err);
-      setErrorMessage(err.response?.data?.error || err.message || 'Error al guardar la configuración');
+      setErrorMessage(
+        err.response?.data?.error || err.message || 'Error al guardar la configuración'
+      );
     } finally {
       setSaving(false);
     }
@@ -102,298 +109,359 @@ const SettingsPage = () => {
     }
   };
 
+  const pendingPlaceholders = useMemo(
+    () => getPendingPlaceholdersReport(themeConfig, settings),
+    [settings]
+  );
+
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[400px]">
-        <FiRefreshCw className="w-8 h-8 text-brand-deep animate-spin mb-3" />
-        <p className="text-sm text-content-secondary">Cargando configuración de la tienda...</p>
+      <div className="flex flex-col items-center justify-center min-h-[360px]">
+        <FiRefreshCw className="w-7 h-7 text-content-secondary animate-spin mb-3" />
+        <p className="text-sm text-content-secondary">Cargando configuración…</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-8 pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-6">
+    <div className="space-y-6 pb-20">
+      {/* Encabezado */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-border">
         <div>
-          <h1 className="text-2xl font-display font-bold text-content flex items-center gap-2.5">
-            <FiSettings className="text-brand-deep" />
-            Configuración de la Tienda
+          <h1 className="text-2xl font-semibold text-content">
+            Configuración de la tienda
           </h1>
-          <p className="text-xs sm:text-sm text-content-secondary mt-1">
-            Administrá valores de envíos, bonificación por transferencia, reglas de historial de precios y textos generales.
+          <p className="text-sm text-content-secondary mt-1">
+            Envíos, bonificación por transferencia, historial de precios y textos generales.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleResetDefaults}
-            className="px-3.5 py-2 text-xs font-semibold text-content bg-surface border border-border-strong hover:bg-surface-elevated rounded-lg transition-colors flex items-center gap-1.5"
-          >
-            <FiRefreshCw className="w-3.5 h-3.5" />
-            Restaurar Defaults
-          </button>
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={saving}
-            className="px-5 py-2 text-xs font-semibold text-white bg-brand hover:bg-brand-deep rounded-lg shadow-soft transition-all flex items-center gap-2 disabled:opacity-50"
-          >
-            {saving ? (
-              <>
-                <FiRefreshCw className="w-3.5 h-3.5 animate-spin" />
-                Guardando...
-              </>
-            ) : (
-              <>
-                <FiSave className="w-3.5 h-3.5" />
-                Guardar Cambios
-              </>
-            )}
-          </button>
-        </div>
+
+        <button
+          type="button"
+          onClick={handleResetDefaults}
+          className="min-h-[44px] self-start sm:self-auto px-3.5 rounded-[10px] text-xs font-medium text-content bg-surface border border-border-strong hover:border-content transition-colors inline-flex items-center gap-2"
+        >
+          <FiRefreshCw size={14} aria-hidden="true" />
+          <span>Restaurar valores iniciales</span>
+        </button>
       </div>
 
       {successMessage && (
-        <div className="p-4 rounded-xl bg-status-success-bg border border-status-success-border text-status-success text-xs sm:text-sm font-medium flex items-center gap-3">
+        <div
+          role="status"
+          className="p-4 rounded-[12px] bg-status-success-bg border border-status-success-border text-status-success text-sm font-medium flex items-center gap-3"
+        >
           <FiCheckCircle className="w-5 h-5 shrink-0" />
           <span>{successMessage}</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-status-error-bg border border-status-error-border text-status-error text-xs sm:text-sm font-medium flex items-center gap-3">
+        <div
+          role="alert"
+          className="p-4 rounded-[12px] bg-status-error-bg border border-status-error-border text-status-error text-sm font-medium flex items-center gap-3"
+        >
           <FiAlertTriangle className="w-5 h-5 shrink-0" />
           <span>{errorMessage}</span>
         </div>
       )}
 
-      <form onSubmit={handleSave} className="space-y-6">
-        <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-soft space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
-            <FiTruck className="text-brand-deep w-5 h-5" />
-            <h2 className="text-base font-bold text-content">Envíos y Logística</h2>
+      {pendingPlaceholders.length > 0 && (
+        <section
+          aria-labelledby="pending-placeholders-heading"
+          className="p-5 rounded-[12px] bg-status-warning-bg border border-status-warning-border space-y-3"
+        >
+          <div className="flex items-start gap-2.5">
+            <FiAlertTriangle className="w-5 h-5 text-status-warning shrink-0 mt-0.5" />
+            <div>
+              <h2
+                id="pending-placeholders-heading"
+                className="text-base font-semibold text-content"
+              >
+                Datos pendientes de completar ({pendingPlaceholders.length})
+              </h2>
+              <p className="text-xs text-content-secondary mt-0.5">
+                Los textos entre corchetes se ocultan en la tienda pública hasta que los confirmes con Paola.
+              </p>
+            </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
+            {pendingPlaceholders.map((item) => (
+              <li
+                key={item.token}
+                className="flex items-start justify-between gap-2 bg-surface border border-status-warning-border/60 rounded-[10px] px-3 py-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium text-content">{item.label}</p>
+                  <p className="font-mono text-[11px] text-content-secondary truncate">
+                    {item.token}
+                  </p>
+                </div>
+                <span className="text-[11px] text-content-secondary shrink-0">
+                  {item.source}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <form onSubmit={handleSave} className="space-y-6">
+        <div className="p-5 sm:p-6 rounded-[12px] bg-surface border border-border space-y-4">
+          <h2 className="text-base font-semibold text-content pb-3 border-b border-border">
+            Envíos y logística
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Costo Base de Envío a Domicilio ($)
+              <label
+                htmlFor="settings-shipping-cost"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Costo base de envío ($)
               </label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5 text-xs text-content-secondary">$</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="100"
-                  value={settings.shippingCost}
-                  onChange={(e) => handleChange('shippingCost', e.target.value)}
-                  className="w-full bg-surface border border-border-strong rounded-lg pl-7 pr-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                  required
-                />
-              </div>
-              <p className="text-[11px] text-content-secondary mt-1">
-                Costo estándar aplicado cuando no se alcanza el monto bonificado.
+              <input
+                id="settings-shipping-cost"
+                type="number"
+                min="0"
+                step="100"
+                value={settings.shippingCost}
+                onChange={(e) => handleChange('shippingCost', e.target.value)}
+                className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
+                required
+              />
+              <p className="text-xs text-content-secondary mt-1.5">
+                Se aplica cuando el pedido no alcanza el monto bonificado.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Monto Mínimo para Envío Bonificado ($)
+              <label
+                htmlFor="settings-free-threshold"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Mínimo para envío bonificado ($)
               </label>
-              <div className="relative">
-                <span className="absolute left-3 top-2.5 text-xs text-content-secondary">$</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="500"
-                  value={settings.freeShippingThreshold}
-                  onChange={(e) => handleChange('freeShippingThreshold', e.target.value)}
-                  className="w-full bg-surface border border-border-strong rounded-lg pl-7 pr-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                  required
-                />
-              </div>
-              <p className="text-[11px] text-content-secondary mt-1">
-                A partir de este subtotal el envío se bonifica automáticamente.
+              <input
+                id="settings-free-threshold"
+                type="number"
+                min="0"
+                step="500"
+                value={settings.freeShippingThreshold}
+                onChange={(e) => handleChange('freeShippingThreshold', e.target.value)}
+                className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
+                required
+              />
+              <p className="text-xs text-content-secondary mt-1.5">
+                En 0 oculta la barra de envío gratis en el carrito.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Retiro en Local Gratuito
-              </label>
-              <div className="flex items-center gap-3 pt-1">
+              <span className="block text-sm font-medium text-content mb-1.5">
+                Retiro en local gratuito
+              </span>
+              <div className="flex items-center gap-3 min-h-[44px]">
                 <button
                   type="button"
+                  role="switch"
+                  aria-checked={Boolean(settings.freePickupEnabled)}
                   onClick={() => handleChange('freePickupEnabled', !settings.freePickupEnabled)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    settings.freePickupEnabled ? 'bg-brand' : 'bg-zinc-300'
+                  className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
+                    settings.freePickupEnabled ? 'bg-brand' : 'bg-border-strong'
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      settings.freePickupEnabled ? 'translate-x-5' : 'translate-x-0'
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
+                      settings.freePickupEnabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'
                     }`}
                   />
                 </button>
-                <span className="text-xs font-medium text-content">
-                  {settings.freePickupEnabled ? 'Habilitado ($0 costo)' : 'Deshabilitado'}
+                <span className="text-sm text-content">
+                  {settings.freePickupEnabled ? 'Habilitado' : 'Deshabilitado'}
                 </span>
               </div>
-              <p className="text-[11px] text-content-secondary mt-1.5">
-                Permite a los clientes elegir retiro en local sin costo.
+              <p className="text-xs text-content-secondary mt-1.5">
+                Muestra la opción de retiro en el checkout.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-soft space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
-            <FiPercent className="text-brand-deep w-5 h-5" />
-            <h2 className="text-base font-bold text-content">Descuento por Transferencia Bancaria</h2>
-          </div>
+        <div className="p-5 sm:p-6 rounded-[12px] bg-surface border border-border space-y-4">
+          <h2 className="text-base font-semibold text-content pb-3 border-b border-border">
+            Descuento por transferencia bancaria
+          </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Estado del Descuento por Transferencia
-              </label>
-              <div className="flex items-center gap-3 pt-1">
+              <span className="block text-sm font-medium text-content mb-1.5">
+                Estado del beneficio
+              </span>
+              <div className="flex items-center gap-3 min-h-[44px]">
                 <button
                   type="button"
-                  onClick={() => handleChange('transferDiscountEnabled', !settings.transferDiscountEnabled)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                    settings.transferDiscountEnabled ? 'bg-emerald-600' : 'bg-zinc-300'
+                  role="switch"
+                  aria-checked={Boolean(settings.transferDiscountEnabled)}
+                  onClick={() =>
+                    handleChange('transferDiscountEnabled', !settings.transferDiscountEnabled)
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
+                    settings.transferDiscountEnabled ? 'bg-brand' : 'bg-border-strong'
                   }`}
                 >
                   <span
-                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
-                      settings.transferDiscountEnabled ? 'translate-x-5' : 'translate-x-0'
+                    className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
+                      settings.transferDiscountEnabled ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'
                     }`}
                   />
                 </button>
-                <span className="text-xs font-semibold text-content">
+                <span className="text-sm text-content">
                   {settings.transferDiscountEnabled ? 'Activo' : 'Desactivado'}
                 </span>
               </div>
-              <p className="text-[11px] text-content-secondary mt-1.5">
-                Si está desactivado, el total por transferencia coincide con el precio regular.
+              <p className="text-xs text-content-secondary mt-1.5">
+                Al desactivarlo, se oculta la selección de medio de pago en el carrito y checkout.
               </p>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Porcentaje de Bonificación (%)
+              <label
+                htmlFor="settings-transfer-percent"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Porcentaje de bonificación (%)
               </label>
-              <div className="relative">
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={settings.transferDiscountPercent}
-                  onChange={(e) => handleChange('transferDiscountPercent', e.target.value)}
-                  disabled={!settings.transferDiscountEnabled}
-                  className="w-full bg-surface border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand disabled:opacity-50"
-                  required
-                />
-                <span className="absolute right-3 top-2.5 text-xs text-content-secondary font-bold">%</span>
-              </div>
-              <p className="text-[11px] text-content-secondary mt-1">
-                Se aplica únicamente sobre el subtotal de productos (no sobre el costo de envío).
+              <input
+                id="settings-transfer-percent"
+                type="number"
+                min="0"
+                max="100"
+                value={settings.transferDiscountPercent}
+                onChange={(e) => handleChange('transferDiscountPercent', e.target.value)}
+                disabled={!settings.transferDiscountEnabled}
+                className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand disabled:opacity-50"
+                required
+              />
+              <p className="text-xs text-content-secondary mt-1.5">
+                Se aplica únicamente sobre el subtotal de productos.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-soft space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
-            <FiClock className="text-brand-deep w-5 h-5" />
-            <h2 className="text-base font-bold text-content">Reglas Legales de Precios e Historial</h2>
-          </div>
+        <div className="p-5 sm:p-6 rounded-[12px] bg-surface border border-border space-y-4">
+          <h2 className="text-base font-semibold text-content pb-3 border-b border-border">
+            Historial de precios (Defensa del consumidor)
+          </h2>
 
-          <div>
-            <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-              Días Mínimos Requeridos en Historial de Precios (Defensa del Consumidor)
+          <div className="max-w-sm">
+            <label
+              htmlFor="settings-history-days"
+              className="block text-sm font-medium text-content mb-1.5"
+            >
+              Días mínimos requeridos en historial
             </label>
-            <div className="w-full sm:w-1/2">
-              <input
-                type="number"
-                min="1"
-                max="365"
-                value={settings.priceHistoryDays}
-                onChange={(e) => handleChange('priceHistoryDays', e.target.value)}
-                className="w-full bg-surface border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                required
-              />
-            </div>
-            <p className="text-[11px] text-content-secondary mt-1.5">
-              Período de referencia (default 30 días). El precio tachado solo se muestra si el historial real comprueba vigencia durante este plazo.
+            <input
+              id="settings-history-days"
+              type="number"
+              min="1"
+              max="365"
+              value={settings.priceHistoryDays}
+              onChange={(e) => handleChange('priceHistoryDays', e.target.value)}
+              className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
+              required
+            />
+            <p className="text-xs text-content-secondary mt-1.5">
+              El precio tachado solo se muestra si existió de forma real durante este período.
             </p>
           </div>
         </div>
 
-        <div className="p-5 sm:p-6 rounded-2xl bg-surface border border-border shadow-soft space-y-5">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-border-subtle">
-            <FiFileText className="text-brand-deep w-5 h-5" />
-            <h2 className="text-base font-bold text-content">Textos Informativos y Condiciones</h2>
-          </div>
+        <div className="p-5 sm:p-6 rounded-[12px] bg-surface border border-border space-y-4">
+          <h2 className="text-base font-semibold text-content pb-3 border-b border-border">
+            Textos informativos
+          </h2>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Texto de Condiciones Generales (Mayor y Menor)
+              <label
+                htmlFor="settings-terms-text"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Condiciones generales (mayor y menor)
               </label>
               <textarea
+                id="settings-terms-text"
                 rows={3}
                 value={settings.generalTermsText || ''}
                 onChange={(e) => handleChange('generalTermsText', e.target.value)}
-                className="w-full bg-surface border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                placeholder="Venta de calzado por mayor y por menor en Córdoba..."
+                className="w-full bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Aviso de Envíos
+              <label
+                htmlFor="settings-shipping-text"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Aviso de envíos
               </label>
               <textarea
+                id="settings-shipping-text"
                 rows={2}
                 value={settings.shippingNoticeText || ''}
                 onChange={(e) => handleChange('shippingNoticeText', e.target.value)}
-                className="w-full bg-surface border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                placeholder="Envíos en [ZONA DE ENVÍO]..."
+                className="w-full bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content focus:outline-none focus:border-brand"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-                Instrucciones para Transferencia Bancaria
+              <label
+                htmlFor="settings-transfer-text"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Instrucciones para transferencia
               </label>
               <textarea
+                id="settings-transfer-text"
                 rows={2}
                 value={settings.bankTransferInstructions || ''}
                 onChange={(e) => handleChange('bankTransferInstructions', e.target.value)}
-                className="w-full bg-surface border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-                placeholder="Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp..."
+                className="w-full bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content focus:outline-none focus:border-brand"
               />
             </div>
           </div>
         </div>
 
-        <div className="flex justify-end pt-2">
+        {/* Barra sticky fija abajo con indicador de cambios sin guardar */}
+        <div className="sticky bottom-0 z-20 bg-surface/95 backdrop-blur-md border-t border-border -mx-4 sm:-mx-8 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
+          <div className="text-xs text-content-secondary flex items-center gap-2">
+            {isDirty ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-status-warning shrink-0" aria-hidden="true" />
+                <span className="font-medium text-content">Tenés cambios sin guardar</span>
+              </>
+            ) : (
+              <span>Todos los cambios están guardados</span>
+            )}
+          </div>
+
           <button
             type="submit"
             disabled={saving}
-            className="w-full sm:w-auto px-8 py-3 text-sm font-semibold text-white bg-brand hover:bg-brand-deep rounded-xl shadow-soft transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+            className="min-h-[44px] px-6 rounded-[10px] text-sm font-medium text-white bg-brand hover:bg-brand-deep transition-colors inline-flex items-center gap-2 disabled:opacity-50"
           >
             {saving ? (
               <>
-                <FiRefreshCw className="w-4 h-4 animate-spin" />
-                Guardando configuración...
+                <FiRefreshCw size={15} className="animate-spin" />
+                <span>Guardando…</span>
               </>
             ) : (
               <>
-                <FiSave className="w-4 h-4" />
-                Guardar Configuración
+                <FiSave size={15} />
+                <span>Guardar</span>
               </>
             )}
           </button>

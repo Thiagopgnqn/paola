@@ -12,7 +12,7 @@ export const getProducts = async (req, res, next) => {
 
 export const getFilterOptions = async (req, res, next) => {
   try {
-    const options = await productService.getFilterOptions();
+    const options = await productService.getFilterOptions(req.query || {});
     res.json(options);
   } catch (error) {
     next(error);

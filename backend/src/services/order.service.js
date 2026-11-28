@@ -13,24 +13,32 @@ const prisma = new PrismaClient();
 export const formatVariantDescription = (variant) => {
   if (!variant) return null;
   const parts = [];
-  if (variant.type) parts.push(variant.type);
-  if (variant.size) parts.push(`Talle: ${variant.size}`);
   if (variant.color) parts.push(`Color: ${variant.color}`);
-  if (variant.flavor) parts.push(`Aroma/Sabor: ${variant.flavor}`);
-  if (variant.volume) parts.push(variant.volume);
-  return parts.length > 0 ? parts.join(' · ') : `SKU ${variant.sku}`;
+  if (variant.size) parts.push(`Talle: ${variant.size}`);
+  return parts.length > 0 ? parts.join(' · ') : variant.sku ? `SKU ${variant.sku}` : null;
 };
 
-export const createOrder = async (data, userId) => {
+export const buildVariantStockError = (variant, product, requestedQty = 1) => {
+  const sizeLabel = variant?.size || 'único';
+  const colorLabel = variant?.color || 'único';
+  const currentStock = Math.max(0, Number(variant?.stock || 0));
+  if (currentStock <= 0 || requestedQty <= 1) {
+    return `Sin stock en talle ${sizeLabel}, color ${colorLabel}`;
+  }
+  return `Sin stock en talle ${sizeLabel}, color ${colorLabel} (quedan ${currentStock} ${currentStock === 1 ? 'par' : 'pares'})`;
+};
+
+export const createOrder = async (data, userId, options = {}) => {
   if (isDbDown()) {
     const err = new Error('Base de datos no disponible para crear pedidos.');
     err.status = 503;
     throw err;
   }
 
-  const settings = await getStoreSettings();
+  const db = options.prismaClient || prisma;
+  const settings = options.settings || (await getStoreSettings());
 
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await db.$transaction(async (tx) => {
     const rawItems = Array.isArray(data.items) ? data.items : [];
     if (rawItems.length === 0) {
       throw new Error('El carrito está vacío');
@@ -77,32 +85,62 @@ export const createOrder = async (data, userId) => {
       });
     }
 
-    // Preparar ítems para el motor de precios y validar existencias
+    // Preparar ítems para el motor de precios y validar existencias acumuladas dentro de la transacción
+    const requestedByVariant = new Map();
+    const requestedBySimpleProduct = new Map();
+
     const preparedItems = rawItems.map((item) => {
       const product = products.find((p) => p.id === item.productId);
       if (!product || !product.active) {
-        throw new Error(`Producto ${item.productId} no encontrado o inactivo`);
+        const err = new Error(`Producto ${item.productId} no encontrado o inactivo`);
+        err.status = 400;
+        throw err;
       }
 
+      const qty = Math.max(1, Number(item.quantity || 1));
+      const hasVariants = Array.isArray(product.variants) && product.variants.length > 0;
       let variant = null;
+
       if (item.variantId) {
         variant = (product.variants || []).find((v) => v.id === item.variantId && v.active);
         if (!variant) {
-          throw new Error(`Variante ${item.variantId} no encontrada o inactiva para ${product.name}`);
+          const inactiveVar = (product.variants || []).find((v) => v.id === item.variantId);
+          const err = new Error(
+            inactiveVar
+              ? buildVariantStockError(inactiveVar, product, qty)
+              : `Variante ${item.variantId} no encontrada o inactiva para ${product.name}`
+          );
+          err.status = 400;
+          throw err;
         }
-        if (variant.stock < item.quantity) {
-          throw new Error(`Stock insuficiente para la variante de ${product.name}`);
+        const totalForVar = (requestedByVariant.get(variant.id) || 0) + qty;
+        requestedByVariant.set(variant.id, totalForVar);
+        if (Number(variant.stock) < totalForVar) {
+          const err = new Error(buildVariantStockError(variant, product, totalForVar));
+          err.status = 400;
+          throw err;
         }
-      } else if (product.stock < item.quantity) {
-        throw new Error(`Stock insuficiente para el producto ${product.name}`);
+      } else {
+        if (hasVariants) {
+          const err = new Error(`Debés elegir color y talle para ${product.name}`);
+          err.status = 400;
+          throw err;
+        }
+        const totalForProd = (requestedBySimpleProduct.get(product.id) || 0) + qty;
+        requestedBySimpleProduct.set(product.id, totalForProd);
+        if (Number(product.stock) < totalForProd) {
+          const err = new Error(`Sin stock suficiente para ${product.name}`);
+          err.status = 400;
+          throw err;
+        }
       }
 
       return {
         productId: product.id,
         variantId: variant ? variant.id : null,
         variantDescription:
-          item.variantDescription || (variant ? formatVariantDescription(variant) : null),
-        quantity: item.quantity,
+          (variant ? formatVariantDescription(variant) : null) || item.variantDescription || null,
+        quantity: qty,
         product,
         variant,
       };
@@ -136,11 +174,16 @@ export const createOrder = async (data, userId) => {
 
     // Si el usuario intentó ingresar un cupón y hubo error de validación, abortar
     if (data.couponCode && quote.couponError) {
-      throw new Error(`Cupón inválido: ${quote.couponError}`);
+      const err = new Error(`Cupón inválido: ${quote.couponError}`);
+      err.status = 400;
+      throw err;
     }
 
-    // Descontar stock y armar itemsData con snapshot inmutable
+    // Descontar stock dentro de la transacción y armar itemsData con snapshot inmutable
     const itemsData = [];
+    const productsWithVariantsToSync = new Map();
+    const simpleProductsSold = new Map();
+
     for (const quotedItem of quote.items) {
       itemsData.push({
         productId: quotedItem.productId,
@@ -156,19 +199,71 @@ export const createOrder = async (data, userId) => {
       });
 
       if (quotedItem.variantId) {
-        await tx.productVariant.update({
-          where: { id: quotedItem.variantId },
-          data: {
-            stock: { decrement: quotedItem.quantity },
-          },
-        });
-      }
+        if (typeof tx.productVariant.updateMany === 'function') {
+          const dec = await tx.productVariant.updateMany({
+            where: {
+              id: quotedItem.variantId,
+              active: true,
+              stock: { gte: quotedItem.quantity },
+            },
+            data: {
+              stock: { decrement: quotedItem.quantity },
+            },
+          });
+          if (dec && Number(dec.count) === 0) {
+            const err = new Error(
+              buildVariantStockError(quotedItem.variant, quotedItem.product, quotedItem.quantity)
+            );
+            err.status = 400;
+            throw err;
+          }
+        } else {
+          await tx.productVariant.update({
+            where: { id: quotedItem.variantId },
+            data: {
+              stock: { decrement: quotedItem.quantity },
+            },
+          });
+        }
 
+        productsWithVariantsToSync.set(
+          quotedItem.productId,
+          (productsWithVariantsToSync.get(quotedItem.productId) || 0) + quotedItem.quantity
+        );
+      } else {
+        simpleProductsSold.set(
+          quotedItem.productId,
+          (simpleProductsSold.get(quotedItem.productId) || 0) + quotedItem.quantity
+        );
+      }
+    }
+
+    // Recalcular Product.stock como suma exacta de variantes activas + incrementar soldCount
+    for (const [productId, soldQty] of productsWithVariantsToSync.entries()) {
+      const activeVariants = await tx.productVariant.findMany({
+        where: { productId, active: true },
+        select: { stock: true },
+      });
+      const derivedStock = activeVariants.reduce(
+        (sum, v) => sum + Math.max(0, Number(v.stock || 0)),
+        0
+      );
       await tx.product.update({
-        where: { id: quotedItem.productId },
+        where: { id: productId },
         data: {
-          stock: { decrement: quotedItem.quantity },
-          soldCount: { increment: quotedItem.quantity },
+          stock: derivedStock,
+          soldCount: { increment: soldQty },
+        },
+      });
+    }
+
+    // Productos simples sin variantes: descontar stock directo + soldCount
+    for (const [productId, soldQty] of simpleProductsSold.entries()) {
+      await tx.product.update({
+        where: { id: productId },
+        data: {
+          stock: { decrement: soldQty },
+          soldCount: { increment: soldQty },
         },
       });
     }
@@ -313,14 +408,30 @@ export const updateOrderStatus = async (id, status) => {
             where: { id: item.variantId },
             data: { stock: { increment: item.quantity } },
           });
+          const activeVariants = await tx.productVariant.findMany({
+            where: { productId: item.productId, active: true },
+            select: { stock: true },
+          });
+          const derivedStock = activeVariants.reduce(
+            (sum, v) => sum + Math.max(0, Number(v.stock || 0)),
+            0
+          );
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stock: derivedStock,
+              soldCount: { decrement: item.quantity },
+            },
+          });
+        } else {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stock: { increment: item.quantity },
+              soldCount: { decrement: item.quantity },
+            },
+          });
         }
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stock: { increment: item.quantity },
-            soldCount: { decrement: item.quantity },
-          },
-        });
       }
     } else if (order.status === 'CANCELLED' && status !== 'CANCELLED') {
       for (const item of order.items) {
@@ -329,14 +440,30 @@ export const updateOrderStatus = async (id, status) => {
             where: { id: item.variantId },
             data: { stock: { decrement: item.quantity } },
           });
+          const activeVariants = await tx.productVariant.findMany({
+            where: { productId: item.productId, active: true },
+            select: { stock: true },
+          });
+          const derivedStock = activeVariants.reduce(
+            (sum, v) => sum + Math.max(0, Number(v.stock || 0)),
+            0
+          );
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stock: derivedStock,
+              soldCount: { increment: item.quantity },
+            },
+          });
+        } else {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: {
+              stock: { decrement: item.quantity },
+              soldCount: { increment: item.quantity },
+            },
+          });
         }
-        await tx.product.update({
-          where: { id: item.productId },
-          data: {
-            stock: { decrement: item.quantity },
-            soldCount: { increment: item.quantity },
-          },
-        });
       }
     }
 

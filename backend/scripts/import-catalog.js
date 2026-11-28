@@ -1,81 +1,375 @@
-import 'dotenv/config';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { PrismaClient } from '@prisma/client';
+import {
+  slugify,
+  parseCSV,
+  parseCSVLine,
+  buildVariantSku,
+  parseTallesSpec,
+  processCatalogRows,
+} from './catalogParser.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const slugify = (text = '') =>
-  text
-    .toString()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+export {
+  slugify,
+  parseCSV,
+  parseCSVLine,
+  buildVariantSku,
+  parseTallesSpec,
+  processCatalogRows,
+};
 
-function parseCSVLine(line) {
-  const result = [];
-  let current = '';
-  let inQuotes = false;
+export function buildRevisarMarkdown(csvFilename, parsed) {
+  const { stats, reports } = parsed;
+  const {
+    reviewRowsReport,
+    missingPriceReport,
+    invalidTallesReport,
+    missingColorReport,
+    conflictingSkuBaseReport,
+    generatedSkusReport,
+    notesReport,
+  } = reports;
 
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (inQuotes) {
-      if (ch === '"') {
-        if (i + 1 < line.length && line[i + 1] === '"') {
-          current += '"';
-          i++;
-        } else {
-          inQuotes = false;
-        }
-      } else {
-        current += ch;
-      }
-    } else {
-      if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        result.push(current.trim());
-        current = '';
-      } else {
-        current += ch;
-      }
+  const lines = [
+    '# REVISAR — Observaciones del Catálogo Paola Calzados',
+    '',
+    `Este documento fue generado automáticamente por \`npm run import:catalog\` a partir de \`${csvFilename}\`.`,
+    '',
+    '## Resumen General de Importación',
+    '',
+    `- **Filas procesadas en el CSV (modelo + color):** ${stats.totalRows}`,
+    `- **Modelos únicos (agrupados por \`sku_base\`):** ${stats.totalProducts}`,
+    `- **Variantes expandidas (color × talle):** ${stats.totalVariants}`,
+    `- **Filas con \`estado = revisar\`:** ${reviewRowsReport.length}`,
+    `- **Filas sin \`precio_minorista_ars\` válido:** ${missingPriceReport.length}`,
+    `- **Filas con \`talles\` o \`stock_por_talle\` inválidos:** ${invalidTallesReport.length}`,
+    `- **Filas con \`color\` vacío:** ${missingColorReport.length}`,
+    `- **\`sku_base\` duplicados con distinto \`nombre\`:** ${conflictingSkuBaseReport.length}`,
+    `- **\`sku_base\` vacíos completados automáticamente (\`PAO-XXXX\`):** ${generatedSkusReport.length}`,
+    '',
+    '---',
+    '',
+    '## 1. Filas con `estado = revisar`',
+    '',
+    reviewRowsReport.length === 0
+      ? '_Sin filas marcadas como `revisar`._'
+      : [
+          '| Fila | SKU Base | Nombre | Categoría | Color | Precio Minorista | Nota |',
+          '|------|----------|--------|-----------|-------|------------------|------|',
+          ...reviewRowsReport.map(
+            (r) =>
+              `| ${r.rowNumber} | \`${r.sku_base}\` | ${r.nombre} | ${r.categoria}${
+                r.subcategoria ? ` > ${r.subcategoria}` : ''
+              } | ${r.color} | ${r.precio_minorista_ars} | ${r.nota} |`
+          ),
+        ].join('\n'),
+    '',
+    '---',
+    '',
+    '## 2. Filas sin Precio Minorista (`precio_minorista_ars` vacío o inválido)',
+    '',
+    missingPriceReport.length === 0
+      ? '_Todas las filas tienen `precio_minorista_ars` válido._'
+      : [
+          '| Fila | SKU Base | Nombre | Color | Categoría | Estado | Nota |',
+          '|------|----------|--------|-------|-----------|--------|------|',
+          ...missingPriceReport.map(
+            (r) =>
+              `| ${r.rowNumber} | \`${r.sku_base}\` | ${r.nombre} | ${r.color} | ${r.categoria}${
+                r.subcategoria ? ` > ${r.subcategoria}` : ''
+              } | ${r.estado} | ${r.nota} |`
+          ),
+        ].join('\n'),
+    '',
+    '---',
+    '',
+    '## 3. Filas con Talles o Stock Inválidos',
+    '',
+    invalidTallesReport.length === 0
+      ? '_Sin errores en columnas `talles` ni `stock_por_talle`._'
+      : [
+          '| Fila | SKU Base | Nombre | Color | Talles | Stock/Talle | Error |',
+          '|------|----------|--------|-------|--------|-------------|-------|',
+          ...invalidTallesReport.map(
+            (r) =>
+              `| ${r.rowNumber} | \`${r.sku_base}\` | ${r.nombre} | ${r.color} | \`${r.talles}\` | \`${r.stock_por_talle}\` | ${r.error} |`
+          ),
+        ].join('\n'),
+    '',
+    '---',
+    '',
+    '## 4. Filas con Color Vacío',
+    '',
+    missingColorReport.length === 0
+      ? '_Todas las filas tienen `color` definido._'
+      : [
+          '| Fila | SKU Base | Nombre | Categoría | Nota |',
+          '|------|----------|--------|-----------|------|',
+          ...missingColorReport.map(
+            (r) =>
+              `| ${r.rowNumber} | \`${r.sku_base}\` | ${r.nombre} | ${r.categoria}${
+                r.subcategoria ? ` > ${r.subcategoria}` : ''
+              } | ${r.nota} |`
+          ),
+        ].join('\n'),
+    '',
+    '---',
+    '',
+    '## 5. `sku_base` Duplicado con Nombre Distinto',
+    '',
+    conflictingSkuBaseReport.length === 0
+      ? '_No se detectaron conflictos de nombre dentro de un mismo `sku_base`._'
+      : [
+          '| SKU Base | Filas CSV | Nombres encontrados |',
+          '|----------|-----------|---------------------|',
+          ...conflictingSkuBaseReport.map(
+            (c) => `| \`${c.sku_base}\` | ${c.rows.join(', ')} | ${c.nombres.join(' / ')} |`
+          ),
+        ].join('\n'),
+    '',
+    '---',
+    '',
+    '## 6. Notas en Filas Activas',
+    '',
+    notesReport.length === 0
+      ? '_Sin notas adicionales._'
+      : [
+          '| Fila | SKU Base | Nombre | Color | Nota |',
+          '|------|----------|--------|-------|------|',
+          ...notesReport.map(
+            (n) => `| ${n.rowNumber} | \`${n.sku_base}\` | ${n.nombre} | ${n.color} | ${n.nota} |`
+          ),
+        ].join('\n'),
+    '',
+  ];
+
+  return lines.join('\n');
+}
+
+export async function syncCatalogToDatabase(prisma, parsed) {
+  const parentCategoriesMap = new Map();
+  const childCategoriesMap = new Map();
+
+  for (const cat of parsed.categories) {
+    if (!cat.parentId) {
+      const savedParent = await prisma.category.upsert({
+        where: { slug: cat.slug },
+        update: { name: cat.name, order: cat.order },
+        create: {
+          name: cat.name,
+          slug: cat.slug,
+          parentId: null,
+          order: cat.order,
+        },
+      });
+      parentCategoriesMap.set(cat.slug, savedParent);
     }
   }
-  result.push(current.trim());
-  return result;
-}
 
-function parseCSV(content) {
-  const cleanContent = content.replace(/^\uFEFF/, '');
-  const lines = cleanContent
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  for (const cat of parsed.categories) {
+    if (cat.parentId) {
+      const parentSlug = cat.parent?.slug;
+      const dbParent = parentSlug ? parentCategoriesMap.get(parentSlug) : null;
+      if (!dbParent) continue;
 
-  if (lines.length === 0) return [];
-  const headers = parseCSVLine(lines[0]);
+      const savedSub = await prisma.category.upsert({
+        where: { slug: cat.slug },
+        update: {
+          name: cat.name,
+          parentId: dbParent.id,
+          order: cat.order,
+        },
+        create: {
+          name: cat.name,
+          slug: cat.slug,
+          parentId: dbParent.id,
+          order: cat.order,
+        },
+      });
+      childCategoriesMap.set(cat.slug, savedSub);
+    }
+  }
 
-  return lines.slice(1).map((line, index) => {
-    const values = parseCSVLine(line);
-    const row = { _rowNumber: index + 2 };
-    headers.forEach((header, idx) => {
-      row[header] = values[idx] !== undefined ? values[idx] : '';
+  let importedProductsCount = 0;
+  let importedVariantsCount = 0;
+
+  for (const prod of parsed.products) {
+    const targetSlug = prod.category?.slug;
+    const dbCategory = targetSlug
+      ? childCategoriesMap.get(targetSlug) || parentCategoriesMap.get(targetSlug) || null
+      : null;
+
+    const existingProduct = await prisma.product.findFirst({
+      where: {
+        OR: [{ sku: prod.sku }, { name: prod.name }],
+      },
+      include: { variants: true },
     });
-    return row;
-  });
+
+    let savedProduct;
+    if (existingProduct) {
+      if (Number(existingProduct.price) !== Number(prod.price)) {
+        await prisma.priceHistory
+          .create({
+            data: {
+              productId: existingProduct.id,
+              oldPrice: existingProduct.price,
+              newPrice: prod.price,
+              reason: 'CATALOG_IMPORT_PRICE_UPDATE',
+              changedBy: 'IMPORT',
+            },
+          })
+          .catch(() => {});
+      }
+
+      savedProduct = await prisma.product.update({
+        where: { id: existingProduct.id },
+        data: {
+          name: prod.name,
+          description: prod.description,
+          sku: prod.sku,
+          price: prod.price,
+          wholesalePrice: prod.wholesalePrice ?? null,
+          stock: prod.stock,
+          brand: prod.brand || 'Paola Calzados',
+          categoryId: dbCategory?.id || null,
+          active: prod.active,
+        },
+      });
+    } else {
+      savedProduct = await prisma.product.create({
+        data: {
+          name: prod.name,
+          description: prod.description,
+          sku: prod.sku,
+          price: prod.price,
+          wholesalePrice: prod.wholesalePrice ?? null,
+          stock: prod.stock,
+          imageUrl: null,
+          brand: prod.brand || 'Paola Calzados',
+          categoryId: dbCategory?.id || null,
+          active: prod.active,
+        },
+      });
+
+      await prisma.priceHistory
+        .create({
+          data: {
+            productId: savedProduct.id,
+            oldPrice: prod.price,
+            newPrice: prod.price,
+            reason: 'CATALOG_IMPORT_INITIAL',
+            changedBy: 'IMPORT',
+          },
+        })
+        .catch(() => {});
+    }
+    importedProductsCount += 1;
+
+    const existingVariants = existingProduct?.variants || [];
+    const byCombo = new Map(
+      existingVariants.map((ev) => [
+        `${String(ev.color).trim().toLowerCase()}::${String(ev.size).trim().toLowerCase()}`,
+        ev,
+      ])
+    );
+    const bySku = new Map(existingVariants.map((ev) => [ev.sku, ev]));
+    const activeStockSumVariants = [];
+
+    for (const v of prod.variants) {
+      const comboKey = `${String(v.color).trim().toLowerCase()}::${String(v.size).trim().toLowerCase()}`;
+      const existingVar =
+        byCombo.get(comboKey) ||
+        bySku.get(v.sku) ||
+        (await prisma.productVariant.findUnique({ where: { sku: v.sku } }));
+
+      let savedVariant;
+      if (existingVar) {
+        if (Number(existingVar.price) !== Number(v.price)) {
+          await prisma.priceHistory
+            .create({
+              data: {
+                productId: savedProduct.id,
+                variantId: existingVar.id,
+                oldPrice: existingVar.price,
+                newPrice: v.price,
+                reason: 'CATALOG_IMPORT_VARIANT_PRICE_UPDATE',
+                changedBy: 'IMPORT',
+              },
+            })
+            .catch(() => {});
+        }
+        savedVariant = await prisma.productVariant.update({
+          where: { id: existingVar.id },
+          data: {
+            productId: savedProduct.id,
+            sku: v.sku,
+            color: v.color,
+            size: v.size,
+            price: v.price,
+            wholesalePrice: v.wholesalePrice ?? null,
+            stock: v.stock,
+            active: v.active,
+          },
+        });
+      } else {
+        savedVariant = await prisma.productVariant.create({
+          data: {
+            productId: savedProduct.id,
+            sku: v.sku,
+            color: v.color,
+            size: v.size,
+            price: v.price,
+            wholesalePrice: v.wholesalePrice ?? null,
+            stock: v.stock,
+            active: v.active,
+          },
+        });
+        await prisma.priceHistory
+          .create({
+            data: {
+              productId: savedProduct.id,
+              variantId: savedVariant.id,
+              oldPrice: v.price,
+              newPrice: v.price,
+              reason: 'CATALOG_IMPORT_VARIANT_INITIAL',
+              changedBy: 'IMPORT',
+            },
+          })
+          .catch(() => {});
+      }
+
+      if (savedVariant.active !== false) {
+        activeStockSumVariants.push(Number(savedVariant.stock || 0));
+      }
+      importedVariantsCount += 1;
+    }
+
+    if (prod.variants.length > 0) {
+      const derivedStock = activeStockSumVariants.reduce((sum, s) => sum + Math.max(0, s), 0);
+      await prisma.product.update({
+        where: { id: savedProduct.id },
+        data: { stock: derivedStock },
+      });
+    }
+  }
+
+  return { importedProductsCount, importedVariantsCount };
 }
 
-async function runImport() {
+export async function runImport(customCsvPath = null) {
+  await import('dotenv/config').catch(() => {});
   const rootDir = path.resolve(__dirname, '../..');
-  const csvCandidates = [
-    path.join(rootDir, 'catalogo_paola.csv'),
-    path.resolve(__dirname, '../prisma/catalogo_paola.csv'),
-  ];
+  const csvCandidates = customCsvPath
+    ? [path.resolve(customCsvPath)]
+    : [
+        path.join(rootDir, 'catalogo_paola.csv'),
+        path.resolve(__dirname, '../prisma/catalogo_paola.csv'),
+      ];
   const csvPath = csvCandidates.find((p) => fs.existsSync(p));
 
   if (!csvPath) {
@@ -84,285 +378,22 @@ async function runImport() {
 
   const rawCSV = fs.readFileSync(csvPath, 'utf-8');
   const rows = parseCSV(rawCSV);
-
-  const skuOccurrences = new Map();
-  for (const row of rows) {
-    const rawSku = (row.sku || '').trim();
-    if (rawSku) {
-      const key = rawSku.toUpperCase();
-      skuOccurrences.set(key, (skuOccurrences.get(key) || 0) + 1);
-    }
-  }
-
-  const skuSeenCount = new Map();
-  let autoSkuCounter = 1;
-
-  const duplicateSkusReport = [];
-  const generatedSkusReport = [];
-  const reviewRowsReport = [];
-  const missingPriceReport = [];
-  const notesReport = [];
-
-  const processedRows = rows.map((row) => {
-    const rawSku = (row.sku || '').trim();
-    let finalSku = rawSku;
-
-    if (!rawSku) {
-      finalSku = `PAO-${String(autoSkuCounter).padStart(4, '0')}`;
-      autoSkuCounter++;
-      generatedSkusReport.push({
-        rowNumber: row._rowNumber,
-        grupo: row.grupo,
-        nombre: row.nombre,
-        categoria: row.categoria,
-        subcategoria: row.subcategoria,
-        generatedSku: finalSku,
-        nota: row.nota || '',
-      });
-    } else {
-      const key = rawSku.toUpperCase();
-      const totalCount = skuOccurrences.get(key) || 1;
-      const seen = (skuSeenCount.get(key) || 0) + 1;
-      skuSeenCount.set(key, seen);
-
-      if (totalCount > 1) {
-        finalSku = `${rawSku}-${seen}`;
-        duplicateSkusReport.push({
-          rowNumber: row._rowNumber,
-          originalSku: rawSku,
-          assignedSku: finalSku,
-          grupo: row.grupo,
-          nombre: row.nombre,
-          categoria: row.categoria,
-          subcategoria: row.subcategoria,
-          nota: row.nota || 'SKU duplicado en el catálogo',
-        });
-      } else if ((row.nota || '').toLowerCase().includes('repetido')) {
-        duplicateSkusReport.push({
-          rowNumber: row._rowNumber,
-          originalSku: rawSku,
-          assignedSku: finalSku,
-          grupo: row.grupo,
-          nombre: row.nombre,
-          categoria: row.categoria,
-          subcategoria: row.subcategoria,
-          nota: row.nota,
-        });
-      }
-    }
-
-    const rawPrice = (row.precio_ars || '').trim();
-    const numericPrice = rawPrice !== '' ? Number(rawPrice) : NaN;
-    const hasValidPrice = Number.isFinite(numericPrice) && numericPrice > 0;
-    const isRevisar = (row.estado || '').trim().toLowerCase() === 'revisar';
-
-    if (isRevisar) {
-      reviewRowsReport.push({
-        rowNumber: row._rowNumber,
-        grupo: row.grupo,
-        nombre: row.nombre,
-        categoria: row.categoria,
-        subcategoria: row.subcategoria,
-        sku: finalSku,
-        precio_ars: hasValidPrice ? `$${numericPrice.toLocaleString('es-AR')}` : 'SIN PRECIO',
-        estado: row.estado,
-        nota: row.nota || 'Marcado como revisar',
-      });
-    }
-
-    if (!hasValidPrice) {
-      missingPriceReport.push({
-        rowNumber: row._rowNumber,
-        grupo: row.grupo,
-        nombre: row.nombre,
-        categoria: row.categoria,
-        subcategoria: row.subcategoria,
-        sku: finalSku,
-        estado: row.estado,
-        nota: row.nota || 'Precio vacío o ilegible en el catálogo',
-      });
-    }
-
-    if (row.nota && !isRevisar && hasValidPrice) {
-      notesReport.push({
-        rowNumber: row._rowNumber,
-        grupo: row.grupo,
-        nombre: row.nombre,
-        sku: finalSku,
-        nota: row.nota,
-      });
-    }
-
-    return {
-      ...row,
-      resolvedSku: finalSku,
-      numericPrice: hasValidPrice ? numericPrice : 0,
-      hasValidPrice,
-      isActiveRow: !isRevisar && hasValidPrice,
-    };
+  const parsed = processCatalogRows(rows, {
+    autoPrefix: 'PAO',
+    brand: 'Paola Calzados',
+    defaultProductStock: 0,
   });
 
-  const groupsMap = new Map();
-  for (const row of processedRows) {
-    const groupKey = row.grupo.trim();
-    if (!groupsMap.has(groupKey)) {
-      groupsMap.set(groupKey, []);
-    }
-    groupsMap.get(groupKey).push(row);
-  }
-
-  // Construir estructuras normalizadas en memoria (también usadas para snapshot JSON)
-  const snapshotCategories = [];
-  const parentCategoriesByKey = new Map();
-  const childCategoriesByKey = new Map();
-  let parentOrder = 1;
-  let childOrder = 1;
-
-  for (const row of processedRows) {
-    const catName = (row.categoria || '').trim();
-    const subName = (row.subcategoria || '').trim();
-    if (!catName) continue;
-
-    let parentCat = parentCategoriesByKey.get(catName.toLowerCase());
-    if (!parentCat) {
-      const parentSlug = slugify(catName);
-      parentCat = {
-        id: `cat_${parentSlug}`,
-        name: catName,
-        slug: parentSlug,
-        parentId: null,
-        order: parentOrder++,
-        children: [],
-      };
-      parentCategoriesByKey.set(catName.toLowerCase(), parentCat);
-      snapshotCategories.push(parentCat);
-    }
-
-    if (subName) {
-      const subKey = `${catName.toLowerCase()}::${subName.toLowerCase()}`;
-      if (!childCategoriesByKey.has(subKey)) {
-        const subSlug = `${parentCat.slug}-${slugify(subName)}`;
-        const subCat = {
-          id: `cat_${subSlug}`,
-          name: subName,
-          slug: subSlug,
-          parentId: parentCat.id,
-          order: childOrder++,
-          parent: {
-            id: parentCat.id,
-            name: parentCat.name,
-            slug: parentCat.slug,
-          },
-          children: [],
-        };
-        childCategoriesByKey.set(subKey, subCat);
-        parentCat.children.push({
-          id: subCat.id,
-          name: subCat.name,
-          slug: subCat.slug,
-          parentId: parentCat.id,
-          order: subCat.order,
-        });
-        snapshotCategories.push(subCat);
-      }
-    }
-  }
-
-  const snapshotProducts = [];
-  let prodIdx = 1;
-  for (const [groupName, groupRows] of groupsMap.entries()) {
-    const firstRow = groupRows[0];
-    const catName = (firstRow.categoria || '').trim().toLowerCase();
-    const subName = (firstRow.subcategoria || '').trim().toLowerCase();
-
-    const parentCat = parentCategoriesByKey.get(catName);
-    const targetCategory = subName
-      ? childCategoriesByKey.get(`${catName}::${subName}`)
-      : parentCat;
-
-    const validPrices = groupRows
-      .filter((r) => r.hasValidPrice)
-      .map((r) => r.numericPrice);
-    const basePrice = validPrices.length > 0 ? Math.min(...validPrices) : 0;
-
-    const hasAnyRevisarOrMissingPrice = groupRows.some((r) => !r.isActiveRow);
-    const productActive = !hasAnyRevisarOrMissingPrice;
-
-    const isMultiRow = groupRows.length > 1;
-    const singleRowHasVariantAttrs =
-      !isMultiRow &&
-      Boolean(
-        firstRow.variante_tipo ||
-          firstRow.variante_talle ||
-          firstRow.variante_color ||
-          firstRow.variante_sabor_aroma ||
-          firstRow.variante_volumen_medida
-      );
-
-    const productSku = isMultiRow
-      ? `GRP-${slugify(groupName).toUpperCase().slice(0, 24)}`
-      : firstRow.resolvedSku;
-
-    const productName = isMultiRow ? groupName : firstRow.nombre || groupName;
-    const productDescription =
-      groupRows.find((r) => r.descripcion)?.descripcion || '';
-    const productId = `prod_${String(prodIdx++).padStart(4, '0')}_${slugify(productName).slice(0, 24)}`;
-
-    const variants =
-      isMultiRow || singleRowHasVariantAttrs
-        ? groupRows.map((r, vIdx) => ({
-            id: `var_${productId}_${vIdx + 1}`,
-            productId,
-            sku: r.resolvedSku,
-            type: r.variante_tipo || null,
-            size: r.variante_talle || null,
-            color: r.variante_color || null,
-            flavor: r.variante_sabor_aroma || null,
-            volume: r.variante_volumen_medida || null,
-            price: r.numericPrice,
-            stock: 0,
-            active: r.isActiveRow,
-          }))
-        : [];
-
-    snapshotProducts.push({
-      id: productId,
-      name: productName,
-      description: productDescription,
-      sku: productSku,
-      price: basePrice,
-      transferPrice: null,
-      stock: 0,
-      imageUrl: null,
-      badge: null,
-      brand: 'Paola Calzados',
-      categoryId: targetCategory?.id || null,
-      active: productActive,
-      soldCount: 0,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      category: targetCategory
-        ? {
-            id: targetCategory.id,
-            name: targetCategory.name,
-            slug: targetCategory.slug,
-            parentId: targetCategory.parentId,
-            parent: targetCategory.parent || null,
-          }
-        : null,
-      variants,
-    });
-  }
-
   const snapshotPriceHistory = [];
-  for (const prod of snapshotProducts) {
+  const nowIso = new Date().toISOString();
+  for (const prod of parsed.products) {
     snapshotPriceHistory.push({
       id: `ph_${prod.id}_base`,
       productId: prod.id,
       variantId: null,
       oldPrice: prod.price,
       newPrice: prod.price,
-      changedAt: new Date().toISOString(),
+      changedAt: nowIso,
       changedBy: 'CATALOG_SNAPSHOT',
       reason: 'CATALOG_SNAPSHOT_INITIAL',
     });
@@ -373,7 +404,7 @@ async function runImport() {
         variantId: v.id,
         oldPrice: v.price,
         newPrice: v.price,
-        changedAt: new Date().toISOString(),
+        changedAt: nowIso,
         changedBy: 'CATALOG_SNAPSHOT',
         reason: 'CATALOG_SNAPSHOT_VARIANT_INITIAL',
       });
@@ -385,8 +416,8 @@ async function runImport() {
     snapshotPath,
     JSON.stringify(
       {
-        categories: snapshotCategories,
-        products: snapshotProducts,
+        categories: parsed.categories,
+        products: parsed.products,
         priceHistory: snapshotPriceHistory,
       },
       null,
@@ -395,304 +426,21 @@ async function runImport() {
     'utf-8'
   );
 
-  const mdLines = [
-    '# REVISAR — Observaciones del Catálogo Paola Calzados',
-    '',
-    'Este documento fue generado automáticamente por el script de importación (`npm run import:catalog`) a partir de `catalogo_paola.csv`.',
-    '',
-    '## Resumen General de Importación',
-    '',
-    `- **Filas totales procesadas en el CSV:** ${processedRows.length}`,
-    `- **Productos únicos (agrupados por columna \`grupo\`):** ${groupsMap.size}`,
-    `- **Filas con \`estado = revisar\` (cargadas como borrador / inactivas):** ${reviewRowsReport.length}`,
-    `- **Filas sin precio (\`precio_ars\` vacío, cargadas como inactivas):** ${missingPriceReport.length}`,
-    `- **SKUs duplicados renombrados con sufijo único:** ${duplicateSkusReport.length}`,
-    `- **SKUs vacíos completados con código interno (\`PAO-XXXX\`):** ${generatedSkusReport.length}`,
-    '',
-    '---',
-    '',
-    '## 1. Filas con `estado = revisar` (Cargadas como Borrador / Inactivas)',
-    '',
-    '| Fila | Grupo / Producto | Variante / Nombre | Categoría | SKU Asignado | Precio | Nota del Catálogo |',
-    '|------|------------------|-------------------|-----------|--------------|--------|-------------------|',
-    ...reviewRowsReport.map(
-      (r) =>
-        `| ${r.rowNumber} | ${r.grupo} | ${r.nombre} | ${r.categoria}${
-          r.subcategoria ? ` > ${r.subcategoria}` : ''
-        } | \`${r.sku}\` | ${r.precio_ars} | ${r.nota} |`
-    ),
-    '',
-    '---',
-    '',
-    '## 2. Filas sin Precio (`precio_ars` vacío — Cargadas como Inactivas)',
-    '',
-    '| Fila | Grupo / Producto | Nombre | Categoría | SKU Asignado | Estado CSV | Nota |',
-    '|------|------------------|--------|-----------|--------------|------------|------|',
-    ...missingPriceReport.map(
-      (r) =>
-        `| ${r.rowNumber} | ${r.grupo} | ${r.nombre} | ${r.categoria}${
-          r.subcategoria ? ` > ${r.subcategoria}` : ''
-        } | \`${r.sku}\` | ${r.estado} | ${r.nota} |`
-    ),
-    '',
-    '---',
-    '',
-    '## 3. SKUs Duplicados en el Catálogo (Sufijos Aplicados)',
-    '',
-    'En caso de detectarse códigos repetidos entre distintas filas, se asigna un sufijo único para mantener la integridad de la base de datos:',
-    '',
-    '| Fila | SKU Original | SKU Único Asignado | Producto / Grupo | Categoría | Observación |',
-    '|------|--------------|--------------------|------------------|-----------|-------------|',
-    ...duplicateSkusReport.map(
-      (d) =>
-        `| ${d.rowNumber} | \`${d.originalSku}\` | \`${d.assignedSku}\` | ${d.nombre} | ${d.categoria}${
-          d.subcategoria ? ` > ${d.subcategoria}` : ''
-        } | ${d.nota} |`
-    ),
-    '',
-    '---',
-    '',
-    '## 4. Productos sin SKU de Proveedor (Código Interno `PAO-XXXX` Generado)',
-    '',
-    '| Fila | SKU Generado | Grupo | Nombre | Categoría | Nota |',
-    '|------|--------------|-------|--------|-----------|------|',
-    ...generatedSkusReport.map(
-      (g) =>
-        `| ${g.rowNumber} | \`${g.generatedSku}\` | ${g.grupo} | ${g.nombre} | ${g.categoria}${
-          g.subcategoria ? ` > ${g.subcategoria}` : ''
-        } | ${g.nota || 'Sin código en el catálogo original'} |`
-    ),
-    '',
-    '---',
-    '',
-    '## 5. Otras Notas e Inferencias en Filas Activas (`estado = ok`)',
-    '',
-    'Estas filas tienen precio y `estado = ok`, pero poseen observaciones en la columna `nota` para validar con el cliente:',
-    '',
-    '| Fila | Producto / Variante | SKU | Nota para confirmar con el cliente |',
-    '|------|---------------------|-----|------------------------------------|',
-    ...notesReport.map((n) => `| ${n.rowNumber} | ${n.nombre} | \`${n.sku}\` | ${n.nota} |`),
-    '',
-  ];
-
   const revisarPath = path.join(rootDir, 'REVISAR.md');
-  fs.writeFileSync(revisarPath, mdLines.join('\n'), 'utf-8');
+  fs.writeFileSync(
+    revisarPath,
+    buildRevisarMarkdown(path.basename(csvPath), parsed),
+    'utf-8'
+  );
   console.log(`✔ Archivo REVISAR.md generado en: ${revisarPath}`);
 
+  const { PrismaClient } = await import('@prisma/client');
   const prisma = new PrismaClient();
   try {
     await prisma.$connect();
-
-    const parentCategoriesMap = new Map();
-    const childCategoriesMap = new Map();
-    let dbParentOrder = 1;
-    let dbChildOrder = 1;
-
-    for (const row of processedRows) {
-      const catName = (row.categoria || '').trim();
-      const subName = (row.subcategoria || '').trim();
-      if (!catName) continue;
-
-      let parentCat = parentCategoriesMap.get(catName.toLowerCase());
-      if (!parentCat) {
-        const parentSlug = slugify(catName);
-        parentCat = await prisma.category.upsert({
-          where: { slug: parentSlug },
-          update: { name: catName },
-          create: {
-            name: catName,
-            slug: parentSlug,
-            parentId: null,
-            order: dbParentOrder++,
-          },
-        });
-        parentCategoriesMap.set(catName.toLowerCase(), parentCat);
-      }
-
-      if (subName) {
-        const subKey = `${catName.toLowerCase()}::${subName.toLowerCase()}`;
-        if (!childCategoriesMap.has(subKey)) {
-          const subSlug = `${parentCat.slug}-${slugify(subName)}`;
-          const subCat = await prisma.category.upsert({
-            where: { slug: subSlug },
-            update: {
-              name: subName,
-              parentId: parentCat.id,
-            },
-            create: {
-              name: subName,
-              slug: subSlug,
-              parentId: parentCat.id,
-              order: dbChildOrder++,
-            },
-          });
-          childCategoriesMap.set(subKey, subCat);
-        }
-      }
-    }
-
-    let importedProductsCount = 0;
-    let importedVariantsCount = 0;
-
-    for (const [groupName, groupRows] of groupsMap.entries()) {
-      const firstRow = groupRows[0];
-      const catName = (firstRow.categoria || '').trim().toLowerCase();
-      const subName = (firstRow.subcategoria || '').trim().toLowerCase();
-
-      const targetCategory = subName
-        ? childCategoriesMap.get(`${catName}::${subName}`)
-        : parentCategoriesMap.get(catName);
-
-      const validPrices = groupRows
-        .filter((r) => r.hasValidPrice)
-        .map((r) => r.numericPrice);
-      const basePrice = validPrices.length > 0 ? Math.min(...validPrices) : 0;
-
-      const hasAnyRevisarOrMissingPrice = groupRows.some((r) => !r.isActiveRow);
-      const productActive = !hasAnyRevisarOrMissingPrice;
-
-      const isMultiRow = groupRows.length > 1;
-      const singleRowHasVariantAttrs =
-        !isMultiRow &&
-        Boolean(
-          firstRow.variante_tipo ||
-            firstRow.variante_talle ||
-            firstRow.variante_color ||
-            firstRow.variante_sabor_aroma ||
-            firstRow.variante_volumen_medida
-        );
-
-      const productSku = isMultiRow
-        ? `GRP-${slugify(groupName).toUpperCase().slice(0, 24)}`
-        : firstRow.resolvedSku;
-
-      const productName = isMultiRow ? groupName : firstRow.nombre || groupName;
-      const productDescription =
-        groupRows.find((r) => r.descripcion)?.descripcion || '';
-
-      const existingProduct = await prisma.product.findFirst({
-        where: {
-          OR: [{ sku: productSku }, { name: productName }],
-        },
-      });
-
-      let savedProduct;
-      if (existingProduct) {
-        if (Number(existingProduct.price) !== Number(basePrice)) {
-          await prisma.priceHistory.create({
-            data: {
-              productId: existingProduct.id,
-              oldPrice: existingProduct.price,
-              newPrice: basePrice,
-              reason: 'CATALOG_IMPORT_PRICE_UPDATE',
-              changedBy: 'IMPORT',
-            },
-          }).catch(() => {});
-        }
-        savedProduct = await prisma.product.update({
-          where: { id: existingProduct.id },
-          data: {
-            name: productName,
-            description: productDescription,
-            sku: productSku,
-            price: basePrice,
-            stock: 0,
-            imageUrl: null,
-            categoryId: targetCategory?.id || null,
-            active: productActive,
-          },
-        });
-      } else {
-        savedProduct = await prisma.product.create({
-          data: {
-            name: productName,
-            description: productDescription,
-            sku: productSku,
-            price: basePrice,
-            stock: 0,
-            imageUrl: null,
-            categoryId: targetCategory?.id || null,
-            active: productActive,
-          },
-        });
-        await prisma.priceHistory.create({
-          data: {
-            productId: savedProduct.id,
-            oldPrice: basePrice,
-            newPrice: basePrice,
-            reason: 'CATALOG_IMPORT_INITIAL',
-            changedBy: 'IMPORT',
-          },
-        }).catch(() => {});
-      }
-      importedProductsCount++;
-
-      if (isMultiRow || singleRowHasVariantAttrs) {
-        for (const r of groupRows) {
-          const existingVar = await prisma.productVariant.findUnique({
-            where: { sku: r.resolvedSku },
-          });
-
-          const savedVariant = await prisma.productVariant.upsert({
-            where: { sku: r.resolvedSku },
-            update: {
-              productId: savedProduct.id,
-              type: r.variante_tipo || null,
-              size: r.variante_talle || null,
-              color: r.variante_color || null,
-              flavor: r.variante_sabor_aroma || null,
-              volume: r.variante_volumen_medida || null,
-              price: r.numericPrice,
-              stock: 0,
-              active: r.isActiveRow,
-            },
-            create: {
-              productId: savedProduct.id,
-              sku: r.resolvedSku,
-              type: r.variante_tipo || null,
-              size: r.variante_talle || null,
-              color: r.variante_color || null,
-              flavor: r.variante_sabor_aroma || null,
-              volume: r.variante_volumen_medida || null,
-              price: r.numericPrice,
-              stock: 0,
-              active: r.isActiveRow,
-            },
-          });
-
-          if (existingVar) {
-            if (Number(existingVar.price) !== Number(r.numericPrice)) {
-              await prisma.priceHistory.create({
-                data: {
-                  productId: savedProduct.id,
-                  variantId: savedVariant.id,
-                  oldPrice: existingVar.price,
-                  newPrice: r.numericPrice,
-                  reason: 'CATALOG_IMPORT_VARIANT_PRICE_UPDATE',
-                  changedBy: 'IMPORT',
-                },
-              }).catch(() => {});
-            }
-          } else {
-            await prisma.priceHistory.create({
-              data: {
-                productId: savedProduct.id,
-                variantId: savedVariant.id,
-                oldPrice: r.numericPrice,
-                newPrice: r.numericPrice,
-                reason: 'CATALOG_IMPORT_VARIANT_INITIAL',
-                changedBy: 'IMPORT',
-              },
-            }).catch(() => {});
-          }
-
-          importedVariantsCount++;
-        }
-      }
-    }
-
+    const res = await syncCatalogToDatabase(prisma, parsed);
     console.log(
-      `✔ Catálogo importado en base de datos: ${importedProductsCount} productos y ${importedVariantsCount} variantes.`
+      `✔ Catálogo importado en base de datos: ${res.importedProductsCount} modelos y ${res.importedVariantsCount} variantes.`
     );
   } catch (dbErr) {
     console.warn(
@@ -703,7 +451,12 @@ async function runImport() {
   }
 }
 
-runImport().catch((err) => {
-  console.error('Error en import:catalog:', err);
-  process.exit(1);
-});
+const isMain =
+  Boolean(process.argv[1]) && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isMain) {
+  runImport().catch((err) => {
+    console.error('Error en import:catalog:', err);
+    process.exit(1);
+  });
+}

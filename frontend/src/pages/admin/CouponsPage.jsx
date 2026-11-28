@@ -191,9 +191,9 @@ const CouponsPage = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-content">Cupones de Descuento</h1>
-          <p className="text-xs text-content-secondary mt-1">
-            Administración de códigos promocionales, límites de canje por cliente y reportes.
+          <h1 className="text-2xl font-semibold text-content">Cupones de descuento</h1>
+          <p className="text-sm text-content-secondary mt-1">
+            Códigos promocionales, límites de canje y seguimiento.
           </p>
         </div>
 

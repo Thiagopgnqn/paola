@@ -1,4 +1,4 @@
-grupo,categoria,subcategoria,nombre,descripcion,sku,variante_tipo,variante_talle,variante_color,variante_sabor_aroma,variante_volumen_medida,precio_ars,estado,nota
-Zapatilla Urbana Modelo Base,Zapatillas,Urbanas,Zapatilla Urbana Modelo Base Blanca,Modelo de ejemplo genérico disponible para venta por mayor y menor.,PAO-EJ-001,,,Blanco,,,25000,ok,Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real
-Zapatilla Urbana Modelo Base,Zapatillas,Urbanas,Zapatilla Urbana Modelo Base Negra,Modelo de ejemplo genérico disponible para venta por mayor y menor.,PAO-EJ-002,,,Negro,,,25000,ok,Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real
-Sandalia Faja Ejemplo,Sandalias,Sandalias bajas,Sandalia Faja Ejemplo Rosa,Modelo de ejemplo genérico disponible para venta por mayor y menor.,PAO-EJ-003,,,Rosa,,,18000,ok,Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real
+categoria,subcategoria,sku_base,nombre,descripcion,color,talles,stock_por_talle,precio_minorista_ars,precio_mayorista_ars,estado,nota
+Mujer,Zapatillas,PAO01,Zapatilla Urbana Ejemplo,Modelo de ejemplo genérico disponible para venta por mayor y menor.,Blanco,35-40,3,25000,19500,ok,Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real
+Mujer,Zapatillas,PAO01,,,Negro,"35:2,36:3,37:2,38:4,39:0,40:2",,25000,19500,ok,Segundo color del mismo sku_base (hereda nombre y descripción) — PRECIO FICTICIO DE PRUEBA
+Niñas,Sandalias,PAO02,Sandalia Faja Ejemplo,Sandalia liviana con fajas regulables. Disponible por mayor y menor.,Fucsia,"25,26,27,28,29,30,31,32,33,34",2,18000,14000,ok,Fila de ejemplo con PRECIO FICTICIO DE PRUEBA — reemplazar por catálogo real

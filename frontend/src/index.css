@@ -2,22 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Fallbacks métricamente ajustados para evitar CLS al cargar fuentes web */
+@font-face {
+  font-family: 'Poppins Fallback';
+  src: local('Arial'), local('Segoe UI'), local('Helvetica Neue');
+  size-adjust: 112%;
+  ascent-override: 93%;
+  descent-override: 31%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Pacifico Fallback';
+  src: local('Georgia'), local('Times New Roman');
+  size-adjust: 95%;
+}
+
 /*
- * Tokens de color — Tema Claro Paola Calzados (fucsia intenso + rosa claro + negro + blanco).
- * Canales RGB para soportar opacidad nativa en Tailwind.
+ * Tokens de color — Paola Calzados (Diseño limpio 60-30-10)
+ * 60% Neutros (#FFFFFF / #F7EEF3 / #FFF5FA) · 30% Tinta (#141014) · 10% Fucsia (#E6007E)
  */
 :root {
-  --c-canvas: 255 247 251;           /* #FFF7FB */
+  --c-canvas: 255 255 255;           /* #FFFFFF */
   --c-surface: 255 255 255;          /* #FFFFFF */
-  --c-surface-elevated: 253 228 241; /* #FDE4F1 */
-  --c-surface-hover: 250 212 232;    /* #FAD4E8 */
-  --c-surface-subtle: 255 251 253;   /* #FFFBFD */
+  --c-surface-elevated: 255 245 250; /* #FFF5FA */
+  --c-surface-hover: 247 238 243;    /* #F7EEF3 */
+  --c-surface-subtle: 252 248 250;   /* #FCF8FA */
   --c-brand: 230 0 126;              /* #E6007E */
-  --c-brand-deep: 184 0 99;          /* #B80063 */
-  --c-brand-hover: 184 0 99;         /* #B80063 */
-  --c-mauve: 242 196 221;            /* #F2C4DD */
-  --c-mauve-light: 253 228 241;      /* #FDE4F1 */
-  --c-line: 242 196 221;             /* #F2C4DD */
+  --c-brand-deep: 196 0 107;         /* #C4006B */
+  --c-brand-hover: 196 0 107;        /* #C4006B */
+  --c-mauve: 238 223 232;            /* #EEDFE8 */
+  --c-mauve-light: 255 245 250;      /* #FFF5FA */
+  --c-line: 238 223 232;             /* #EEDFE8 */
   --c-content: 20 16 20;             /* #141014 */
   --c-content-secondary: 107 90 100; /* #6B5A64 */
   --c-content-muted: 107 90 100;     /* #6B5A64 */
@@ -33,20 +49,19 @@
 }
 
 /*
- * Panel de administración: mismo sistema claro de Paola Calzados con
- * legibilidad optimizada para gestión prolongada.
+ * Panel de administración: mantiene identidad clara sin romper utilidades existentes.
  */
 .theme-admin {
-  --c-canvas: 255 247 251;           /* #FFF7FB */
+  --c-canvas: 250 248 249;           /* #FAF8F9 */
   --c-surface: 255 255 255;          /* #FFFFFF */
-  --c-surface-elevated: 253 228 241; /* #FDE4F1 */
-  --c-surface-hover: 250 212 232;    /* #FAD4E8 */
-  --c-surface-subtle: 255 250 253;   /* #FFFAFD */
+  --c-surface-elevated: 255 245 250; /* #FFF5FA */
+  --c-surface-hover: 247 238 243;    /* #F7EEF3 */
+  --c-surface-subtle: 252 250 251;   /* #FCFAFB */
   --c-brand: 230 0 126;              /* #E6007E */
-  --c-brand-deep: 184 0 99;          /* #B80063 */
-  --c-brand-hover: 184 0 99;         /* #B80063 */
-  --c-mauve: 242 196 221;            /* #F2C4DD */
-  --c-line: 242 196 221;             /* #F2C4DD */
+  --c-brand-deep: 196 0 107;         /* #C4006B */
+  --c-brand-hover: 196 0 107;        /* #C4006B */
+  --c-mauve: 238 223 232;            /* #EEDFE8 */
+  --c-line: 238 223 232;             /* #EEDFE8 */
   --c-content: 20 16 20;             /* #141014 */
   --c-content-secondary: 107 90 100; /* #6B5A64 */
   --c-content-muted: 107 90 100;     /* #6B5A64 */
@@ -64,73 +79,89 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     color-scheme: light;
     accent-color: rgb(var(--c-brand));
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text-main);
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Poppins', 'Poppins Fallback', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size-adjust: from-font;
+    line-height: 1.5;
   }
 
   h1, h2, h3, h4, h5, h6 {
     color: var(--color-text-main);
-    font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Poppins', 'Poppins Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
     font-weight: 600;
-    letter-spacing: -0.01em;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
   }
 
   ::selection {
     background-color: #E6007E;
     color: #FFFFFF;
   }
+
+  /* Dialog / Drawer top-layer scroll containment */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  /* Acordeón nativo <details> sin salto de layout */
+  details > summary {
+    list-style: none;
+  }
+  details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+      transition: block-size 200ms ease-out, content-visibility 200ms ease-out allow-discrete;
+    }
+    details:not([open])::details-content {
+      block-size: 0;
+    }
+  }
+
+  /* Validación de formularios post-interacción (:user-invalid + fallback) */
+  :is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+    border-color: #BE123C;
+  }
 }
 
-/* Textura clara rosada suave en CSS */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Degradado sutil editorial (sin saturación) */
 .paola-soft-bg,
 .smoke-texture {
-  background-color: #FFF7FB;
-  background-image:
-    radial-gradient(ellipse 75% 55% at 15% 18%, rgba(230, 0, 126, 0.09) 0%, transparent 65%),
-    radial-gradient(ellipse 70% 55% at 85% 78%, rgba(242, 196, 221, 0.45) 0%, transparent 70%);
+  background-color: #FFFFFF;
+  background-image: linear-gradient(135deg, #FFF5FA 0%, #FFFFFF 65%, #FFF8FB 100%);
 }
 
 .paola-card-texture,
 .smoke-card-texture {
-  background-color: rgb(var(--c-surface-elevated));
-  background-image:
-    radial-gradient(circle at 82% 18%, rgba(230, 0, 126, 0.12) 0%, transparent 56%),
-    radial-gradient(circle at 18% 84%, rgba(255, 255, 255, 0.72) 0%, transparent 60%);
-}
-
-@keyframes paolaSlowDrift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-1.5%, 1.5%, 0) scale(1.03);
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-}
-
-.animate-silk-drift {
-  animation: paolaSlowDrift 18s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-silk-drift {
-    animation: none !important;
-    transform: none !important;
-  }
-  html {
-    scroll-behavior: auto;
-  }
+  background-color: #F7EEF3;
 }
 
 @media (forced-colors: active) {
@@ -146,5 +177,5 @@
 .transition-smooth {
   transition-property: color, background-color, border-color, transform, opacity, box-shadow;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
-  transition-duration: 200ms;
+  transition-duration: 180ms;
 }

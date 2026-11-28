@@ -2,22 +2,24 @@ import React from 'react';
 
 const Badge = ({ children, variant = 'default', className = '' }) => {
   const variants = {
-    brand: 'bg-brand text-white border-brand-deep font-semibold',
-    pending: 'bg-status-warning-bg text-status-warning border-status-warning-border',
-    confirmed: 'bg-brand text-white border-brand-deep font-semibold',
-    delivered: 'bg-status-success-bg text-status-success border-status-success-border',
-    cancelled: 'bg-status-error-bg text-status-error border-status-error-border',
-    new: 'bg-brand text-white border-brand-deep font-semibold',
-    sale: 'bg-surface-elevated text-brand-deep border-border-strong font-semibold',
-    neutral: 'bg-surface-elevated text-content-secondary border-border',
-    default: 'bg-surface-elevated text-content-secondary border-border',
+    brand: 'bg-brand text-white border-transparent font-medium',
+    discount: 'bg-brand text-white border-transparent font-medium tabular-nums',
+    out: 'bg-content/85 text-white border-transparent font-medium',
+    new: 'bg-surface/95 text-content border-border font-medium',
+    pending: 'bg-status-warning-bg text-status-warning border-status-warning-border font-medium',
+    confirmed: 'bg-brand text-white border-transparent font-medium',
+    delivered: 'bg-status-success-bg text-status-success border-status-success-border font-medium',
+    cancelled: 'bg-status-error-bg text-status-error border-status-error-border font-medium',
+    sale: 'bg-surface-elevated text-brand-deep border-border font-medium',
+    neutral: 'bg-surface-hover text-content-secondary border-transparent font-medium',
+    default: 'bg-surface-hover text-content-secondary border-transparent font-medium',
   };
 
   const style = variants[variant?.toLowerCase()] || variants.default;
 
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-[10px] font-semibold tracking-wider uppercase border ${style} ${className}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded-[6px] text-xs leading-tight border ${style} ${className}`}
     >
       {children}
     </span>

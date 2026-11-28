@@ -1,275 +1,213 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import {
-  FiInstagram,
-  FiMail,
-  FiTruck,
-  FiMapPin,
-  FiClock,
-  FiRefreshCw,
-  FiShield,
-} from 'react-icons/fi';
+import { FiInstagram, FiMail, FiMapPin, FiClock } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import themeConfig, { buildWhatsAppUrl } from '../../config/theme';
 import BrandLogo from '../ui/BrandLogo';
-import { isDemoMode, resetDemoState } from '../../api/demo/demoAdapter';
+import NewsletterForm from '../newsletter/NewsletterForm';
+import { cleanPublicText } from '../../utils/placeholders';
 
-const Footer = () => {
+const Footer = ({ hideNewsletter = false }) => {
   const whatsappUrl = buildWhatsAppUrl(themeConfig.contact.whatsappDefaultMessage);
-  const hasRealEmail =
-    themeConfig.contact.email && !themeConfig.contact.email.includes('[');
+  const publicPhone = cleanPublicText(themeConfig.contact.phone);
+  const publicAddress = cleanPublicText(themeConfig.contact.address);
+  const publicHours = cleanPublicText(themeConfig.contact.hours);
+  const publicEmail = cleanPublicText(themeConfig.contact.email);
+  const publicLegalEntity = cleanPublicText(themeConfig.contact.legalEntity);
 
   return (
-    <footer className="bg-surface border-t border-border text-content-secondary transition-colors">
-      {/* Banner informativo superior */}
-      <div className="bg-surface-elevated border-b border-border py-4 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-2 text-center">
-          <FiTruck className="text-brand-deep text-base flex-shrink-0" />
-          <p className="text-xs text-content font-medium tracking-wide">
-            {themeConfig.shippingNotice}
-          </p>
-        </div>
-      </div>
+    <footer className="bg-surface border-t border-border text-content-secondary">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Franja compacta de Newsletter */}
+        {!hideNewsletter && (
+          <div className="py-8 border-b border-border">
+            <NewsletterForm compact />
+          </div>
+        )}
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
-          {/* Columna 1: Marca y Propósito */}
-          <div className="md:col-span-4 flex flex-col items-start space-y-4">
+        {/* 3 Columnas + Marca */}
+        <div className="py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+          {/* Marca & Redes */}
+          <div className="lg:col-span-4 space-y-4">
             <Link to="/" className="inline-block">
-              <BrandLogo variant="vertical" size="md" showSubtitle />
+              <BrandLogo variant="horizontal" size="sm" />
             </Link>
-            <p className="text-xs text-content-secondary leading-relaxed font-normal max-w-sm">
+            <p className="text-xs text-content-secondary leading-relaxed max-w-xs">
               {themeConfig.brand.description}
             </p>
-            <div className="flex items-center space-x-3 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
               <a
                 href={themeConfig.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 rounded-md border border-border bg-surface-elevated flex items-center justify-center text-brand-deep hover:text-white hover:bg-brand hover:border-brand transition-colors"
+                className="w-10 h-10 rounded-[10px] border border-border-strong bg-surface flex items-center justify-center text-content hover:text-brand-deep hover:border-brand transition-colors"
                 aria-label="Instagram @paola_calzadoss"
                 title={themeConfig.contact.instagram}
               >
-                <FiInstagram size={15} />
+                <FiInstagram size={16} />
               </a>
-              {whatsappUrl ? (
+              {whatsappUrl && (
                 <a
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-9 h-9 rounded-md border border-border bg-surface-elevated flex items-center justify-center text-brand-deep hover:text-white hover:bg-brand hover:border-brand transition-colors"
+                  className="w-10 h-10 rounded-[10px] border border-border-strong bg-surface flex items-center justify-center text-content hover:text-brand-deep hover:border-brand transition-colors"
                   aria-label="WhatsApp Paola Calzados"
-                  title={themeConfig.contact.phone}
                 >
-                  <FaWhatsapp size={15} />
+                  <FaWhatsapp size={16} />
                 </a>
-              ) : (
-                <span
-                  className="w-9 h-9 rounded-md border border-border bg-surface-elevated flex items-center justify-center text-content-secondary"
-                  title={themeConfig.contact.phone}
-                >
-                  <FaWhatsapp size={15} />
-                </span>
               )}
-              {hasRealEmail ? (
+              {publicEmail && (
                 <a
-                  href={`mailto:${themeConfig.contact.email}`}
-                  className="w-9 h-9 rounded-md border border-border bg-surface-elevated flex items-center justify-center text-brand-deep hover:text-white hover:bg-brand hover:border-brand transition-colors"
+                  href={`mailto:${publicEmail}`}
+                  className="w-10 h-10 rounded-[10px] border border-border-strong bg-surface flex items-center justify-center text-content hover:text-brand-deep hover:border-brand transition-colors"
                   aria-label="Email de contacto"
-                  title={themeConfig.contact.email}
                 >
-                  <FiMail size={15} />
+                  <FiMail size={16} />
                 </a>
-              ) : (
-                <span
-                  className="w-9 h-9 rounded-md border border-border bg-surface-elevated flex items-center justify-center text-content-secondary"
-                  title={`Email: ${themeConfig.contact.email}`}
-                >
-                  <FiMail size={15} />
-                </span>
               )}
             </div>
           </div>
 
-          {/* Columna 2: Categorías */}
-          <div className="md:col-span-3">
-            <h3 className="text-xs font-display font-bold text-content uppercase tracking-[0.14em] mb-4">
-              Categorías
-            </h3>
-            <ul className="space-y-2.5 text-xs text-content-secondary">
+          {/* Columna 1: Tienda */}
+          <div className="lg:col-span-2">
+            <h3 className="text-sm font-semibold text-content mb-3">Tienda</h3>
+            <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/catalogo" className="hover:text-brand-deep transition-colors">
-                  Catálogo Completo
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/catalogo?category=mujer"
-                  className="hover:text-brand-deep transition-colors"
-                >
+                <Link to="/catalogo?category=mujer" className="hover:text-brand-deep transition-colors">
                   Mujer
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/catalogo?category=hombre"
-                  className="hover:text-brand-deep transition-colors"
-                >
+                <Link to="/catalogo?category=hombre" className="hover:text-brand-deep transition-colors">
                   Hombre
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/catalogo?category=ninos"
-                  className="hover:text-brand-deep transition-colors"
-                >
-                  Niños &amp; Niñas
+                <Link to="/catalogo?category=ninas" className="hover:text-brand-deep transition-colors">
+                  Niñas
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/catalogo?category=sandalias"
-                  className="hover:text-brand-deep transition-colors"
-                >
-                  Sandalias
+                <Link to="/catalogo?category=ninos" className="hover:text-brand-deep transition-colors">
+                  Niños
                 </Link>
               </li>
               <li>
-                <Link
-                  to="/catalogo?category=zapatillas"
-                  className="hover:text-brand-deep transition-colors"
-                >
-                  Zapatillas
+                <Link to="/ofertas" className="hover:text-brand-deep transition-colors">
+                  Ofertas
+                </Link>
+              </li>
+              <li>
+                <Link to="/catalogo" className="hover:text-brand-deep transition-colors">
+                  Ver todo
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Columna 3: Información y Políticas */}
-          <div className="md:col-span-2">
-            <h3 className="text-xs font-display font-bold text-content uppercase tracking-[0.14em] mb-4">
-              Información
-            </h3>
-            <ul className="space-y-2.5 text-xs text-content-secondary">
+          {/* Columna 2: Ayuda */}
+          <div className="lg:col-span-3">
+            <h3 className="text-sm font-semibold text-content mb-3">Ayuda</h3>
+            <ul className="space-y-2 text-xs">
               <li>
-                <Link to="/#nosotros" className="hover:text-brand-deep transition-colors">
-                  Sobre Paola Calzados
-                </Link>
-              </li>
-              <li>
-                <Link to="/#faq" className="hover:text-brand-deep transition-colors">
-                  Preguntas Frecuentes
+                <Link to="/guia-de-talles" className="hover:text-brand-deep transition-colors">
+                  Guía de talles
                 </Link>
               </li>
               <li>
                 <Link to="/legal#envios" className="hover:text-brand-deep transition-colors">
-                  Envíos y Retiros
+                  Envíos y retiros
                 </Link>
               </li>
               <li>
                 <Link to="/legal#cambios" className="hover:text-brand-deep transition-colors">
-                  Cambios y Devoluciones
-                </Link>
-              </li>
-              <li>
-                <Link to="/legal#privacidad" className="hover:text-brand-deep transition-colors">
-                  Política de Privacidad
+                  Cambios y devoluciones
                 </Link>
               </li>
               <li>
                 <Link to="/legal#terminos" className="hover:text-brand-deep transition-colors">
-                  Términos y Condiciones
+                  Términos y condiciones
+                </Link>
+              </li>
+              <li>
+                <Link to="/legal#privacidad" className="hover:text-brand-deep transition-colors">
+                  Política de privacidad
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/legal#arrepentimiento"
+                  className="text-content font-medium underline underline-offset-4 hover:text-brand-deep transition-colors"
+                >
+                  Botón de arrepentimiento / Defensa del consumidor
                 </Link>
               </li>
             </ul>
-
-            <div className="mt-4 pt-3 border-t border-border-subtle">
-              <Link
-                to="/legal#arrepentimiento"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-brand/40 bg-surface-elevated text-brand-deep hover:bg-brand hover:text-white transition-colors text-[11px] font-semibold"
-              >
-                <FiShield size={12} className="flex-shrink-0" />
-                <span>Botón de arrepentimiento / Defensa del consumidor</span>
-              </Link>
-            </div>
           </div>
 
-          {/* Columna 4: Contacto & Córdoba */}
-          <div className="md:col-span-3 space-y-2.5 text-xs text-content-secondary">
-            <h3 className="text-xs font-display font-bold text-content uppercase tracking-[0.14em] mb-4">
-              Contacto &amp; Local
-            </h3>
+          {/* Columna 3: Contacto */}
+          <div className="lg:col-span-3 space-y-2.5 text-xs">
+            <h3 className="text-sm font-semibold text-content mb-3">Contacto</h3>
             <p className="flex items-start gap-2">
-              <FaWhatsapp className="text-brand-deep mt-0.5 flex-shrink-0" size={14} />
+              <FiMapPin className="mt-0.5 shrink-0 text-content" size={14} />
               <span>
-                WhatsApp:{' '}
-                {whatsappUrl ? (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-content font-medium hover:text-brand-deep hover:underline"
-                  >
-                    {themeConfig.contact.phone}
-                  </a>
-                ) : (
-                  <span className="text-content font-medium">{themeConfig.contact.phone}</span>
-                )}
+                {publicAddress
+                  ? `${themeConfig.contact.city} · ${publicAddress}`
+                  : themeConfig.contact.city}
               </span>
             </p>
             <p className="flex items-start gap-2">
-              <FiMapPin className="text-brand-deep mt-0.5 flex-shrink-0" size={14} />
-              <span>
-                {themeConfig.contact.city} &bull; Local: {themeConfig.contact.address}
-              </span>
-            </p>
-            <p className="flex items-start gap-2">
-              <FiClock className="text-brand-deep mt-0.5 flex-shrink-0" size={14} />
-              <span>Horarios: {themeConfig.contact.hours}</span>
-            </p>
-            <p className="flex items-start gap-2">
-              <FiMail className="text-brand-deep mt-0.5 flex-shrink-0" size={14} />
-              <span>Email: {themeConfig.contact.email}</span>
-            </p>
-            <p className="pt-2 text-[11px] text-content-secondary leading-relaxed border-t border-border-subtle">
-              {themeConfig.returnPolicyNotice}
-            </p>
-          </div>
-        </div>
-
-        {/* Barra inferior */}
-        <div className="mt-12 pt-8 border-t border-border-subtle flex flex-col md:flex-row items-center justify-between text-[11px] text-content-secondary gap-3">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p>{themeConfig.legal.copyright}</p>
-            <span className="hidden sm:inline text-border-strong">&bull;</span>
-            <p>
-              Instagram:{' '}
+              <FiInstagram className="mt-0.5 shrink-0 text-content" size={14} />
               <a
                 href={themeConfig.contact.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-brand-deep hover:underline font-semibold"
+                className="text-content font-medium hover:text-brand-deep hover:underline"
               >
                 {themeConfig.contact.instagram}
               </a>
             </p>
-          </div>
-          <div className="flex flex-col sm:flex-row items-center gap-3 md:justify-end">
-            {isDemoMode() && (
-              <button
-                type="button"
-                onClick={resetDemoState}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-border-strong bg-surface-elevated hover:bg-brand hover:border-brand text-content hover:text-white transition-colors text-xs font-semibold"
-                title="Borrar datos locales y restablecer el catálogo original de la demo"
-              >
-                <FiRefreshCw size={12} />
-                <span>Restablecer demo</span>
-              </button>
+            {whatsappUrl && (
+              <p className="flex items-start gap-2">
+                <FaWhatsapp className="mt-0.5 shrink-0 text-content" size={14} />
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-content font-medium hover:text-brand-deep hover:underline"
+                >
+                  {publicPhone || 'Consultanos por WhatsApp'}
+                </a>
+              </p>
             )}
-            <p className="text-center md:text-right text-brand-deep font-medium">
-              {themeConfig.legal.note}
-            </p>
+            {publicHours && (
+              <p className="flex items-start gap-2">
+                <FiClock className="mt-0.5 shrink-0 text-content" size={14} />
+                <span>{publicHours}</span>
+              </p>
+            )}
+            {publicEmail && (
+              <p className="flex items-start gap-2">
+                <FiMail className="mt-0.5 shrink-0 text-content" size={14} />
+                <a
+                  href={`mailto:${publicEmail}`}
+                  className="hover:text-brand-deep hover:underline"
+                >
+                  {publicEmail}
+                </a>
+              </p>
+            )}
           </div>
+        </div>
+
+        {/* Pie legal mínimo */}
+        <div className="py-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-content-secondary">
+          <p>
+            © {new Date().getFullYear()} Paola Calzados
+            {publicLegalEntity ? ` (${publicLegalEntity})` : ''}. Todos los derechos reservados.
+          </p>
+          <p>Venta de calzado por mayor y por menor · Córdoba</p>
         </div>
       </div>
     </footer>

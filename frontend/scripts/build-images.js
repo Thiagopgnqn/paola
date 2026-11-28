@@ -33,11 +33,18 @@ async function processProductImages() {
   for (const file of sourceFiles) {
     const stem = path.parse(file).name.trim();
     const galleryMatch = stem.match(/^(.+)-(\d+)$/);
+    const galleryNum = galleryMatch ? Number(galleryMatch[2]) : null;
 
-    // Es imagen de galería (-2, -3...) si el índice >= 2 y existe la imagen principal del SKU base
-    if (galleryMatch && Number(galleryMatch[2]) >= 2 && rawStems.has(galleryMatch[1])) {
+    // Es imagen de galería (-2..-12) solo si existe la imagen principal del SKU/color base.
+    // Restringir a <= 12 evita confundir fotos por talle (ej. MUJ01-negro-38.jpg) con galería.
+    if (
+      galleryMatch &&
+      galleryNum >= 2 &&
+      galleryNum <= 12 &&
+      rawStems.has(galleryMatch[1])
+    ) {
       const baseSku = galleryMatch[1];
-      const galleryIdx = Number(galleryMatch[2]);
+      const galleryIdx = galleryNum;
       if (!skuGroups.has(baseSku)) {
         skuGroups.set(baseSku, { mainFile: null, galleryFiles: new Map() });
       }
@@ -144,6 +151,16 @@ async function processProductImages() {
   return { productsManifest, processedCount, skuCount: Object.keys(productsManifest).length };
 }
 
+const BRAND_IMAGE_SPECS = {
+  hero: { outName: 'hero.webp', width: 1600, height: 900 },
+  'hero-mobile': { outName: 'hero-mobile.webp', width: 900, height: 1125 },
+  'category-mujer': { outName: 'category-mujer.webp', width: 800, height: 1000 },
+  'category-hombre': { outName: 'category-hombre.webp', width: 800, height: 1000 },
+  'category-ninas': { outName: 'category-ninas.webp', width: 800, height: 1000 },
+  'category-ninos': { outName: 'category-ninos.webp', width: 800, height: 1000 },
+  about: { outName: 'about.webp', width: 1200, height: 900 },
+};
+
 async function processBrandImages() {
   fs.mkdirSync(sourceBrandDir, { recursive: true });
   fs.mkdirSync(outputBrandDir, { recursive: true });
@@ -154,24 +171,28 @@ async function processBrandImages() {
 
   for (const file of brandSourceFiles) {
     const stem = path.parse(file).name.trim().toLowerCase();
+    const spec = BRAND_IMAGE_SPECS[stem];
+    if (!spec) continue;
     const srcPath = path.join(sourceBrandDir, file);
-    if (stem === 'about') {
-      await sharp(srcPath)
-        .resize(1200, 900, { fit: 'cover' })
-        .webp({ quality: 82 })
-        .toFile(path.join(outputBrandDir, 'about.webp'));
-    }
+    await sharp(srcPath)
+      .resize(spec.width, spec.height, { fit: 'cover' })
+      .webp({ quality: 82 })
+      .toFile(path.join(outputBrandDir, spec.outName));
   }
 
-  const hasHero = fs.existsSync(path.join(outputBrandDir, 'hero.webp'));
-  const hasHeroMobile = fs.existsSync(path.join(outputBrandDir, 'hero-mobile.webp'));
-  const hasAbout = fs.existsSync(path.join(outputBrandDir, 'about.webp'));
+  const checkBrandFile = (name) =>
+    fs.existsSync(path.join(outputBrandDir, name)) ? `/images/brand/${name}` : null;
+
   const hasOg = fs.existsSync(path.join(outputBrandDir, 'og-image.png'));
 
   return {
-    hero: hasHero ? '/images/brand/hero.webp' : null,
-    heroMobile: hasHeroMobile ? '/images/brand/hero-mobile.webp' : null,
-    about: hasAbout ? '/images/brand/about.webp' : null,
+    hero: checkBrandFile('hero.webp'),
+    heroMobile: checkBrandFile('hero-mobile.webp'),
+    'category-mujer': checkBrandFile('category-mujer.webp'),
+    'category-hombre': checkBrandFile('category-hombre.webp'),
+    'category-ninas': checkBrandFile('category-ninas.webp'),
+    'category-ninos': checkBrandFile('category-ninos.webp'),
+    about: checkBrandFile('about.webp'),
     ogImage: hasOg ? '/images/brand/og-image.png' : '/og-image.png',
   };
 }

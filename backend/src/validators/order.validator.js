@@ -3,7 +3,10 @@ import { z } from 'zod';
 export const createOrderSchema = z.object({
   customerName: z.string().trim().min(2, 'Ingresá tu nombre'),
   customerPhone: z.string().trim().min(6, 'Ingresá un teléfono válido'),
-  customerEmail: z.string().trim().email('Ingresá un email válido'),
+  customerEmail: z
+    .union([z.literal(''), z.string().trim().email('Ingresá un email válido')])
+    .optional()
+    .default(''),
   customerAddress: z.string().optional().nullable(),
   customerProvince: z.string().optional().nullable(),
   customerCity: z.string().optional().nullable(),

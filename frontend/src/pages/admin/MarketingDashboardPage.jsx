@@ -127,12 +127,11 @@ export default function MarketingDashboardPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-brand-border/40">
         <div>
-          <h1 className="text-2xl font-bold font-display text-content flex items-center gap-2.5">
-            <FiTrendingUp className="text-brand" />
-            <span>Marketing, Métricas y Atribución UTM</span>
+          <h1 className="text-2xl font-semibold text-content">
+            Métricas y atribución
           </h1>
-          <p className="text-xs text-content-secondary mt-1">
-            Rendimiento de campañas, eficacia de cupones, atribución multicanal y suscriptores con consentimiento (Ley 25.326).
+          <p className="text-sm text-content-secondary mt-1">
+            Rendimiento de campañas, eficacia de cupones, atribución y suscriptores.
           </p>
         </div>
 

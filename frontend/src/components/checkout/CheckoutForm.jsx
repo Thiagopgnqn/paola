@@ -1,15 +1,102 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useCart from '../../hooks/useCart';
 import useAuth from '../../hooks/useAuth';
 import Input from '../ui/Input';
+import Button from '../ui/Button';
+import Spinner from '../ui/Spinner';
 import client from '../../api/client';
 import { trackPurchase } from '../../utils/metaPixel';
 import { formatVariantDescription } from '../../context/CartContext';
 import { getStoredUTM } from '../../utils/utmTracker';
 import { FaWhatsapp } from 'react-icons/fa';
-import { FiCheckCircle, FiLock, FiShield, FiTruck, FiMapPin } from 'react-icons/fi';
+import { FiAlertCircle, FiTruck, FiMapPin } from 'react-icons/fi';
 import themeConfig from '../../config/theme';
+
+const ARGENTINA_PROVINCES = [
+  'Córdoba',
+  'Buenos Aires',
+  'Ciudad Autónoma de Buenos Aires',
+  'Catamarca',
+  'Chaco',
+  'Chubut',
+  'Corrientes',
+  'Entre Ríos',
+  'Formosa',
+  'Jujuy',
+  'La Pampa',
+  'La Rioja',
+  'Mendoza',
+  'Misiones',
+  'Neuquén',
+  'Río Negro',
+  'Salta',
+  'San Juan',
+  'San Luis',
+  'Santa Cruz',
+  'Santa Fe',
+  'Santiago del Estero',
+  'Tierra del Fuego',
+  'Tucumán',
+];
+
+const FIELD_LABELS = {
+  customerName: 'Nombre y apellido',
+  customerPhone: 'WhatsApp',
+  customerEmail: 'Email',
+  customerAddress: 'Dirección',
+  customerCity: 'Localidad',
+  customerProvince: 'Provincia',
+  customerPostalCode: 'Código postal',
+};
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validateFieldValue = (field, value, deliveryMethod) => {
+  const val = String(value || '').trim();
+  const isDelivery = deliveryMethod === 'DELIVERY';
+
+  if (field === 'customerName') {
+    if (!val) return 'Ingresá tu nombre y apellido.';
+    if (val.length < 2) return 'Ingresá al menos 2 caracteres.';
+    return '';
+  }
+
+  if (field === 'customerPhone') {
+    const digits = val.replace(/\D/g, '');
+    if (!val) return 'Ingresá tu número de WhatsApp.';
+    if (digits.length < 6) return 'Ingresá un teléfono válido (al menos 6 dígitos).';
+    return '';
+  }
+
+  if (field === 'customerEmail') {
+    if (!val) return '';
+    if (!EMAIL_RE.test(val)) return 'Ingresá un email válido (ej. nombre@correo.com).';
+    return '';
+  }
+
+  if (isDelivery && field === 'customerAddress') {
+    if (!val) return 'Ingresá la dirección de entrega.';
+    return '';
+  }
+
+  if (isDelivery && field === 'customerCity') {
+    if (!val) return 'Ingresá tu localidad.';
+    return '';
+  }
+
+  if (isDelivery && field === 'customerProvince') {
+    if (!val) return 'Elegí una provincia.';
+    return '';
+  }
+
+  if (isDelivery && field === 'customerPostalCode') {
+    if (!val) return 'Ingresá tu código postal.';
+    return '';
+  }
+
+  return '';
+};
 
 const CheckoutForm = ({ onOrderSuccess }) => {
   const {
@@ -23,20 +110,34 @@ const CheckoutForm = ({ onOrderSuccess }) => {
     transferDiscountPercent,
     transferDiscountEnabled,
     storeSettings,
+    hasStockIssues,
   } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const pickupAvailable = storeSettings?.freePickupEnabled !== false;
 
   const [formData, setFormData] = useState({
     customerName: '',
     customerPhone: '',
     customerEmail: '',
     customerProvince: 'Córdoba',
-    customerCity: 'Córdoba Capital',
-    customerPostalCode: '5000',
+    customerCity: '',
+    customerPostalCode: '',
     customerAddress: '',
     deliveryMethod: 'DELIVERY',
     comments: '',
   });
+
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
+
+  const fieldRefs = useRef({});
+  const announceTimerRef = useRef(null);
 
   useEffect(() => {
     if (user) {
@@ -49,48 +150,115 @@ const CheckoutForm = ({ onOrderSuccess }) => {
     }
   }, [user]);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
-  const [whatsappUrl, setWhatsappUrl] = useState('');
+  useEffect(() => {
+    if (!pickupAvailable && formData.deliveryMethod === 'PICKUP') {
+      setFormData((prev) => ({ ...prev, deliveryMethod: 'DELIVERY' }));
+      setDeliveryMethod?.('DELIVERY');
+    }
+  }, [pickupAvailable, formData.deliveryMethod, setDeliveryMethod]);
 
-  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    return () => clearTimeout(announceTimerRef.current);
+  }, []);
+
+  const announceFieldError = (field, message) => {
+    clearTimeout(announceTimerRef.current);
+    if (!message) {
+      setLiveAnnouncement('');
+      return;
+    }
+    const label = FIELD_LABELS[field] || field;
+    announceTimerRef.current = setTimeout(() => {
+      setLiveAnnouncement(`${label}: ${message}`);
+    }, 350);
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (touched[name] || submitAttempted) {
+      const nextErr = validateFieldValue(name, value, formData.deliveryMethod);
+      setFieldErrors((prev) => ({ ...prev, [name]: nextErr }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    const err = validateFieldValue(name, value, formData.deliveryMethod);
+    setFieldErrors((prev) => ({ ...prev, [name]: err }));
+    announceFieldError(name, err);
+  };
 
   const handleDeliveryChange = (method) => {
     setFormData((prev) => ({
       ...prev,
       deliveryMethod: method,
-      customerAddress:
-        method === 'PICKUP' && !prev.customerAddress ? 'Retiro en local a coordinar' : prev.customerAddress,
     }));
-    if (setDeliveryMethod) {
-      setDeliveryMethod(method);
+    setDeliveryMethod?.(method);
+    if (method === 'PICKUP') {
+      setFieldErrors((prev) => ({
+        ...prev,
+        customerAddress: '',
+        customerCity: '',
+        customerProvince: '',
+        customerPostalCode: '',
+      }));
     }
+  };
+
+  const validateAll = () => {
+    const fieldsToCheck = [
+      'customerName',
+      'customerPhone',
+      'customerEmail',
+      ...(formData.deliveryMethod === 'DELIVERY'
+        ? ['customerAddress', 'customerCity', 'customerProvince', 'customerPostalCode']
+        : []),
+    ];
+
+    const nextErrors = {};
+    for (const f of fieldsToCheck) {
+      const err = validateFieldValue(f, formData[f], formData.deliveryMethod);
+      if (err) nextErrors[f] = err;
+    }
+    setFieldErrors(nextErrors);
+    return { nextErrors, orderedFields: fieldsToCheck };
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
-    setError('');
+    setSubmitAttempted(true);
+    setServerError('');
 
     if (items.length === 0) {
-      setError('Tu carrito está vacío.');
-      setLoading(false);
+      setServerError('Tu carrito está vacío.');
       return;
     }
 
+    if (hasStockIssues) {
+      setServerError('Hay productos en tu carrito que superan el stock disponible. Volvé al carrito para ajustarlos.');
+      return;
+    }
+
+    const { nextErrors, orderedFields } = validateAll();
+    const firstInvalidField = orderedFields.find((f) => nextErrors[f]);
+    if (firstInvalidField) {
+      fieldRefs.current[firstInvalidField]?.focus();
+      return;
+    }
+
+    setLoading(true);
     try {
       const isPickup = formData.deliveryMethod === 'PICKUP';
-      const addressText = isPickup
-        ? `Retiro en local (${themeConfig.contact.address})`
-        : formData.customerAddress.trim();
-
       const fullAddress = isPickup
-        ? `Retiro en ${formData.customerCity || 'Córdoba'}`
+        ? 'Retiro en local'
         : [
-            addressText,
+            formData.customerAddress.trim(),
             formData.customerCity.trim(),
-            formData.customerPostalCode.trim() ? `CP ${formData.customerPostalCode.trim()}` : '',
+            formData.customerPostalCode.trim()
+              ? `CP ${formData.customerPostalCode.trim()}`
+              : '',
             formData.customerProvince.trim(),
           ]
             .filter(Boolean)
@@ -113,7 +281,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
         customerCity: formData.customerCity.trim() || 'Córdoba',
         customerPostalCode: formData.customerPostalCode.trim() || '5000',
         deliveryMethod: formData.deliveryMethod,
-        paymentMethod: paymentMethod || 'TRANSFER',
+        paymentMethod: transferDiscountEnabled ? paymentMethod || 'TRANSFER' : 'OTHER',
         couponCode: couponCode ? couponCode.trim() : undefined,
         comments: formData.comments?.trim() || undefined,
         items: orderItems,
@@ -121,338 +289,401 @@ const CheckoutForm = ({ onOrderSuccess }) => {
       };
 
       const res = await client.post('/orders', orderData);
-      const link = res.data?.whatsappLink;
+      const createdOrder = res.data;
+      const link = createdOrder?.whatsappLink || '';
 
       trackPurchase({
-        orderId: res.data?.id,
+        orderId: createdOrder?.id,
         items,
         total: cartTotal,
       });
 
-      if (link) {
-        setWhatsappUrl(link);
-        window.open(link, '_blank');
+      const confirmationPayload = {
+        order: createdOrder,
+        whatsappLink: link,
+      };
+
+      try {
+        sessionStorage.setItem('paola_last_order', JSON.stringify(confirmationPayload));
+      } catch {
+        // ignore storage errors
       }
 
-      if (onOrderSuccess) {
-        onOrderSuccess();
+      if (link) {
+        window.open(link, '_blank', 'noopener,noreferrer');
       }
-      setSuccess(true);
+
+      onOrderSuccess?.();
       clearCart();
+      navigate('/pedido/confirmado', { state: confirmationPayload, replace: true });
     } catch (err) {
       const errorMsg =
         err.response?.data?.error ||
         err.response?.data?.errors?.[0]?.message ||
         'No pudimos registrar el pedido. Revisá los datos ingresados o escribinos por WhatsApp.';
-      setError(errorMsg);
+      setServerError(errorMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  if (success) {
-    return (
-      <div className="text-center py-12 px-6 bg-surface rounded-xl border border-border shadow-soft">
-        <div className="mx-auto w-12 h-12 bg-status-success-bg text-status-success rounded-full flex items-center justify-center mb-4 border border-status-success-border">
-          <FiCheckCircle size={26} />
-        </div>
-        <span className="text-[10px] uppercase tracking-widest text-brand-deep font-bold">
-          ¡Pedido Registrado!
-        </span>
-        <h2 className="font-display text-xl sm:text-2xl font-bold text-content mt-1 mb-2">
-          Finalizá la coordinación por WhatsApp
-        </h2>
-        <p className="text-content-secondary mb-6 max-w-sm mx-auto text-xs sm:text-sm leading-relaxed">
-          Ya preparamos el resumen de tu pedido. Hacé clic abajo para enviarlo a nuestro WhatsApp y coordinar pago y entrega.
-        </p>
-
-        {themeConfig.contact.isWhatsAppTestMode && (
-          <div className="mb-4 p-2.5 rounded-lg bg-status-warning-bg border border-status-warning-border text-status-warning text-[11px] font-medium max-w-sm mx-auto">
-            Modo Demo: el enlace apunta al número ficticio de prueba ({themeConfig.contact.whatsappTestNumber} — TEST).
-          </div>
-        )}
-
-        {paymentMethod === 'TRANSFER' && (
-          <div className="mb-6 p-3.5 rounded-lg bg-surface-elevated border border-border text-xs text-content-secondary max-w-sm mx-auto text-left">
-            <p className="font-semibold text-content mb-1">Instrucciones de Transferencia bancaria:</p>
-            <p className="leading-relaxed">
-              {storeSettings?.bankTransferInstructions ||
-                'Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.'}
-            </p>
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row justify-center gap-3 max-w-sm mx-auto">
-          {whatsappUrl ? (
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center space-x-2 bg-brand hover:bg-brand-deep text-white px-5 py-3 rounded-md font-semibold text-xs sm:text-sm transition-colors shadow-soft"
-            >
-              <FaWhatsapp size={18} />
-              <span>Abrir WhatsApp Ahora</span>
-            </a>
-          ) : (
-            <div className="px-4 py-2.5 rounded-md bg-surface-elevated border border-border text-xs text-content-secondary">
-              WhatsApp pendiente de configurar: {themeConfig.contact.phone}
-            </div>
-          )}
-          <Link
-            to="/"
-            className="flex items-center justify-center px-5 py-3 rounded-md border border-border-strong text-content text-xs font-semibold hover:bg-surface-elevated transition-colors"
-          >
-            Volver al Inicio
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const activeErrorEntries = Object.entries(fieldErrors).filter(([, msg]) => Boolean(msg));
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-surface p-6 sm:p-8 rounded-xl border border-border shadow-soft space-y-7"
+      noValidate
+      className="bg-surface p-6 sm:p-8 rounded-[12px] border border-border space-y-8"
     >
-      {/* Paso 1: Contacto */}
-      <div>
-        <div className="pb-3 mb-4 border-b border-border-subtle flex items-center justify-between">
-          <div>
-            <span className="text-[10px] uppercase tracking-widest text-brand-deep font-bold">
-              Paso 1
-            </span>
-            <h2 className="font-display font-bold text-base text-content mt-0.5">
-              Datos de Contacto
-            </h2>
-          </div>
-          <span className="text-xs text-content-secondary">Para coordinar tu entrega</span>
-        </div>
-
-        <div className="space-y-4">
-          <Input
-            label="Nombre y Apellido"
-            name="customerName"
-            required
-            value={formData.customerName}
-            onChange={handleChange}
-            placeholder="Ej: Carolina P."
-          />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label="Correo Electrónico"
-              type="email"
-              name="customerEmail"
-              required
-              value={formData.customerEmail}
-              onChange={handleChange}
-              placeholder="carolina@ejemplo.com"
-            />
-            <Input
-              label="Teléfono / WhatsApp"
-              type="tel"
-              name="customerPhone"
-              required
-              value={formData.customerPhone}
-              onChange={handleChange}
-              placeholder="Ej: 351 000 0000"
-            />
-          </div>
-        </div>
+      {/* Región viva cortés para anunciar errores de campo al salir */}
+      <div className="sr-only" aria-live="polite">
+        {liveAnnouncement}
       </div>
 
-      {/* Paso 2: Modalidad de entrega */}
-      <div className="pt-2">
-        <div className="pb-3 mb-4 border-b border-border-subtle">
-          <span className="text-[10px] uppercase tracking-widest text-brand-deep font-bold">
-            Paso 2
-          </span>
-          <h2 className="font-display font-bold text-base text-content mt-0.5">
-            Modalidad de Entrega
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-          <button
-            type="button"
-            onClick={() => handleDeliveryChange('DELIVERY')}
-            className={`p-4 rounded-lg border text-left transition-all flex items-start gap-3 ${
-              formData.deliveryMethod === 'DELIVERY'
-                ? 'bg-surface-elevated border-brand text-content ring-1 ring-brand/40'
-                : 'bg-surface border-border-strong text-content-secondary hover:border-brand'
-            }`}
-          >
-            <FiTruck className="text-brand-deep mt-0.5 flex-shrink-0" size={18} />
-            <div>
-              <p className="text-xs font-semibold text-content">Envío a Domicilio</p>
-              <p className="text-[11px] text-content-secondary mt-0.5">
-                Entregas en {themeConfig.contact.deliveryZone}.
-              </p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleDeliveryChange('PICKUP')}
-            className={`p-4 rounded-lg border text-left transition-all flex items-start gap-3 ${
-              formData.deliveryMethod === 'PICKUP'
-                ? 'bg-surface-elevated border-brand text-content ring-1 ring-brand/40'
-                : 'bg-surface border-border-strong text-content-secondary hover:border-brand'
-            }`}
-          >
-            <FiMapPin className="text-brand-deep mt-0.5 flex-shrink-0" size={18} />
-            <div>
-              <p className="text-xs font-semibold text-content">Retiro en Local</p>
-              <p className="text-[11px] text-content-secondary mt-0.5">
-                {themeConfig.contact.address} ({themeConfig.contact.hours}).
-              </p>
-            </div>
-          </button>
-        </div>
-
-        {formData.deliveryMethod === 'DELIVERY' && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Provincia"
-                name="customerProvince"
-                required
-                value={formData.customerProvince}
-                onChange={handleChange}
-                placeholder="Córdoba"
-              />
-              <Input
-                label="Ciudad / Barrio"
-                name="customerCity"
-                required
-                value={formData.customerCity}
-                onChange={handleChange}
-                placeholder="Ej: Nueva Córdoba, Córdoba Capital"
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input
-                label="Código Postal"
-                name="customerPostalCode"
-                required
-                value={formData.customerPostalCode}
-                onChange={handleChange}
-                placeholder="Ej: 5000"
-              />
-              <Input
-                label="Calle, Altura y Piso/Depto"
-                name="customerAddress"
-                required
-                value={formData.customerAddress}
-                onChange={handleChange}
-                placeholder="Ej: Av. Colón 450"
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Paso 3: Método de Pago */}
-      <div className="pt-2 border-t border-border-subtle">
-        <div className="pb-3 mb-4 border-b border-border-subtle">
-          <span className="text-[10px] uppercase tracking-widest text-brand-deep font-bold">
-            Paso 3
-          </span>
-          <h2 className="font-display font-bold text-base text-content mt-0.5">
-            Método de Pago
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-2">
-          <button
-            type="button"
-            onClick={() => setPaymentMethod('TRANSFER')}
-            className={`p-4 rounded-lg border text-left transition-all ${
-              paymentMethod === 'TRANSFER'
-                ? 'bg-surface-elevated border-brand text-content ring-1 ring-brand/40'
-                : 'bg-surface border-border-strong text-content-secondary hover:border-brand'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-semibold text-content">Transferencia bancaria</span>
-              {transferDiscountEnabled && (
-                <span className="text-[10px] text-status-success font-bold bg-status-success-bg px-2 py-0.5 rounded border border-status-success-border">
-                  {transferDiscountPercent}% OFF
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-content-secondary leading-snug">
-              {transferDiscountEnabled
-                ? `Bonificación directa del ${transferDiscountPercent}% sobre el subtotal.`
-                : 'Pago directo mediante transferencia bancaria.'}
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setPaymentMethod('OTHER')}
-            className={`p-4 rounded-lg border text-left transition-all ${
-              paymentMethod === 'OTHER'
-                ? 'bg-surface-elevated border-brand text-content ring-1 ring-brand/40'
-                : 'bg-surface border-border-strong text-content-secondary hover:border-brand'
-            }`}
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-semibold text-content">Efectivo / Otros Medios</span>
-              <span className="text-[10px] text-content-secondary">Precio regular</span>
-            </div>
-            <p className="text-[11px] text-content-secondary leading-snug">
-              A coordinar directamente por WhatsApp al momento de la entrega o retiro.
-            </p>
-          </button>
-        </div>
-      </div>
-
-      {/* Paso 4: Notas */}
-      <div className="pt-2 border-t border-border-subtle">
-        <label className="block text-xs font-semibold text-content-secondary mb-1.5">
-          Aclaraciones de talles, pedido mayorista o franja horaria (Opcional)
-        </label>
-        <textarea
-          name="comments"
-          rows="2"
-          value={formData.comments}
-          onChange={handleChange}
-          className="block w-full rounded-md border border-border-strong bg-surface text-content text-xs sm:text-sm p-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 transition-smooth placeholder:text-content-secondary/65"
-          placeholder="Ej: Consultar curva de talles mayorista / Entregar por la tarde..."
-        />
-      </div>
-
-      {/* Aviso de políticas */}
-      <div className="p-3.5 rounded-lg bg-surface-elevated border border-border flex items-start gap-2.5 text-xs text-content-secondary">
-        <FiShield className="text-brand-deep mt-0.5 flex-shrink-0" />
-        <div>
-          <p className="text-content font-semibold">{themeConfig.policies.wholesaleNotice}</p>
-          <p className="text-[11px] text-content-secondary mt-0.5">
-            {themeConfig.policies.returnsPolicyNotice}
+      {/* Resumen de errores al enviar */}
+      {submitAttempted && activeErrorEntries.length > 0 && (
+        <div
+          role="alert"
+          className="p-4 rounded-[10px] bg-status-error-bg border border-status-error-border text-sm text-status-error space-y-1.5"
+        >
+          <p className="font-semibold flex items-center gap-2">
+            <FiAlertCircle size={16} aria-hidden="true" />
+            <span>Revisá los siguientes campos para continuar:</span>
           </p>
-        </div>
-      </div>
-
-      {error && (
-        <div className="text-status-error text-xs bg-status-error-bg p-3 rounded-md border border-status-error-border font-medium">
-          {error}
+          <ul className="list-disc pl-5 text-xs space-y-1">
+            {activeErrorEntries.map(([field, msg]) => (
+              <li key={field}>
+                <button
+                  type="button"
+                  onClick={() => fieldRefs.current[field]?.focus()}
+                  className="underline underline-offset-2 text-left hover:opacity-80"
+                >
+                  {FIELD_LABELS[field] || field}: {msg}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      {/* Botón de Confirmación por WhatsApp */}
-      <div className="pt-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full flex items-center justify-center space-x-2.5 bg-brand hover:bg-brand-deep active:scale-[0.99] text-white py-3.5 px-6 rounded-md font-semibold text-xs sm:text-sm uppercase tracking-wider transition-smooth disabled:opacity-50 shadow-soft hover:shadow-brand"
+      {/* 1. Contacto */}
+      <section aria-labelledby="checkout-step-1" className="space-y-4">
+        <h2
+          id="checkout-step-1"
+          className="text-lg font-semibold text-content pb-2 border-b border-border"
         >
-          <FaWhatsapp size={18} />
-          <span>{loading ? 'Procesando pedido...' : 'Hacé tu pedido por WhatsApp'}</span>
-        </button>
-        <div className="flex items-center justify-center gap-1.5 text-center text-[11px] text-content-secondary mt-3">
-          <FiLock className="text-brand-deep text-[11px]" />
-          <span>Sin ingreso de tarjetas en la web &bull; Coordinación directa con Paola Calzados</span>
+          1. Contacto
+        </h2>
+
+        <div className="space-y-4">
+          <Input
+            ref={(el) => {
+              fieldRefs.current.customerName = el;
+            }}
+            label="Nombre y apellido"
+            name="customerName"
+            autoComplete="name"
+            required
+            value={formData.customerName}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={fieldErrors.customerName}
+            placeholder="Ej: Carolina Pérez"
+          />
+
+          <Input
+            ref={(el) => {
+              fieldRefs.current.customerPhone = el;
+            }}
+            label="WhatsApp"
+            type="tel"
+            inputMode="tel"
+            name="customerPhone"
+            autoComplete="tel"
+            required
+            value={formData.customerPhone}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={fieldErrors.customerPhone}
+            placeholder="Ej: 351 555 1234"
+          />
+
+          <Input
+            ref={(el) => {
+              fieldRefs.current.customerEmail = el;
+            }}
+            label="Email"
+            optional
+            type="email"
+            name="customerEmail"
+            autoComplete="email"
+            value={formData.customerEmail}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            error={fieldErrors.customerEmail}
+            placeholder="nombre@correo.com"
+          />
         </div>
+      </section>
+
+      {/* 2. Entrega */}
+      <section aria-labelledby="checkout-step-2" className="space-y-4">
+        <h2
+          id="checkout-step-2"
+          className="text-lg font-semibold text-content pb-2 border-b border-border"
+        >
+          2. Entrega
+        </h2>
+
+        <div className={`grid grid-cols-1 ${pickupAvailable ? 'sm:grid-cols-2' : ''} gap-3`}>
+          <button
+            type="button"
+            onClick={() => handleDeliveryChange('DELIVERY')}
+            aria-pressed={formData.deliveryMethod === 'DELIVERY'}
+            className={`min-h-[56px] p-4 rounded-[10px] border text-left transition-colors flex items-start gap-3 ${
+              formData.deliveryMethod === 'DELIVERY'
+                ? 'bg-surface-elevated border-brand text-content'
+                : 'bg-surface border-border-strong text-content-secondary hover:border-content'
+            }`}
+          >
+            <FiTruck className="text-content mt-0.5 shrink-0" size={18} aria-hidden="true" />
+            <div>
+              <p className="text-sm font-semibold text-content">Envío a domicilio</p>
+              <p className="text-xs text-content-secondary mt-0.5">
+                Coordinamos el envío por WhatsApp.
+              </p>
+            </div>
+          </button>
+
+          {pickupAvailable && (
+            <button
+              type="button"
+              onClick={() => handleDeliveryChange('PICKUP')}
+              aria-pressed={formData.deliveryMethod === 'PICKUP'}
+              className={`min-h-[56px] p-4 rounded-[10px] border text-left transition-colors flex items-start gap-3 ${
+                formData.deliveryMethod === 'PICKUP'
+                  ? 'bg-surface-elevated border-brand text-content'
+                  : 'bg-surface border-border-strong text-content-secondary hover:border-content'
+              }`}
+            >
+              <FiMapPin className="text-content mt-0.5 shrink-0" size={18} aria-hidden="true" />
+              <div>
+                <p className="text-sm font-semibold text-content">Retiro en local</p>
+                <p className="text-xs text-content-secondary mt-0.5">
+                  A coordinar por WhatsApp en Córdoba.
+                </p>
+              </div>
+            </button>
+          )}
+        </div>
+
+        {formData.deliveryMethod === 'DELIVERY' && (
+          <div className="space-y-4 pt-1">
+            <Input
+              ref={(el) => {
+                fieldRefs.current.customerAddress = el;
+              }}
+              label="Dirección"
+              name="customerAddress"
+              autoComplete="street-address"
+              required
+              value={formData.customerAddress}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={fieldErrors.customerAddress}
+              placeholder="Calle, altura y piso o depto"
+            />
+
+            <Input
+              ref={(el) => {
+                fieldRefs.current.customerCity = el;
+              }}
+              label="Localidad"
+              name="customerCity"
+              autoComplete="address-level2"
+              required
+              value={formData.customerCity}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={fieldErrors.customerCity}
+              placeholder="Ej: Córdoba Capital"
+            />
+
+            <div>
+              <label
+                htmlFor="customerProvince"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Provincia
+              </label>
+              <select
+                ref={(el) => {
+                  fieldRefs.current.customerProvince = el;
+                }}
+                id="customerProvince"
+                name="customerProvince"
+                autoComplete="address-level1"
+                required
+                aria-invalid={fieldErrors.customerProvince ? 'true' : 'false'}
+                aria-describedby={fieldErrors.customerProvince ? 'customerProvince-error' : undefined}
+                value={formData.customerProvince}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                className={`block w-full min-h-[44px] rounded-[10px] bg-surface border text-content text-sm py-2 px-3 transition-colors focus:outline-none focus:ring-2 ${
+                  fieldErrors.customerProvince
+                    ? 'border-status-error focus:border-status-error focus:ring-status-error/20'
+                    : 'border-border-strong focus:border-brand focus:ring-brand/20'
+                }`}
+              >
+                {ARGENTINA_PROVINCES.map((prov) => (
+                  <option key={prov} value={prov}>
+                    {prov}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.customerProvince && (
+                <p
+                  id="customerProvince-error"
+                  className="mt-1.5 text-xs text-status-error font-medium"
+                >
+                  {fieldErrors.customerProvince}
+                </p>
+              )}
+            </div>
+
+            <Input
+              ref={(el) => {
+                fieldRefs.current.customerPostalCode = el;
+              }}
+              label="Código postal"
+              name="customerPostalCode"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              required
+              value={formData.customerPostalCode}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              error={fieldErrors.customerPostalCode}
+              placeholder="Ej: 5000"
+            />
+          </div>
+        )}
+      </section>
+
+      {/* 3. Notas (opcional) */}
+      <section aria-labelledby="checkout-step-3" className="space-y-3">
+        <h2
+          id="checkout-step-3"
+          className="text-lg font-semibold text-content pb-2 border-b border-border"
+        >
+          3. Notas
+        </h2>
+
+        <div>
+          <label htmlFor="checkout-comments" className="block text-sm font-medium text-content mb-1.5">
+            <span>Aclaraciones</span>
+            <span className="text-xs font-normal text-content-secondary ml-1.5">(opcional)</span>
+          </label>
+          <textarea
+            id="checkout-comments"
+            name="comments"
+            rows={3}
+            value={formData.comments}
+            onChange={handleChange}
+            className="block w-full rounded-[10px] border border-border-strong bg-surface text-content text-sm p-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 placeholder:text-content-secondary/65"
+            placeholder="Ej: Horario de entrega o consulta de compra mayorista"
+          />
+        </div>
+      </section>
+
+      {/* 4. Medio de pago preferido SOLO si hay medios configurados en settings */}
+      {transferDiscountEnabled && (
+        <section aria-labelledby="checkout-step-4" className="space-y-4">
+          <h2
+            id="checkout-step-4"
+            className="text-lg font-semibold text-content pb-2 border-b border-border"
+          >
+            4. Medio de pago preferido
+          </h2>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('TRANSFER')}
+              aria-pressed={paymentMethod === 'TRANSFER'}
+              className={`min-h-[56px] p-4 rounded-[10px] border text-left transition-colors ${
+                paymentMethod === 'TRANSFER'
+                  ? 'bg-surface-elevated border-brand text-content'
+                  : 'bg-surface border-border-strong text-content-secondary hover:border-content'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-content">Transferencia bancaria</span>
+                <span className="text-xs font-semibold text-brand-deep tabular-nums">
+                  -{transferDiscountPercent}%
+                </span>
+              </div>
+              <p className="text-xs text-content-secondary mt-1">
+                {transferDiscountPercent}% de descuento sobre productos.
+              </p>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setPaymentMethod('OTHER')}
+              aria-pressed={paymentMethod === 'OTHER'}
+              className={`min-h-[56px] p-4 rounded-[10px] border text-left transition-colors ${
+                paymentMethod === 'OTHER'
+                  ? 'bg-surface-elevated border-brand text-content'
+                  : 'bg-surface border-border-strong text-content-secondary hover:border-content'
+              }`}
+            >
+              <span className="text-sm font-semibold text-content block">
+                Otro medio a coordinar
+              </span>
+              <p className="text-xs text-content-secondary mt-1">
+                Lo acordás con {themeConfig.brand.shortName} por WhatsApp.
+              </p>
+            </button>
+          </div>
+        </section>
+      )}
+
+      {serverError && (
+        <div
+          role="alert"
+          className="text-status-error text-sm bg-status-error-bg p-3.5 rounded-[10px] border border-status-error-border font-medium"
+        >
+          {serverError}
+        </div>
+      )}
+
+      {/* Botón único y grande */}
+      <div className="pt-2 space-y-2.5">
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          fullWidth
+          disabled={loading}
+          className="min-h-[48px] text-base"
+        >
+          {loading ? (
+            <span className="inline-flex items-center gap-2">
+              <Spinner size="sm" />
+              <span>Enviando…</span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-2">
+              <FaWhatsapp size={18} aria-hidden="true" />
+              <span>Enviar pedido por WhatsApp</span>
+            </span>
+          )}
+        </Button>
+
+        <p className="text-center text-xs text-content-secondary">
+          Se abre WhatsApp con tu pedido listo. {themeConfig.brand.shortName} lo confirma con vos.
+        </p>
       </div>
     </form>
   );

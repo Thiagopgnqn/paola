@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import useProducts from '../hooks/useProducts';
 import useSEO from '../hooks/useSEO';
 import client from '../api/client';
 import themeConfig from '../config/theme';
-import DynamicSection from '../components/home/DynamicSection';
+import DynamicSection, {
+  CategoryTilesSection,
+  WholesaleBannerSection,
+  HowToBuySection,
+} from '../components/home/DynamicSection';
+import ProductGrid from '../components/catalog/ProductGrid';
 import { getCampaignTheme, getSuggestedHomeSectionsTemplate } from '../pricing-engine/index.js';
 import { FiEye, FiX } from 'react-icons/fi';
 
@@ -17,29 +22,29 @@ const HomePage = () => {
   const [activeCampaign, setActiveCampaign] = useState(null);
   const [campaignTheme, setCampaignTheme] = useState(() => getCampaignTheme('neutro'));
   const [isPreview, setIsPreview] = useState(false);
-  const [loadingSections, setLoadingSections] = useState(true);
 
   useSEO({
     title:
       activeCampaign?.seoTitle ||
       (previewParam
-        ? `Vista Previa de Campaña | ${themeConfig.brand.name}`
-        : 'Paola Calzados — Venta por Mayor y por Menor | Córdoba'),
+        ? `Vista previa de campaña | ${themeConfig.brand.name}`
+        : 'Paola Calzados — Venta por mayor y por menor | Córdoba'),
     description: activeCampaign?.seoDescription || themeConfig.brand.description,
     noindex: Boolean(previewParam),
   });
 
   useEffect(() => {
-    fetchProducts({ limit: 12 });
+    fetchProducts({ limit: 24, sort: 'newest' });
   }, [fetchProducts]);
 
   useEffect(() => {
     let isMounted = true;
 
     const loadHomeData = async () => {
-      setLoadingSections(true);
       try {
-        const url = previewParam ? `/home-sections?preview=${encodeURIComponent(previewParam)}` : '/home-sections';
+        const url = previewParam
+          ? `/home-sections?preview=${encodeURIComponent(previewParam)}`
+          : '/home-sections';
         const res = await client.get(url);
         const data = res.data || {};
 
@@ -50,7 +55,9 @@ const HomePage = () => {
             setSections(getSuggestedHomeSectionsTemplate('base'));
           }
           setActiveCampaign(data.activeCampaign || null);
-          setCampaignTheme(data.theme || getCampaignTheme(data.activeCampaign?.theme || 'neutro'));
+          setCampaignTheme(
+            data.theme || getCampaignTheme(data.activeCampaign?.theme || 'neutro')
+          );
           setIsPreview(Boolean(data.isPreview || previewParam));
         }
       } catch (err) {
@@ -58,10 +65,6 @@ const HomePage = () => {
         if (isMounted) {
           setSections(getSuggestedHomeSectionsTemplate('base'));
           setCampaignTheme(getCampaignTheme('neutro'));
-        }
-      } finally {
-        if (isMounted) {
-          setLoadingSections(false);
         }
       }
     };
@@ -73,45 +76,145 @@ const HomePage = () => {
     };
   }, [previewParam]);
 
-  return (
-    <div className="space-y-0 relative">
-      {/* Barra de Vista Previa para Administradores */}
-      {isPreview && (
+  // "Lo nuevo": primeros 8 productos
+  const latestProducts = useMemo(() => products.slice(0, 8), [products]);
+
+  // "Ofertas": hasta 4 productos con promoción o descuento real comprobado
+  const offerProducts = useMemo(() => {
+    return products
+      .filter(
+        (p) =>
+          Number(p.pricing?.discountPercent || 0) > 0 ||
+          (Array.isArray(p.activePromotions) && p.activePromotions.length > 0)
+      )
+      .slice(0, 4);
+  }, [products]);
+
+  const heroSectionConfig = useMemo(() => {
+    const heroSec = sections.find((s) => s.type === 'HERO' && s.enabled !== false);
+    return heroSec?.config || {};
+  }, [sections]);
+
+  // Modo vista previa de /admin/portada conserva el renderizado completo por secciones dinámicas
+  if (isPreview) {
+    return (
+      <div className="relative">
         <div
           role="status"
-          className="sticky top-0 z-50 bg-amber-500/90 text-black py-2 px-4 shadow-lg backdrop-blur-md font-medium text-xs sm:text-sm flex items-center justify-between"
+          className="sticky top-0 z-50 bg-status-warning-bg border-b border-status-warning-border text-content py-2 px-4 text-xs sm:text-sm flex items-center justify-between"
         >
           <div className="flex items-center gap-2 max-w-7xl mx-auto w-full justify-between">
             <span className="inline-flex items-center gap-2">
-              <FiEye className="animate-pulse" />
+              <FiEye />
               <span>
-                <strong>Modo Vista Previa:</strong> Estás previsualizando la portada con la campaña{' '}
-                <span className="underline font-bold">{activeCampaign?.name || previewParam}</span>
+                <strong>Modo vista previa:</strong> portada de la campaña{' '}
+                <span className="underline font-semibold">
+                  {activeCampaign?.name || previewParam}
+                </span>
               </span>
             </span>
 
             <Link
               to="/"
-              className="inline-flex items-center gap-1 bg-content/85 hover:bg-content text-white px-2.5 py-1 rounded text-xs transition-colors"
+              className="inline-flex items-center gap-1 bg-content text-white px-2.5 py-1 rounded-[10px] text-xs"
             >
               <span>Salir</span>
               <FiX size={13} />
             </Link>
           </div>
         </div>
+
+        {sections.map((section, idx) => (
+          <DynamicSection
+            key={section.id || `${section.type}_${idx}`}
+            section={section}
+            products={products}
+            loadingProducts={loadingProducts}
+            activeCampaign={activeCampaign}
+            themeConfig={campaignTheme}
+          />
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative bg-canvas">
+      {/* 1. Hero (máx. ~70vh, 1 botón primario + 1 link terciario) */}
+      <DynamicSection
+        section={{
+          id: 'home_hero',
+          type: 'HERO',
+          enabled: true,
+          config: {
+            headline: activeCampaign?.headline || heroSectionConfig.headline,
+            subheadline: activeCampaign?.subheadline || heroSectionConfig.subheadline,
+            ctaText: 'Ver novedades',
+            ctaLink: '/catalogo?sort=newest',
+          },
+        }}
+        activeCampaign={activeCampaign}
+        themeConfig={campaignTheme}
+      />
+
+      {/* 2. Categorías (4 mosaicos grandes: Mujer, Hombre, Niñas, Niños) */}
+      <CategoryTilesSection title="Categorías" />
+
+      {/* 3. Lo nuevo (8 productos — sin etiqueta redundante "Nuevo") */}
+      <section className="py-12 sm:py-16 bg-canvas border-t border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-baseline justify-between mb-6 sm:mb-8">
+            <h2 className="text-2xl sm:text-[32px] font-semibold text-content">
+              Lo nuevo
+            </h2>
+            <Link
+              to="/catalogo?sort=newest"
+              className="text-sm font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
+            >
+              Ver todo
+            </Link>
+          </div>
+
+          <ProductGrid
+            products={latestProducts}
+            loading={loadingProducts}
+            columns={4}
+            mobileCarousel
+            hideNewBadge
+          />
+        </div>
+      </section>
+
+      {/* 4. Ofertas (solo si hay productos con promo real; 4 productos) */}
+      {(loadingProducts || offerProducts.length > 0) && (
+        <section className="py-12 sm:py-16 bg-canvas border-t border-border">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-baseline justify-between mb-6 sm:mb-8">
+              <h2 className="text-2xl sm:text-[32px] font-semibold text-content">
+                Ofertas
+              </h2>
+              <Link
+                to="/ofertas"
+                className="text-sm font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
+              >
+                Ver todo
+              </Link>
+            </div>
+
+            <ProductGrid
+              products={offerProducts}
+              loading={loadingProducts}
+              columns={4}
+            />
+          </div>
+        </section>
       )}
 
-      {/* Renderizado dinámico de secciones configuradas */}
-      {sections.map((section, idx) => (
-        <DynamicSection
-          key={section.id || `${section.type}_${idx}`}
-          section={section}
-          products={products}
-          loadingProducts={loadingProducts}
-          activeCampaign={activeCampaign}
-          themeConfig={campaignTheme}
-        />
-      ))}
+      {/* 5. Banner "¿Comprás por mayor?" */}
+      <WholesaleBannerSection />
+
+      {/* 6. Cómo comprar (3 pasos) */}
+      <HowToBuySection />
     </div>
   );
 };

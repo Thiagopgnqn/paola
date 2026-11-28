@@ -262,11 +262,11 @@ const PortadaPage = () => {
       {/* Encabezado Principal */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-brand-border/20">
         <div>
-          <h1 className="font-display text-2xl font-light uppercase tracking-wider text-content">
-            Constructor de Portada (Home)
+          <h1 className="text-2xl font-semibold text-content">
+            Portada
           </h1>
-          <p className="text-xs text-content-secondary mt-1">
-            Personalizá la estructura, bloques y contenido de la portada base o de cada campaña activa.
+          <p className="text-sm text-content-secondary mt-1">
+            Personalizá la estructura, bloques y contenido de la portada base o de cada campaña.
           </p>
         </div>
 

@@ -57,6 +57,15 @@ const loadSnapshot = () => {
   return { categories: [], products: [] };
 };
 
+export const computeDerivedProductStock = (variants, fallbackStock = 0) => {
+  if (Array.isArray(variants) && variants.length > 0) {
+    return variants
+      .filter((v) => v && v.active !== false)
+      .reduce((sum, v) => sum + Math.max(0, Number(v.stock || 0)), 0);
+  }
+  return Math.max(0, Number(fallbackStock || 0));
+};
+
 const productInclude = {
   category: {
     include: {
@@ -64,7 +73,7 @@ const productInclude = {
     },
   },
   variants: {
-    orderBy: [{ price: 'asc' }, { createdAt: 'asc' }],
+    orderBy: [{ color: 'asc' }, { size: 'asc' }, { createdAt: 'asc' }],
   },
   productTags: {
     include: {
@@ -82,8 +91,6 @@ export const getProducts = async (filters) => {
     size,
     talle,
     color,
-    flavor,
-    sabor,
     minPrice,
     maxPrice,
     search,
@@ -92,7 +99,7 @@ export const getProducts = async (filters) => {
   } = filters;
 
   try {
-    if (Date.now() < dbDownUntil) throw new Error('DB_DOWN_CACHED');
+    if (isDbDown()) throw new Error('DB_DOWN_CACHED');
     const where = includeInactive === 'true' ? {} : { active: true };
     const andConditions = [];
 
@@ -125,6 +132,7 @@ export const getProducts = async (filters) => {
         const subOr = rawSubs.flatMap((s) => [
           { categoryId: s },
           { category: { slug: { equals: s, mode: 'insensitive' } } },
+          { category: { slug: { endsWith: `-${s}`, mode: 'insensitive' } } },
           { category: { name: { equals: s, mode: 'insensitive' } } },
         ]);
         andConditions.push({ OR: subOr });
@@ -132,56 +140,40 @@ export const getProducts = async (filters) => {
     }
 
     const sizeFilter = size || talle;
-    if (sizeFilter) {
-      const sizes = sizeFilter
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean);
+    const sizes = sizeFilter
+      ? sizeFilter
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean)
+      : [];
+    const colors = color
+      ? color
+          .split(',')
+          .map((c) => c.trim())
+          .filter(Boolean)
+      : [];
+
+    if (sizes.length > 0 || colors.length > 0) {
+      const variantAnd = [];
       if (sizes.length > 0) {
-        andConditions.push({
-          variants: {
-            some: {
-              active: true,
-              OR: sizes.map((s) => ({ size: { equals: s, mode: 'insensitive' } })),
-            },
-          },
+        variantAnd.push({
+          OR: sizes.map((s) => ({ size: { equals: s, mode: 'insensitive' } })),
         });
       }
-    }
-
-    if (color) {
-      const colors = color
-        .split(',')
-        .map((c) => c.trim())
-        .filter(Boolean);
       if (colors.length > 0) {
-        andConditions.push({
-          variants: {
-            some: {
-              active: true,
-              OR: colors.map((c) => ({ color: { contains: c, mode: 'insensitive' } })),
-            },
-          },
+        variantAnd.push({
+          OR: colors.map((c) => ({ color: { equals: c, mode: 'insensitive' } })),
         });
       }
-    }
-
-    const flavorFilter = flavor || sabor;
-    if (flavorFilter) {
-      const flavors = flavorFilter
-        .split(',')
-        .map((f) => f.trim())
-        .filter(Boolean);
-      if (flavors.length > 0) {
-        andConditions.push({
-          variants: {
-            some: {
-              active: true,
-              OR: flavors.map((f) => ({ flavor: { contains: f, mode: 'insensitive' } })),
-            },
+      andConditions.push({
+        variants: {
+          some: {
+            active: true,
+            stock: { gt: 0 },
+            AND: variantAnd,
           },
-        });
-      }
+        },
+      });
     }
 
     if (minPrice || maxPrice) {
@@ -308,6 +300,7 @@ export const getProducts = async (filters) => {
             (rs) =>
               cat.id?.toLowerCase() === rs ||
               cat.slug?.toLowerCase() === rs ||
+              cat.slug?.toLowerCase().endsWith(`-${rs}`) ||
               cat.name?.toLowerCase() === rs
           );
         });
@@ -315,46 +308,30 @@ export const getProducts = async (filters) => {
     }
 
     const sizeFilter = size || talle;
-    if (sizeFilter) {
-      const sizes = sizeFilter
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean);
-      list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) => v.active && v.size && sizes.includes(v.size.toLowerCase())
-        )
-      );
-    }
+    const sizes = sizeFilter
+      ? sizeFilter
+          .split(',')
+          .map((s) => s.trim().toLowerCase())
+          .filter(Boolean)
+      : [];
+    const colors = color
+      ? color
+          .split(',')
+          .map((c) => c.trim().toLowerCase())
+          .filter(Boolean)
+      : [];
 
-    if (color) {
-      const colors = color
-        .split(',')
-        .map((c) => c.trim().toLowerCase())
-        .filter(Boolean);
+    if (sizes.length > 0 || colors.length > 0) {
       list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) =>
-            v.active &&
-            v.color &&
-            colors.some((c) => v.color.toLowerCase().includes(c))
-        )
-      );
-    }
-
-    const flavorFilter = flavor || sabor;
-    if (flavorFilter) {
-      const flavors = flavorFilter
-        .split(',')
-        .map((f) => f.trim().toLowerCase())
-        .filter(Boolean);
-      list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) =>
-            v.active &&
-            v.flavor &&
-            flavors.some((f) => v.flavor.toLowerCase().includes(f))
-        )
+        (p.variants || []).some((v) => {
+          if (v.active === false || Number(v.stock || 0) <= 0) return false;
+          const sizeMatch =
+            sizes.length === 0 || (v.size && sizes.includes(String(v.size).trim().toLowerCase()));
+          const colorMatch =
+            colors.length === 0 ||
+            (v.color && colors.includes(String(v.color).trim().toLowerCase()));
+          return sizeMatch && colorMatch;
+        })
       );
     }
 
@@ -427,57 +404,174 @@ export const getProducts = async (filters) => {
   }
 };
 
-export const getFilterOptions = async () => {
-  try {
-    if (isDbDown()) throw new Error('DB_DOWN_CACHED');
-    const variants = await prisma.productVariant.findMany({
-      where: {
-        active: true,
-        product: { active: true },
-      },
-      select: {
-        size: true,
-        color: true,
-        flavor: true,
-      },
+const parseFacetMulti = (raw) =>
+  raw
+    ? String(raw)
+        .split(',')
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean)
+    : [];
+
+const matchesFacetCat = (cat, token) =>
+  Boolean(
+    cat &&
+      (cat.id?.toLowerCase() === token ||
+        cat.slug?.toLowerCase() === token ||
+        cat.name?.toLowerCase() === token ||
+        cat.parentId?.toLowerCase() === token ||
+        cat.parent?.slug?.toLowerCase() === token ||
+        cat.parent?.name?.toLowerCase() === token)
+  );
+
+const matchesFacetSub = (cat, token) =>
+  Boolean(
+    cat &&
+      (cat.id?.toLowerCase() === token ||
+        cat.slug?.toLowerCase() === token ||
+        cat.slug?.toLowerCase().endsWith(`-${token}`) ||
+        cat.name?.toLowerCase() === token)
+  );
+
+const matchesFacetProduct = (product, filters, excludeKey = null) => {
+  if (!product || product.active === false) return false;
+  const ex = new Set(Array.isArray(excludeKey) ? excludeKey : excludeKey ? [excludeKey] : []);
+
+  if (!ex.has('category') && filters.category) {
+    const tokens = parseFacetMulti(filters.category);
+    if (tokens.length > 0 && !tokens.some((t) => matchesFacetCat(product.category, t))) return false;
+  }
+  if (!ex.has('subcategory') && filters.subcategory) {
+    const tokens = parseFacetMulti(filters.subcategory);
+    if (tokens.length > 0 && !tokens.some((t) => matchesFacetSub(product.category, t))) return false;
+  }
+  const sizeTokens = !ex.has('size') ? parseFacetMulti(filters.size || filters.talle) : [];
+  const colorTokens = !ex.has('color') ? parseFacetMulti(filters.color) : [];
+  if (sizeTokens.length > 0 || colorTokens.length > 0) {
+    const ok = (product.variants || []).some((v) => {
+      if (v.active === false || Number(v.stock || 0) <= 0) return false;
+      const ms = sizeTokens.length === 0 || (v.size && sizeTokens.includes(String(v.size).trim().toLowerCase()));
+      const mc = colorTokens.length === 0 || (v.color && colorTokens.includes(String(v.color).trim().toLowerCase()));
+      return ms && mc;
     });
-
-    const sizesSet = new Set();
-    const colorsSet = new Set();
-    const flavorsSet = new Set();
-
-    for (const v of variants) {
-      if (v.size && v.size.trim()) sizesSet.add(v.size.trim());
-      if (v.color && v.color.trim()) colorsSet.add(v.color.trim());
-      if (v.flavor && v.flavor.trim()) flavorsSet.add(v.flavor.trim());
+    if (!ok) return false;
+  }
+  if (!ex.has('price')) {
+    const minP = filters.minPrice ? parseFloat(filters.minPrice) : null;
+    const maxP = filters.maxPrice ? parseFloat(filters.maxPrice) : null;
+    const price = Number(product.price || 0);
+    if (minP !== null && Number.isFinite(minP) && price < minP) return false;
+    if (maxP !== null && Number.isFinite(maxP) && price > maxP) return false;
+  }
+  if (!ex.has('search') && filters.search) {
+    const q = String(filters.search).trim().toLowerCase();
+    if (q) {
+      const mMain =
+        product.name?.toLowerCase().includes(q) ||
+        product.description?.toLowerCase().includes(q) ||
+        product.sku?.toLowerCase().includes(q);
+      const mVar = (product.variants || []).some((v) => v.sku?.toLowerCase().includes(q));
+      if (!mMain && !mVar) return false;
     }
+  }
+  if (!ex.has('onlyOffers') && (filters.onlyOffers === 'true' || filters.onSale === 'true')) {
+    const onOffer =
+      (product.pricing && Number(product.pricing.savingsAmount || 0) > 0) ||
+      (Array.isArray(product.activePromotions) && product.activePromotions.length > 0);
+    if (!onOffer) return false;
+  }
+  return true;
+};
 
-    return {
-      sizes: Array.from(sizesSet).sort(),
-      colors: Array.from(colorsSet).sort(),
-      flavors: Array.from(flavorsSet).sort(),
-    };
-  } catch {
-    const snap = loadSnapshot();
-    const sizesSet = new Set();
-    const colorsSet = new Set();
-    const flavorsSet = new Set();
+const aggregateFacets = (activeProducts, categories, filters = {}) => {
+  const selectedColors = parseFacetMulti(filters.color);
+  const selectedSizes = parseFacetMulti(filters.size || filters.talle);
+  const sizeCounts = new Map();
+  const colorCounts = new Map();
 
-    for (const p of snap.products) {
-      if (!p.active) continue;
-      for (const v of p.variants || []) {
-        if (!v.active) continue;
-        if (v.size && v.size.trim()) sizesSet.add(v.size.trim());
-        if (v.color && v.color.trim()) colorsSet.add(v.color.trim());
-        if (v.flavor && v.flavor.trim()) flavorsSet.add(v.flavor.trim());
+  for (const p of activeProducts.filter((it) => matchesFacetProduct(it, filters, 'size'))) {
+    const seen = new Set();
+    for (const v of p.variants || []) {
+      if (v.active === false || Number(v.stock || 0) <= 0) continue;
+      if (selectedColors.length > 0 && !selectedColors.includes(String(v.color || '').trim().toLowerCase())) continue;
+      const sVal = String(v.size || '').trim();
+      if (sVal && !seen.has(sVal)) {
+        seen.add(sVal);
+        sizeCounts.set(sVal, (sizeCounts.get(sVal) || 0) + 1);
       }
     }
+  }
 
-    return {
-      sizes: Array.from(sizesSet).sort(),
-      colors: Array.from(colorsSet).sort(),
-      flavors: Array.from(flavorsSet).sort(),
-    };
+  for (const p of activeProducts.filter((it) => matchesFacetProduct(it, filters, 'color'))) {
+    const seen = new Set();
+    for (const v of p.variants || []) {
+      if (v.active === false || Number(v.stock || 0) <= 0) continue;
+      if (selectedSizes.length > 0 && !selectedSizes.includes(String(v.size || '').trim().toLowerCase())) continue;
+      const cVal = String(v.color || '').trim();
+      if (cVal && !seen.has(cVal)) {
+        seen.add(cVal);
+        colorCounts.set(cVal, (colorCounts.get(cVal) || 0) + 1);
+      }
+    }
+  }
+
+  const catEligible = activeProducts.filter((it) => matchesFacetProduct(it, filters, ['category', 'subcategory']));
+  const subEligible = activeProducts.filter((it) => matchesFacetProduct(it, filters, 'subcategory'));
+  const rootCats = (categories || []).filter((c) => !c.parentId);
+  const catFacets = [];
+  const subFacets = [];
+
+  for (const root of rootCats) {
+    const rCount = catEligible.filter((p) => matchesFacetCat(p.category, String(root.slug || root.id).toLowerCase())).length;
+    const children = (categories || []).filter((c) => c.parentId === root.id);
+    const childrenOut = [];
+    for (const sub of children) {
+      const sCount = subEligible.filter((p) => matchesFacetSub(p.category, String(sub.slug || sub.id).toLowerCase())).length;
+      if (sCount > 0) {
+        childrenOut.push({ id: sub.id, name: sub.name, slug: sub.slug, parentId: root.id, count: sCount });
+        subFacets.push({ id: sub.id, name: sub.name, slug: sub.slug, parentId: root.id, parentSlug: root.slug, count: sCount });
+      }
+    }
+    if (rCount > 0) {
+      catFacets.push({ id: root.id, name: root.name, slug: root.slug, count: rCount, children: childrenOut });
+    }
+  }
+
+  return {
+    sizes: Array.from(sizeCounts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], 'es', { numeric: true }))
+      .map(([value, count]) => ({ value, count })),
+    colors: Array.from(colorCounts.entries())
+      .sort((a, b) => a[0].localeCompare(b[0], 'es'))
+      .map(([value, count]) => ({ value, count })),
+    categories: catFacets,
+    subcategories: subFacets,
+  };
+};
+
+export const getFilterOptions = async (filters = {}) => {
+  try {
+    if (isDbDown()) throw new Error('DB_DOWN_CACHED');
+    const [products, categories] = await Promise.all([
+      prisma.product.findMany({
+        where: { active: true },
+        include: productInclude,
+      }),
+      prisma.category.findMany({ orderBy: [{ order: 'asc' }, { name: 'asc' }] }),
+    ]);
+
+    let source = products;
+    if (filters.onlyOffers === 'true' || filters.onSale === 'true') {
+      const marketingContext = await loadMarketingContext();
+      source = products.map((p) =>
+        enrichProductWithPricing(p, { ...marketingContext, allProducts: products })
+      );
+    }
+
+    return aggregateFacets(source, categories, filters);
+  } catch {
+    const snap = loadSnapshot();
+    const activeProducts = (snap.products || []).filter((p) => p.active !== false);
+    return aggregateFacets(activeProducts, snap.categories || [], filters);
   }
 };
 
@@ -503,15 +597,16 @@ export const getProductById = async (id) => {
 };
 
 export const createProduct = async (data) => {
-  const { variants, ...productData } = data;
+  const { variants, tagIds: _tagIds, colorImages: _colorImages, featured: _featured, ...productData } = data;
 
   const cleanProductData = {
     name: productData.name,
     description: productData.description ?? '',
     sku: productData.sku || null,
     price: productData.price,
+    wholesalePrice: productData.wholesalePrice ?? null,
     transferPrice: productData.transferPrice ?? null,
-    stock: productData.stock ?? 0,
+    stock: computeDerivedProductStock(variants, productData.stock ?? 0),
     imageUrl: productData.imageUrl || null,
     badge: productData.badge || null,
     brand: productData.brand || null,
@@ -526,7 +621,14 @@ export const createProduct = async (data) => {
     if (validPrices.length > 0) {
       cleanProductData.price = Math.min(...validPrices);
     }
-    cleanProductData.stock = variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+    if (cleanProductData.wholesalePrice == null) {
+      const validWholesale = variants
+        .map((v) => Number(v.wholesalePrice))
+        .filter((p) => Number.isFinite(p) && p > 0);
+      if (validWholesale.length > 0) {
+        cleanProductData.wholesalePrice = Math.min(...validWholesale);
+      }
+    }
   }
 
   const created = await prisma.product.create({
@@ -537,12 +639,10 @@ export const createProduct = async (data) => {
             variants: {
               create: variants.map((v) => ({
                 sku: v.sku.trim(),
-                type: v.type || null,
-                size: v.size || null,
-                color: v.color || null,
-                flavor: v.flavor || null,
-                volume: v.volume || null,
+                size: String(v.size).trim(),
+                color: String(v.color).trim(),
                 price: v.price,
+                wholesalePrice: v.wholesalePrice ?? null,
                 stock: v.stock ?? 0,
                 active: v.active ?? true,
               })),
@@ -589,10 +689,12 @@ export const updateProduct = async (id, data) => {
   const { variants, ...productData } = data;
 
   try {
-    if (Date.now() < dbDownUntil) throw new Error('DB_DOWN_CACHED');
+    if (isDbDown()) throw new Error('DB_DOWN_CACHED');
     return await prisma.$transaction(async (tx) => {
       const updatePayload = { ...productData };
       delete updatePayload.featured;
+      delete updatePayload.colorImages;
+      delete updatePayload.tagIds;
       if ('sku' in updatePayload) updatePayload.sku = updatePayload.sku || null;
       if ('categoryId' in updatePayload) updatePayload.categoryId = updatePayload.categoryId || null;
       if ('imageUrl' in updatePayload) updatePayload.imageUrl = updatePayload.imageUrl || null;
@@ -613,15 +715,28 @@ export const updateProduct = async (id, data) => {
           if (validPrices.length > 0) {
             updatePayload.price = Math.min(...validPrices);
           }
-          updatePayload.stock = variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0);
+          updatePayload.stock = computeDerivedProductStock(variants, 0);
+        } else {
+          updatePayload.stock = Math.max(0, Number(updatePayload.stock ?? existingProduct.stock ?? 0));
         }
 
         const existingVariants = existingProduct.variants || [];
         const existingBySku = new Map(existingVariants.map((ev) => [ev.sku, ev]));
+        const existingByCombo = new Map(
+          existingVariants.map((ev) => [
+            `${String(ev.color || '').trim().toLowerCase()}::${String(ev.size || '').trim().toLowerCase()}`,
+            ev,
+          ])
+        );
+
+        const resolveMatch = (v) => {
+          if (v.id) return existingVariants.find((ev) => ev.id === v.id) || null;
+          const comboKey = `${String(v.color || '').trim().toLowerCase()}::${String(v.size || '').trim().toLowerCase()}`;
+          return existingByCombo.get(comboKey) || existingBySku.get(v.sku?.trim()) || null;
+        };
+
         const incomingIds = new Set(
-          variants
-            .map((v) => v.id || existingBySku.get(v.sku?.trim())?.id)
-            .filter(Boolean)
+          variants.map((v) => resolveMatch(v)?.id).filter(Boolean)
         );
 
         for (const existing of existingVariants) {
@@ -631,26 +746,24 @@ export const updateProduct = async (id, data) => {
         }
 
         for (const v of variants) {
-          const matchedId = v.id || existingBySku.get(v.sku?.trim())?.id;
+          const matched = resolveMatch(v);
+          const matchedId = matched?.id;
           const vData = {
             sku: v.sku.trim(),
-            type: v.type || null,
-            size: v.size || null,
-            color: v.color || null,
-            flavor: v.flavor || null,
-            volume: v.volume || null,
+            size: String(v.size).trim(),
+            color: String(v.color).trim(),
             price: v.price,
+            wholesalePrice: v.wholesalePrice ?? null,
             stock: v.stock ?? 0,
             active: v.active ?? true,
           };
           if (matchedId) {
-            const ev = existingBySku.get(v.sku?.trim());
-            if (ev && Number(ev.price) !== Number(v.price)) {
+            if (Number(matched.price) !== Number(v.price)) {
               await tx.priceHistory.create({
                 data: {
                   productId: id,
                   variantId: matchedId,
-                  oldPrice: ev.price,
+                  oldPrice: matched.price,
                   newPrice: v.price,
                   reason: 'VARIANT_PRICE_UPDATE',
                   changedBy: 'ADMIN',

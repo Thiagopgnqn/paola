@@ -36,14 +36,19 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://paolacalzados.example/catalogo?category=sandalias</loc>
+    <loc>https://paolacalzados.example/catalogo?subcategory=sandalias</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://paolacalzados.example/catalogo?category=zapatillas</loc>
+    <loc>https://paolacalzados.example/catalogo?subcategory=zapatillas</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://paolacalzados.example/guia-de-talles</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://paolacalzados.example/legal</loc>

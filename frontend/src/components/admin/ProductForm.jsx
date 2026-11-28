@@ -1,22 +1,76 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Button from '../ui/Button';
 import client from '../../api/client';
 import { resolveProductImage } from '../../utils/productImages';
-import { FiUploadCloud, FiTrash2, FiRefreshCw, FiLink, FiPlus } from 'react-icons/fi';
+import {
+  getColorSwatchBackground,
+  isLightSwatch,
+  normalizeColorSlug,
+  sortSizes,
+} from '../../utils/colorSwatches';
+import {
+  FiUploadCloud,
+  FiTrash2,
+  FiRefreshCw,
+  FiLink,
+  FiPlus,
+  FiGrid,
+  FiChevronDown,
+  FiChevronUp,
+} from 'react-icons/fi';
 
-const emptyVariant = (defaultPrice = '') => ({
-  sku: '',
-  type: '',
-  size: '',
-  color: '',
-  flavor: '',
-  volume: '',
-  price: defaultPrice,
-  stock: 0,
-  active: true,
-});
+const COMMON_COLORS = [
+  'Negro',
+  'Blanco',
+  'Nude',
+  'Suela',
+  'Beige',
+  'Fucsia',
+  'Rosa',
+  'Rojo',
+  'Azul Marino',
+  'Gris',
+  'Dorado',
+  'Plateado',
+];
+
+const SIZE_PRESETS = [
+  { label: 'Mujer (35–40)', spec: '35-40' },
+  { label: 'Hombre (38–45)', spec: '38-45' },
+  { label: 'Niños/as (25–34)', spec: '25-34' },
+];
+
+const parseGeneratorSizes = (spec) => {
+  const raw = String(spec || '').trim();
+  if (!raw) return [];
+  const rangeMatch = raw.match(/^(\d+)\s*-\s*(\d+)$/);
+  if (rangeMatch) {
+    const start = Number(rangeMatch[1]);
+    const end = Number(rangeMatch[2]);
+    if (start <= end && end - start <= 30) {
+      const list = [];
+      for (let n = start; n <= end; n += 1) list.push(String(n));
+      return list;
+    }
+  }
+  const tokens = raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return Array.from(new Set(tokens));
+};
+
+const buildAutoVariantSku = (baseSku, color, size) => {
+  const cleanBase = String(baseSku || 'MOD')
+    .trim()
+    .toUpperCase()
+    .replace(/\s+/g, '-');
+  const colorSlug = normalizeColorSlug(color || 'unico') || 'unico';
+  const sizeSlug = String(size || 'U').trim().toUpperCase();
+  return `${cleanBase}-${colorSlug}-${sizeSlug}`;
+};
 
 const flattenCategoriesList = (rawList = []) => {
   const map = new Map();
@@ -92,47 +146,53 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
     badge: '',
     description: '',
     price: '',
+    wholesalePrice: '',
     transferPrice: '',
     stock: 0,
     imageUrl: '',
+    colorImages: {},
     active: true,
     variants: [],
   });
 
+  // Estado del generador Color x Talle
+  const [genColors, setGenColors] = useState(['Negro']);
+  const [customColorInput, setCustomColorInput] = useState('');
+  const [genSizesSpec, setGenSizesSpec] = useState('35-40');
+  const [genInitialStock, setGenInitialStock] = useState(5);
+  const [showDetailedVariants, setShowDetailedVariants] = useState(false);
+
+  // Estado de imagen (modelo general o por color)
+  const [selectedImageTarget, setSelectedImageTarget] = useState('__general__');
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [showUrlInput, setShowUrlInput] = useState(false);
   const fileInputRef = useRef(null);
 
   useEffect(() => {
-    if (Array.isArray(propCategories) && propCategories.length > 0) {
-      setCategories(flattenCategoriesList(propCategories));
-      return;
-    }
-    const fetchCategories = async () => {
-      try {
-        const res = await client.get('/categories?flat=true');
-        setCategories(flattenCategoriesList(Array.isArray(res.data) ? res.data : []));
-      } catch (err) {
-        console.error('Error loading categories:', err);
-      }
-    };
-    fetchCategories();
-  }, [propCategories]);
-
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        const res = await client.get('/tags');
-        setAvailableTags(Array.isArray(res.data) ? res.data : []);
-      } catch (err) {
-        console.error('Error loading tags in ProductForm:', err);
-      }
-    };
-    fetchTags();
+    client
+      .get('/tags')
+      .then((res) => {
+        if (Array.isArray(res.data)) setAvailableTags(res.data);
+      })
+      .catch(() => {});
   }, []);
 
-  // Populate form when initialData changes
+  useEffect(() => {
+    if (propCategories && propCategories.length > 0) {
+      setCategories(flattenCategoriesList(propCategories));
+    } else {
+      client
+        .get('/categories?includeInactive=true')
+        .then((res) => {
+          if (Array.isArray(res.data)) {
+            setCategories(flattenCategoriesList(res.data));
+          }
+        })
+        .catch(() => {});
+    }
+  }, [propCategories]);
+
   useEffect(() => {
     if (initialData) {
       const { parentCategoryId, subcategoryId } = resolveCategoryIds(
@@ -140,13 +200,9 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         categories
       );
 
-      // Extract existing tags
       const currentTags = [];
       if (Array.isArray(initialData.tags)) {
-        initialData.tags.forEach((t) => {
-          if (typeof t === 'string') currentTags.push(t);
-          else if (t?.id) currentTags.push(t.id);
-        });
+        initialData.tags.forEach((t) => t?.id && currentTags.push(t.id));
       }
       if (Array.isArray(initialData.productTags)) {
         initialData.productTags.forEach((pt) => {
@@ -155,6 +211,26 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         });
       }
       setSelectedTagIds(Array.from(new Set(currentTags)));
+
+      const mappedVariants = Array.isArray(initialData.variants)
+        ? initialData.variants.map((v) => ({
+            id: v.id,
+            sku: v.sku || '',
+            size: v.size || '',
+            color: v.color || '',
+            price: v.price ?? initialData.price ?? '',
+            wholesalePrice: v.wholesalePrice ?? initialData.wholesalePrice ?? '',
+            stock: v.stock ?? 0,
+            active: v.active !== false,
+          }))
+        : [];
+
+      const existingColors = Array.from(
+        new Set(mappedVariants.map((v) => v.color).filter(Boolean))
+      );
+      if (existingColors.length > 0) {
+        setGenColors(existingColors);
+      }
 
       setFormData({
         name: initialData.name || '',
@@ -166,30 +242,19 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         badge: initialData.badge || '',
         description: initialData.description || '',
         price: initialData.price ?? '',
+        wholesalePrice: initialData.wholesalePrice ?? '',
         transferPrice: initialData.transferPrice ?? '',
         stock: initialData.stock ?? 0,
         imageUrl: initialData.imageUrl || initialData.image || '',
+        colorImages:
+          initialData.colorImages && typeof initialData.colorImages === 'object'
+            ? { ...initialData.colorImages }
+            : {},
         active: initialData.active !== false,
-        variants: Array.isArray(initialData.variants)
-          ? initialData.variants.map((v) => ({
-              id: v.id,
-              sku: v.sku || '',
-              type: v.type || '',
-              size: v.size || '',
-              color: v.color || '',
-              flavor: v.flavor || '',
-              volume: v.volume || '',
-              price: v.price ?? initialData.price ?? '',
-              stock: v.stock ?? 0,
-              active: v.active !== false,
-            }))
-          : [],
+        variants: mappedVariants,
       });
-      if (initialData.imageUrl && initialData.imageUrl.startsWith('http')) {
-        setShowUrlInput(true);
-      } else {
-        setShowUrlInput(false);
-      }
+      setSelectedImageTarget('__general__');
+      setShowUrlInput(Boolean(initialData.imageUrl && initialData.imageUrl.startsWith('http')));
       setUploadError('');
     } else {
       setFormData({
@@ -202,17 +267,22 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         badge: '',
         description: '',
         price: '',
+        wholesalePrice: '',
         transferPrice: '',
         stock: 0,
         imageUrl: '',
+        colorImages: {},
         active: true,
         variants: [],
       });
+      setGenColors(['Negro']);
+      setGenSizesSpec('35-40');
+      setSelectedImageTarget('__general__');
       setUploadError('');
       setShowUrlInput(false);
       setSelectedTagIds([]);
     }
-      }, [initialData]);
+  }, [initialData]);
 
   const toggleTag = (tagId) => {
     setSelectedTagIds((prev) =>
@@ -220,7 +290,6 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
     );
   };
 
-  // Backfill parentCategoryId / subcategoryId if categories loaded after initialData
   useEffect(() => {
     if (!initialData || categories.length === 0) return;
     setFormData((prev) => {
@@ -255,25 +324,8 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       setFormData((prev) => ({
         ...prev,
         subcategoryId: value,
-        categoryId: value || prev.parentCategoryId,
+        categoryId: value || prev.parentCategoryId || '',
       }));
-      return;
-    }
-    if (name === 'price') {
-      setFormData((prev) => {
-        const oldPriceStr = String(prev.price ?? '');
-        const updatedVariants = prev.variants.map((v) => {
-          if (String(v.price ?? '') === oldPriceStr || v.price === '' || v.price == null) {
-            return { ...v, price: value };
-          }
-          return v;
-        });
-        return {
-          ...prev,
-          price: value,
-          variants: updatedVariants,
-        };
-      });
       return;
     }
     setFormData((prev) => ({
@@ -282,11 +334,157 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
     }));
   };
 
-  const handleSyncPriceToAllVariants = () => {
+  const derivedPairsCount = useMemo(
+    () =>
+      formData.variants
+        .filter((v) => v.active !== false)
+        .reduce((s, v) => s + Math.max(0, Number(v.stock || 0)), 0),
+    [formData.variants]
+  );
+
+  // Grilla derivada Color x Talle
+  const gridModel = useMemo(() => {
+    const colorOrder = [];
+    const seenColors = new Set();
+    const sizeSet = new Set();
+    const cellMap = new Map();
+
+    formData.variants.forEach((v, idx) => {
+      const color = String(v.color || '').trim() || 'Único';
+      const size = String(v.size || '').trim() || 'Único';
+      const key = `${color.toLowerCase()}::${size.toLowerCase()}`;
+      if (!seenColors.has(color)) {
+        seenColors.add(color);
+        colorOrder.push(color);
+      }
+      sizeSet.add(size);
+      cellMap.set(key, { variant: v, index: idx });
+    });
+
+    return {
+      colors: colorOrder,
+      sizes: sortSizes(Array.from(sizeSet)),
+      cellMap,
+    };
+  }, [formData.variants]);
+
+  const toggleGeneratorColor = (colorName) => {
+    setGenColors((prev) =>
+      prev.includes(colorName)
+        ? prev.filter((c) => c !== colorName)
+        : [...prev, colorName]
+    );
+  };
+
+  const handleAddCustomColor = () => {
+    const clean = customColorInput.trim();
+    if (!clean) return;
+    if (!genColors.some((c) => c.toLowerCase() === clean.toLowerCase())) {
+      setGenColors((prev) => [...prev, clean]);
+    }
+    setCustomColorInput('');
+  };
+
+  const handleGenerateVariants = () => {
+    const parsedSizes = parseGeneratorSizes(genSizesSpec);
+    if (genColors.length === 0 || parsedSizes.length === 0) return;
+
+    const initialStockNum = Math.max(0, parseInt(genInitialStock, 10) || 0);
+    const defaultRetail = formData.price !== '' ? Number(formData.price) : 0;
+    const defaultWholesale =
+      formData.wholesalePrice !== '' ? Number(formData.wholesalePrice) : '';
+
+    setFormData((prev) => {
+      const existingKeys = new Set(
+        prev.variants.map(
+          (v) =>
+            `${String(v.color || '').trim().toLowerCase()}::${String(v.size || '')
+              .trim()
+              .toLowerCase()}`
+        )
+      );
+
+      const newItems = [];
+      for (const color of genColors) {
+        for (const size of parsedSizes) {
+          const pairKey = `${color.trim().toLowerCase()}::${String(size).trim().toLowerCase()}`;
+          if (existingKeys.has(pairKey)) continue;
+          existingKeys.add(pairKey);
+          newItems.push({
+            sku: buildAutoVariantSku(prev.sku, color, size),
+            color: color.trim(),
+            size: String(size).trim(),
+            price: defaultRetail,
+            wholesalePrice: defaultWholesale,
+            stock: initialStockNum,
+            active: true,
+          });
+        }
+      }
+
+      if (newItems.length === 0) return prev;
+      return {
+        ...prev,
+        variants: [...prev.variants, ...newItems],
+      };
+    });
+  };
+
+  const handleCellStockChange = (color, size, rawVal) => {
+    const numericStock = Math.max(0, parseInt(rawVal || '0', 10) || 0);
+    const targetKey = `${color.toLowerCase()}::${size.toLowerCase()}`;
+
+    setFormData((prev) => {
+      const idx = prev.variants.findIndex(
+        (v) =>
+          `${String(v.color || '').trim().toLowerCase()}::${String(v.size || '')
+            .trim()
+            .toLowerCase()}` === targetKey
+      );
+      if (idx === -1) return prev;
+      const next = [...prev.variants];
+      next[idx] = { ...next[idx], stock: numericStock };
+      return { ...prev, variants: next };
+    });
+  };
+
+  const handleCreateSingleCell = (color, size) => {
     setFormData((prev) => ({
       ...prev,
-      variants: prev.variants.map((v) => ({ ...v, price: prev.price })),
+      variants: [
+        ...prev.variants,
+        {
+          sku: buildAutoVariantSku(prev.sku, color, size),
+          color,
+          size,
+          price: prev.price !== '' ? Number(prev.price) : 0,
+          wholesalePrice:
+            prev.wholesalePrice !== '' ? Number(prev.wholesalePrice) : '',
+          stock: Math.max(0, parseInt(genInitialStock, 10) || 0),
+          active: true,
+        },
+      ],
     }));
+  };
+
+  const handleToggleCellActive = (index) => {
+    setFormData((prev) => {
+      const next = [...prev.variants];
+      next[index] = { ...next[index], active: next[index].active === false };
+      return { ...prev, variants: next };
+    });
+  };
+
+  const handleRemoveColorFromGrid = (color) => {
+    setFormData((prev) => ({
+      ...prev,
+      variants: prev.variants.filter(
+        (v) => String(v.color || '').trim().toLowerCase() !== color.toLowerCase()
+      ),
+    }));
+    if (selectedImageTarget === color) {
+      setSelectedImageTarget('__general__');
+    }
   };
 
   const handleVariantChange = (idx, field, value) => {
@@ -297,18 +495,40 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
     });
   };
 
-  const addVariantRow = () => {
-    setFormData((prev) => ({
-      ...prev,
-      variants: [...prev.variants, emptyVariant(prev.price)],
-    }));
-  };
-
   const removeVariantRow = (idx) => {
     setFormData((prev) => ({
       ...prev,
       variants: prev.variants.filter((_, i) => i !== idx),
     }));
+  };
+
+  const handleSyncPriceToAllVariants = () => {
+    const baseRetail = parseFloat(formData.price || 0);
+    const baseWholesale =
+      formData.wholesalePrice !== '' ? parseFloat(formData.wholesalePrice) : '';
+    setFormData((prev) => ({
+      ...prev,
+      variants: prev.variants.map((v) => ({
+        ...v,
+        price: Number.isNaN(baseRetail) ? v.price : baseRetail,
+        wholesalePrice: baseWholesale !== '' ? baseWholesale : v.wholesalePrice,
+      })),
+    }));
+  };
+
+  const setTargetImageUrl = (url) => {
+    setFormData((prev) => {
+      if (selectedImageTarget === '__general__') {
+        return { ...prev, imageUrl: url };
+      }
+      const nextMap = { ...(prev.colorImages || {}) };
+      if (url) {
+        nextMap[selectedImageTarget] = url;
+      } else {
+        delete nextMap[selectedImageTarget];
+      }
+      return { ...prev, colorImages: nextMap };
+    });
   };
 
   const handleFileSelect = async (e) => {
@@ -338,7 +558,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       });
 
       if (res.data?.url) {
-        setFormData((prev) => ({ ...prev, imageUrl: res.data.url }));
+        setTargetImageUrl(res.data.url);
       }
     } catch (err) {
       console.error('Upload error:', err);
@@ -352,7 +572,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
   };
 
   const handleRemoveImage = () => {
-    setFormData((prev) => ({ ...prev, imageUrl: '' }));
+    setTargetImageUrl('');
     setUploadError('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -363,17 +583,22 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
     e.preventDefault();
 
     const cleanedVariants = formData.variants
-      .filter((v) => v.sku && String(v.sku).trim())
+      .filter((v) => String(v.color || '').trim() && String(v.size || '').trim())
       .map((v) => ({
         ...(v.id ? { id: v.id } : {}),
-        sku: String(v.sku).trim(),
-        type: v.type ? String(v.type).trim() : null,
-        size: v.size ? String(v.size).trim() : null,
-        color: v.color ? String(v.color).trim() : null,
-        flavor: v.flavor ? String(v.flavor).trim() : null,
-        volume: v.volume ? String(v.volume).trim() : null,
+        sku:
+          String(v.sku || '').trim() ||
+          buildAutoVariantSku(formData.sku, v.color, v.size),
+        size: String(v.size).trim(),
+        color: String(v.color).trim(),
         price: parseFloat(v.price || formData.price || 0),
-        stock: parseInt(v.stock || 0, 10),
+        wholesalePrice:
+          v.wholesalePrice !== '' && v.wholesalePrice != null
+            ? parseFloat(v.wholesalePrice)
+            : formData.wholesalePrice !== ''
+            ? parseFloat(formData.wholesalePrice)
+            : null,
+        stock: Math.max(0, parseInt(v.stock || 0, 10) || 0),
         active: v.active !== false,
       }));
 
@@ -382,6 +607,13 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         ? Math.min(...cleanedVariants.map((v) => v.price))
         : parseFloat(formData.price || 0);
 
+    const derivedStock =
+      cleanedVariants.length > 0
+        ? cleanedVariants
+            .filter((v) => v.active !== false)
+            .reduce((sum, v) => sum + v.stock, 0)
+        : Math.max(0, parseInt(formData.stock || 0, 10) || 0);
+
     const finalCategoryId =
       formData.subcategoryId ||
       formData.parentCategoryId ||
@@ -389,30 +621,31 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       initialData?.category?.id ||
       null;
 
-    const payload = {
+    onSubmit({
       name: formData.name.trim(),
-      sku: formData.sku ? formData.sku.trim() : null,
+      sku: formData.sku.trim() || undefined,
       categoryId: finalCategoryId,
-      brand: formData.brand ? formData.brand.trim() : null,
-      badge: formData.badge ? formData.badge.trim() : null,
-      description: formData.description ? formData.description.trim() : '',
+      brand: formData.brand.trim() || undefined,
+      badge: formData.badge.trim() || null,
+      description: formData.description.trim(),
       price: basePrice,
-      transferPrice: formData.transferPrice ? parseFloat(formData.transferPrice) : null,
-      stock:
-        cleanedVariants.length > 0
-          ? cleanedVariants.reduce((sum, v) => sum + v.stock, 0)
-          : formData.stock !== '' &&
-            formData.stock !== undefined &&
-            formData.stock !== null
-          ? parseInt(formData.stock, 10)
-          : 0,
+      wholesalePrice:
+        formData.wholesalePrice !== ''
+          ? parseFloat(formData.wholesalePrice)
+          : null,
+      transferPrice: formData.transferPrice
+        ? parseFloat(formData.transferPrice)
+        : null,
+      stock: derivedStock,
       imageUrl: formData.imageUrl ? formData.imageUrl.trim() : null,
-      active: Boolean(formData.active),
-      variants: cleanedVariants,
+      colorImages:
+        formData.colorImages && Object.keys(formData.colorImages).length > 0
+          ? formData.colorImages
+          : undefined,
+      active: formData.active,
       tagIds: selectedTagIds,
-    };
-
-    onSubmit(payload);
+      variants: cleanedVariants,
+    });
   };
 
   const rootCategories = categories.filter((c) => !c.parentId);
@@ -440,13 +673,37 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         })),
       ];
 
-  // Resolve automatic SKU image if no custom imageUrl is set
-  const skuResolvedImg = initialData ? resolveProductImage(initialData) : null;
+  // Imagen activa según selector ("Modelo general" o color puntual)
+  const targetColorsForImages = Array.from(
+    new Set([
+      ...gridModel.colors,
+      ...Object.keys(formData.colorImages || {}),
+    ])
+  ).filter(Boolean);
+
+  const selectedTargetDirectUrl =
+    selectedImageTarget === '__general__'
+      ? formData.imageUrl
+      : formData.colorImages?.[selectedImageTarget] || '';
+
+  const fallbackResolvedImg = resolveProductImage(
+    {
+      sku: formData.sku,
+      imageUrl: formData.imageUrl,
+      colorImages: formData.colorImages,
+      variants: formData.variants,
+    },
+    null,
+    selectedImageTarget === '__general__' ? {} : { color: selectedImageTarget }
+  );
   const activePreviewUrl =
-    formData.imageUrl || skuResolvedImg?.main || skuResolvedImg?.thumb || '';
+    selectedTargetDirectUrl ||
+    fallbackResolvedImg?.main ||
+    fallbackResolvedImg?.thumb ||
+    '';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-h-[75vh] overflow-y-auto px-1 pr-2">
+    <form onSubmit={handleSubmit} className="space-y-4 max-h-[78vh] overflow-y-auto px-1 pr-2">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="sm:col-span-2">
           <Input
@@ -455,21 +712,21 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
             required
             value={formData.name}
             onChange={handleChange}
-            placeholder="Ej: Zapatilla Urbana Plataforma"
+            placeholder="Ej: Sandalia Faja Baja"
           />
         </div>
         <Input
-          label="Código SKU"
+          label="SKU Base *"
           name="sku"
           value={formData.sku}
           onChange={handleChange}
-          placeholder="Ej: PAO-0010"
+          placeholder="Ej: MUJ01"
         />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <Select
-          label="Categoría *"
+          label="Categoría (Público) *"
           name="parentCategoryId"
           required={!initialData}
           options={parentCategoryOptions}
@@ -477,7 +734,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
           onChange={handleChange}
         />
         <Select
-          label="Subcategoría"
+          label="Subcategoría (Tipo de calzado)"
           name="subcategoryId"
           disabled={!formData.parentCategoryId || availableSubcategories.length === 0}
           options={subcategoryOptions}
@@ -488,7 +745,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <Input
-          label="Línea / Marca (Opcional)"
+          label="Línea / Colección (Opcional)"
           name="brand"
           value={formData.brand}
           onChange={handleChange}
@@ -503,7 +760,6 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         />
       </div>
 
-      {/* Etiquetas / Tags de Catálogo */}
       {availableTags.length > 0 && (
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-content-secondary">
@@ -536,15 +792,13 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
               );
             })}
           </div>
-          <p className="text-[10px] text-content-secondary">
-            Hacé clic en una o más etiquetas para asignarlas a este calzado.
-          </p>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+      {/* Precios Minorista / Mayorista / Transferencia + Stock Derivado */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <Input
-          label="Precio Base ($) *"
+          label="Precio Minorista ($) *"
           type="number"
           name="price"
           required
@@ -552,10 +806,20 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
           onChange={handleChange}
           min="0"
           step="any"
-          placeholder="Ej: 15000"
+          placeholder="Ej: 45000"
         />
         <Input
-          label="Precio Transferencia ($)"
+          label="Precio Mayorista ($)"
+          type="number"
+          name="wholesalePrice"
+          value={formData.wholesalePrice}
+          onChange={handleChange}
+          min="0"
+          step="any"
+          placeholder="Opcional (Fase 3)"
+        />
+        <Input
+          label="Transferencia ($)"
           type="number"
           name="transferPrice"
           value={formData.transferPrice}
@@ -567,18 +831,15 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         <Input
           label={
             formData.variants.length > 0
-              ? 'Stock Total (por variantes)'
-              : 'Stock General'
+              ? 'Total de pares (derivado)'
+              : 'Pares en stock'
           }
           type="number"
           name="stock"
-          value={
-            formData.variants.length > 0
-              ? formData.variants.reduce((s, v) => s + Number(v.stock || 0), 0)
-              : formData.stock
-          }
+          value={formData.variants.length > 0 ? derivedPairsCount : formData.stock}
           onChange={handleChange}
           disabled={formData.variants.length > 0}
+          readOnly={formData.variants.length > 0}
           min="0"
           placeholder="0"
         />
@@ -592,156 +853,404 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
           onChange={handleChange}
           className="rounded border-border-strong bg-surface text-brand focus:ring-brand"
         />
-        <span>Producto activo y visible en el catálogo público</span>
+        <span>Modelo activo y visible en el catálogo público</span>
       </label>
 
-      {/* Variantes del producto */}
-      <div className="p-4 rounded-lg border border-border bg-canvas space-y-3">
+      {/* Generador + Grilla Color x Talle */}
+      <div className="p-4 rounded-xl border border-border bg-canvas space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-content">
-              Variantes ({formData.variants.length})
+            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-content flex items-center gap-1.5">
+              <FiGrid className="text-brand-deep" />
+              <span>Variantes Color × Talle ({formData.variants.length})</span>
             </h4>
             <p className="text-[11px] text-content-secondary">
-              Opcional: agregá variantes por tipo/horma, talle, color o detalle de medida.
+              El total de pares ({derivedPairsCount}) se calcula automáticamente sumando las variantes activas.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            {formData.variants.length > 0 && (
+          {formData.variants.length > 0 && (
+            <button
+              type="button"
+              onClick={handleSyncPriceToAllVariants}
+              className="text-[11px] px-2.5 py-1.5 rounded bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors font-medium"
+            >
+              Igualar precios en todas
+            </button>
+          )}
+        </div>
+
+        {/* Generador de curva Color x Talle */}
+        <div className="p-3.5 rounded-lg bg-surface border border-border space-y-3">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-brand-deep">
+            Generador rápido Color × Talle
+          </p>
+
+          <div>
+            <span className="block text-[11px] font-semibold text-content-secondary mb-1.5">
+              1. Elegí uno o varios colores:
+            </span>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {COMMON_COLORS.map((colorName) => {
+                const selected = genColors.some(
+                  (c) => c.toLowerCase() === colorName.toLowerCase()
+                );
+                return (
+                  <button
+                    key={colorName}
+                    type="button"
+                    onClick={() => toggleGeneratorColor(colorName)}
+                    className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 ${
+                      selected
+                        ? 'bg-brand text-white border-brand-deep font-semibold'
+                        : 'bg-canvas text-content-secondary border-border-strong hover:border-brand'
+                    }`}
+                  >
+                    <span
+                      className={`w-3 h-3 rounded-full shrink-0 ${
+                        isLightSwatch(colorName)
+                          ? 'border border-border-strong'
+                          : 'border border-black/20'
+                      }`}
+                      style={{ background: getColorSwatchBackground(colorName) }}
+                    />
+                    <span>{colorName}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex items-center gap-2 max-w-sm">
+              <input
+                type="text"
+                value={customColorInput}
+                onChange={(e) => setCustomColorInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddCustomColor();
+                  }
+                }}
+                placeholder="Otro color (ej: Animal Print, Suela...)"
+                className="flex-1 text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-1.5 text-content"
+              />
               <button
                 type="button"
-                onClick={handleSyncPriceToAllVariants}
-                className="text-[11px] px-2.5 py-1 rounded bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors font-medium"
-                title="Copiar el Precio Base actual a todas las variantes"
+                onClick={handleAddCustomColor}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors"
               >
-                Igualar precio (${Number(formData.price || 0).toLocaleString('es-AR')}) en todas
+                Agregar color
               </button>
-            )}
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={addVariantRow}
-              className="text-xs py-1 px-2.5"
-            >
-              <FiPlus className="mr-1" /> Agregar variante
-            </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div className="sm:col-span-2">
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+                <label className="text-[11px] font-semibold text-content-secondary">
+                  2. Talles (rango o lista):
+                </label>
+                <div className="flex flex-wrap gap-1">
+                  {SIZE_PRESETS.map((preset) => (
+                    <button
+                      key={preset.spec}
+                      type="button"
+                      onClick={() => setGenSizesSpec(preset.spec)}
+                      className="text-[10px] px-2 py-0.5 rounded bg-surface-elevated hover:bg-brand hover:text-white text-content-secondary border border-border transition-colors"
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <input
+                type="text"
+                value={genSizesSpec}
+                onChange={(e) => setGenSizesSpec(e.target.value)}
+                placeholder="Ej: 35-40 o 35,36,38"
+                className="w-full text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content font-mono"
+              />
+            </div>
+
+            <div className="flex items-end gap-2">
+              <div className="w-24">
+                <label className="block text-[11px] font-semibold text-content-secondary mb-1">
+                  Pares c/u
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={genInitialStock}
+                  onChange={(e) => setGenInitialStock(e.target.value)}
+                  className="w-full text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content"
+                />
+              </div>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                onClick={handleGenerateVariants}
+                className="flex-1 whitespace-nowrap min-h-[36px]"
+              >
+                <FiPlus className="mr-1" />
+                Generar variantes
+              </Button>
+            </div>
           </div>
         </div>
 
-        {formData.variants.length > 0 && (
-          <div className="space-y-3">
-            {formData.variants.map((v, idx) => (
-              <div
-                key={v.id || idx}
-                className="p-3 rounded border border-border bg-surface space-y-2.5"
-              >
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  <Input
-                    label="SKU *"
-                    value={v.sku}
-                    onChange={(e) => handleVariantChange(idx, 'sku', e.target.value)}
-                    placeholder="SKU único"
-                  />
-                  <Input
-                    label="Precio ($)"
-                    type="number"
-                    step="any"
-                    value={v.price}
-                    onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
-                    placeholder="Precio"
-                  />
-                  <Input
-                    label="Stock"
-                    type="number"
-                    value={v.stock}
-                    onChange={(e) => handleVariantChange(idx, 'stock', e.target.value)}
-                    placeholder="0"
-                  />
-                  <div className="flex items-end justify-end pb-1">
+        {/* Grilla editable Color x Talle */}
+        {gridModel.colors.length > 0 && gridModel.sizes.length > 0 ? (
+          <div className="space-y-2">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="Grilla editable de stock por color y talle"
+              className="overflow-x-auto bg-surface border border-border rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <table className="min-w-full border-collapse text-xs">
+                <thead className="bg-surface-elevated">
+                  <tr>
+                    <th className="sticky left-0 z-10 bg-surface-elevated px-3 py-2 text-left font-bold text-content border-b border-r border-border whitespace-nowrap">
+                      Color \ Talle
+                    </th>
+                    {gridModel.sizes.map((size) => (
+                      <th
+                        key={size}
+                        className="px-2 py-2 text-center font-bold text-content border-b border-border min-w-[66px]"
+                      >
+                        {size}
+                      </th>
+                    ))}
+                    <th className="px-2.5 py-2 text-right font-bold text-content border-b border-border whitespace-nowrap">
+                      Subtotal
+                    </th>
+                    <th className="px-2 py-2 border-b border-border" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/70">
+                  {gridModel.colors.map((color) => {
+                    const colorRowTotal = gridModel.sizes.reduce((sum, size) => {
+                      const found = gridModel.cellMap.get(
+                        `${color.toLowerCase()}::${size.toLowerCase()}`
+                      );
+                      if (!found || found.variant.active === false) return sum;
+                      return sum + Math.max(0, Number(found.variant.stock || 0));
+                    }, 0);
+
+                    return (
+                      <tr key={color} className="hover:bg-surface-elevated/30">
+                        <td className="sticky left-0 z-10 bg-surface px-3 py-2 font-semibold text-content border-r border-border whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <span
+                              className={`w-3 h-3 rounded-full shrink-0 ${
+                                isLightSwatch(color)
+                                  ? 'border border-border-strong'
+                                  : 'border border-black/20'
+                              }`}
+                              style={{ background: getColorSwatchBackground(color) }}
+                            />
+                            <span>{color}</span>
+                          </div>
+                        </td>
+                        {gridModel.sizes.map((size) => {
+                          const cell = gridModel.cellMap.get(
+                            `${color.toLowerCase()}::${size.toLowerCase()}`
+                          );
+                          if (!cell) {
+                            return (
+                              <td key={size} className="px-1.5 py-1.5 text-center">
+                                <button
+                                  type="button"
+                                  onClick={() => handleCreateSingleCell(color, size)}
+                                  className="w-12 h-8 rounded border border-dashed border-border-strong text-[11px] text-content-secondary hover:border-brand hover:text-brand-deep"
+                                  title={`Agregar talle ${size} en color ${color}`}
+                                >
+                                  +
+                                </button>
+                              </td>
+                            );
+                          }
+                          const isCellActive = cell.variant.active !== false;
+                          return (
+                            <td key={size} className="px-1.5 py-1.5 text-center">
+                              <input
+                                type="number"
+                                min="0"
+                                value={cell.variant.stock}
+                                onChange={(e) =>
+                                  handleCellStockChange(color, size, e.target.value)
+                                }
+                                disabled={!isCellActive}
+                                aria-label={`Stock ${color} talle ${size}`}
+                                className={`w-14 text-center rounded border px-1 py-1 text-xs font-mono ${
+                                  isCellActive
+                                    ? 'border-border-strong bg-canvas text-content focus:border-brand focus:outline-none'
+                                    : 'border-border bg-surface-elevated/40 text-content-secondary line-through'
+                                }`}
+                              />
+                            </td>
+                          );
+                        })}
+                        <td className="px-2.5 py-2 text-right font-mono font-bold text-content">
+                          {colorRowTotal}
+                        </td>
+                        <td className="px-2 py-2 text-right">
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveColorFromGrid(color)}
+                            className="p-1 text-content-secondary hover:text-status-error rounded"
+                            title={`Eliminar todas las variantes de color ${color}`}
+                          >
+                            <FiTrash2 size={13} />
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowDetailedVariants((prev) => !prev)}
+              className="text-xs font-semibold text-brand-deep hover:underline inline-flex items-center gap-1"
+            >
+              {showDetailedVariants ? <FiChevronUp size={14} /> : <FiChevronDown size={14} />}
+              <span>
+                {showDetailedVariants
+                  ? 'Ocultar edición individual (SKU, precio por talle y pausa)'
+                  : `Editar SKU / precio / activar-pausar por variante (${formData.variants.length})`}
+              </span>
+            </button>
+
+            {showDetailedVariants && (
+              <div className="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1">
+                {formData.variants.map((v, idx) => (
+                  <div
+                    key={v.id || `${v.color}-${v.size}-${idx}`}
+                    className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2 rounded border border-border bg-surface text-xs"
+                  >
+                    <div className="font-semibold text-content truncate">
+                      {v.color} · {v.size}
+                    </div>
+                    <input
+                      type="text"
+                      value={v.sku}
+                      onChange={(e) => handleVariantChange(idx, 'sku', e.target.value)}
+                      placeholder="SKU variante"
+                      className="rounded border border-border-strong bg-canvas px-2 py-1 font-mono text-[11px]"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      value={v.price}
+                      onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
+                      placeholder="Minorista $"
+                      className="rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
+                    />
+                    <input
+                      type="number"
+                      min="0"
+                      value={v.wholesalePrice ?? ''}
+                      onChange={(e) =>
+                        handleVariantChange(idx, 'wholesalePrice', e.target.value)
+                      }
+                      placeholder="Mayorista $"
+                      className="rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleToggleCellActive(idx)}
+                      className={`px-2 py-1 rounded text-[11px] font-semibold border ${
+                        v.active !== false
+                          ? 'bg-status-success-bg text-status-success border-status-success-border'
+                          : 'bg-surface-elevated text-content-secondary border-border'
+                      }`}
+                    >
+                      {v.active !== false ? 'Activa' : 'Pausada'}
+                    </button>
                     <button
                       type="button"
                       onClick={() => removeVariantRow(idx)}
-                      className="text-xs text-status-error hover:bg-rose-600 hover:text-white inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-status-error-bg border border-status-error-border font-medium transition-colors"
+                      className="text-status-error hover:underline text-[11px] text-right"
                     >
-                      <FiTrash2 size={12} /> Quitar
+                      Quitar
                     </button>
                   </div>
-                </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                  <Input
-                    label="Tipo / Modelo"
-                    value={v.type}
-                    onChange={(e) => handleVariantChange(idx, 'type', e.target.value)}
-                    placeholder="Ej: Plataforma / Baja"
-                  />
-                  <Input
-                    label="Talle"
-                    value={v.size}
-                    onChange={(e) => handleVariantChange(idx, 'size', e.target.value)}
-                    placeholder="Ej: 36 / 37 / 38"
-                  />
-                  <Input
-                    label="Color"
-                    value={v.color}
-                    onChange={(e) => handleVariantChange(idx, 'color', e.target.value)}
-                    placeholder="Ej: Negro / Rosa / Blanco"
-                  />
-                  <Input
-                    label="Material / Acabado"
-                    value={v.flavor}
-                    onChange={(e) => handleVariantChange(idx, 'flavor', e.target.value)}
-                    placeholder="Ej: Eco cuero / Lona"
-                  />
-                  <Input
-                    label="Base / Taco"
-                    value={v.volume}
-                    onChange={(e) => handleVariantChange(idx, 'volume', e.target.value)}
-                    placeholder="Ej: Base 4 cm"
-                  />
-                </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
+        ) : (
+          <p className="text-xs text-content-secondary text-center py-2">
+            Elegí colores y un rango de talles arriba, luego tocá <strong>Generar variantes</strong> para armar la grilla.
+          </p>
         )}
       </div>
 
-      {/* Subida de Imagen */}
-      <div className="p-4 rounded-lg border border-border bg-canvas">
-        <label className="block text-xs font-semibold uppercase tracking-wider text-content-secondary mb-2">
-          Imagen del Calzado (Opcional — si no tiene, se usa la foto por SKU o placeholder)
-        </label>
+      {/* Carga de Imagen (por modelo general o por color) */}
+      <div className="p-4 rounded-xl border border-border bg-surface-elevated/60">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <label className="block text-xs font-semibold text-content">
+              Foto del Calzado (General o por Color)
+            </label>
+            <p className="text-[11px] text-content-secondary">
+              Convención CLI: <code>{formData.sku || 'SKU'}-colorslug.jpg</code> o carga directa acá.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="image-target-select" className="text-xs font-medium text-content-secondary">
+              Asociar a:
+            </label>
+            <select
+              id="image-target-select"
+              value={selectedImageTarget}
+              onChange={(e) => setSelectedImageTarget(e.target.value)}
+              className="text-xs rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-content font-semibold"
+            >
+              <option value="__general__">Modelo general ({formData.sku || 'SKU'})</option>
+              {targetColorsForImages.map((c) => (
+                <option key={c} value={c}>
+                  Color: {c} {formData.colorImages?.[c] ? '✓' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
 
         <input
-          type="file"
           ref={fileInputRef}
-          onChange={handleFileSelect}
+          type="file"
           accept="image/jpeg,image/png,image/webp"
+          onChange={handleFileSelect}
           className="hidden"
         />
 
         {activePreviewUrl ? (
-          <div className="flex items-center space-x-3.5 bg-surface p-3 rounded-md border border-border">
-            <div className="w-16 h-16 bg-surface-elevated rounded overflow-hidden flex-shrink-0 border border-border flex items-center justify-center">
-              <img
-                src={activePreviewUrl}
-                alt="Preview"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  e.target.onerror = null;
-                  e.target.src = '';
-                }}
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-status-success bg-status-success-bg px-2 py-0.5 rounded inline-block mb-1 border border-status-success-border">
-                {formData.imageUrl ? '✓ Imagen personalizada' : '✓ Imagen asignada por SKU'}
-              </span>
-              <p className="text-xs text-content-secondary truncate font-mono">
-                {formData.imageUrl || activePreviewUrl}
+          <div className="flex items-center space-x-4 bg-surface p-3 rounded-lg border border-border">
+            <img
+              src={activePreviewUrl}
+              alt="Vista previa"
+              className="w-20 h-20 object-cover rounded border border-border"
+              onError={(e) => {
+                e.target.src = 'https://via.placeholder.com/80?text=Error';
+              }}
+            />
+            <div className="flex-1 min-w-0 space-y-2">
+              <p className="text-xs text-content-secondary truncate">
+                {selectedTargetDirectUrl
+                  ? selectedTargetDirectUrl.startsWith('data:')
+                    ? `Imagen cargada para ${
+                        selectedImageTarget === '__general__'
+                          ? 'modelo general'
+                          : `color ${selectedImageTarget}`
+                      }`
+                    : selectedTargetDirectUrl
+                  : `Resuelta automáticamente (${activePreviewUrl})`}
               </p>
-              <div className="flex space-x-2 mt-2">
+              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
@@ -750,7 +1259,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
                 >
                   <FiRefreshCw className="mr-1 text-xs" /> Reemplazar foto
                 </button>
-                {formData.imageUrl && (
+                {selectedTargetDirectUrl && (
                   <button
                     type="button"
                     onClick={handleRemoveImage}
@@ -763,24 +1272,26 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
             </div>
           </div>
         ) : (
-          <div>
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingImage}
-              className="w-full border border-dashed border-border-strong hover:border-brand rounded-lg p-6 text-center transition-colors cursor-pointer flex flex-col items-center justify-center group bg-surface"
-            >
-              <div className="w-10 h-10 rounded-full bg-surface-elevated text-brand-deep flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                <FiUploadCloud size={20} />
-              </div>
-              <span className="text-xs font-semibold text-content">
-                {uploadingImage ? 'Subiendo imagen...' : 'Seleccionar archivo de imagen'}
-              </span>
-              <span className="text-[11px] text-content-secondary mt-1">
-                JPG, PNG o WEBP (Máx. 5MB)
-              </span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadingImage}
+            className="w-full border border-dashed border-border-strong hover:border-brand rounded-lg p-5 text-center transition-colors cursor-pointer flex flex-col items-center justify-center group bg-surface"
+          >
+            <div className="w-10 h-10 rounded-full bg-surface-elevated text-brand-deep flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+              <FiUploadCloud size={20} />
+            </div>
+            <span className="text-xs font-semibold text-content">
+              {uploadingImage
+                ? 'Subiendo imagen...'
+                : selectedImageTarget === '__general__'
+                ? 'Subir foto general del modelo'
+                : `Subir foto para color ${selectedImageTarget}`}
+            </span>
+            <span className="text-[11px] text-content-secondary mt-1">
+              JPG, PNG o WEBP (Máx. 5MB)
+            </span>
+          </button>
         )}
 
         {uploadError && (
@@ -803,10 +1314,13 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         {showUrlInput && (
           <div className="mt-2">
             <Input
-              label="URL directa de la imagen"
-              name="imageUrl"
-              value={formData.imageUrl}
-              onChange={handleChange}
+              label={
+                selectedImageTarget === '__general__'
+                  ? 'URL directa del modelo'
+                  : `URL directa para color ${selectedImageTarget}`
+              }
+              value={selectedTargetDirectUrl}
+              onChange={(e) => setTargetImageUrl(e.target.value)}
               placeholder="https://ejemplo.com/foto.jpg"
             />
           </div>
@@ -823,22 +1337,24 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
           value={formData.description}
           onChange={handleChange}
           className="block w-full rounded-md border border-border-strong bg-surface text-content text-xs sm:text-sm p-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 placeholder:text-content-secondary/65"
-          placeholder="Descripción de materiales, capellada, suela y detalles..."
+          placeholder="Descripción de materiales, capellada, base y detalles..."
         />
       </div>
 
-      <div className="pt-3">
+      <div className="sticky bottom-0 z-10 bg-surface/95 backdrop-blur-md border-t border-border pt-3 pb-1 -mx-1 px-1 flex items-center justify-between gap-3">
+        <span className="text-xs text-content-secondary">
+          Revisá talle y color antes de guardar
+        </span>
         <Button
           type="submit"
           variant="primary"
           loading={loading || uploadingImage}
           disabled={uploadingImage}
-          fullWidth
-          className="py-3 text-xs sm:text-sm font-medium"
+          className="px-6 min-h-[44px]"
         >
           {initialData && (initialData.id || initialData._id)
-            ? 'Guardar Cambios del Producto'
-            : 'Guardar Producto en Catálogo'}
+            ? 'Guardar'
+            : 'Guardar producto'}
         </Button>
       </div>
     </form>

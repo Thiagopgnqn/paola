@@ -1,4 +1,5 @@
 import demoSeedData from './demo-data.json';
+import { computeContextualFacets } from '../../utils/catalogFacets';
 import {
   quoteCart,
   enrichProductWithPricing,
@@ -15,7 +16,7 @@ import {
 } from '../../pricing-engine/index.js';
 
 export const DEMO_STATE_KEY = 'paola-demo-state';
-export const CURRENT_DEMO_VERSION = 7;
+export const CURRENT_DEMO_VERSION = 9;
 export const DEMO_ADMIN_EMAIL = 'admin@paolacalzados.demo';
 export const DEMO_ADMIN_PASSWORD = 'demo1234';
 
@@ -253,12 +254,16 @@ export const loadDemoState = () => {
     // Migración automática si la versión es anterior
     if (!parsed.version || parsed.version < CURRENT_DEMO_VERSION) {
       parsed.version = CURRENT_DEMO_VERSION;
-      // Actualizar campañas, promociones y secciones a la nueva versión de Paola Calzados
+      // Actualizar catálogo, categorías, campañas, promociones y secciones a Fase 2 (calzado talle × color)
+      parsed.categories = clone(demoSeedData.categories || []);
+      parsed.products = clone(demoSeedData.products || []);
+      parsed.collections = clone(demoSeedData.collections || []);
       parsed.campaigns = clone(demoSeedData.campaigns || []);
       parsed.promotions = clone(demoSeedData.promotions || []);
       parsed.homeSections = clone(demoSeedData.homeSections || []);
       parsed.priceHistory = clone(demoSeedData.priceHistory || []);
       parsed.settings = clone(demoSeedData.settings || null);
+      parsed.orders = buildSampleOrders(parsed.products);
       needsSave = true;
     }
 
@@ -391,14 +396,43 @@ const buildDemoWhatsAppLink = (order) => {
     lines.push(`*Indicaciones:* ${order.comments}`);
   }
 
-  lines.push('', '*Detalle del pedido:*');
+  lines.push('', '*Productos seleccionados:*');
+  const groupedModels = new Map();
   for (const item of order.items || []) {
-    const prodName = item.product?.name || item.name || 'Producto';
-    const variantPart = item.variantDescription ? ` (${item.variantDescription})` : '';
-    const skuPart = item.variant?.sku || item.product?.sku ? ` [SKU: ${item.variant?.sku || item.product?.sku}]` : '';
-    const unitPrice = Number(item.unitPrice || item.price || 0);
-    const subtotal = (unitPrice * Number(item.quantity || 1)).toLocaleString('es-AR');
-    lines.push(`• ${item.quantity}x ${prodName}${variantPart}${skuPart} — $${subtotal}`);
+    const key = item.productId || item.product?.id || item.product?.name || 'item';
+    if (!groupedModels.has(key)) {
+      groupedModels.set(key, {
+        name: item.product?.name || item.name || 'Calzado',
+        baseSku: item.product?.sku || null,
+        entries: [],
+      });
+    }
+    groupedModels.get(key).entries.push(item);
+  }
+
+  for (const group of groupedModels.values()) {
+    const skuLabel = group.baseSku ? ` (Cód: ${group.baseSku})` : '';
+    lines.push(`• *${group.name}*${skuLabel}`);
+    for (const item of group.entries) {
+      const qty = Number(item.quantity || 1);
+      const pairWord = qty === 1 ? 'par' : 'pares';
+      const fallbackDesc =
+        item.variant?.color || item.variant?.size
+          ? [
+              item.variant?.color ? `Color: ${item.variant.color}` : null,
+              item.variant?.size ? `Talle: ${item.variant.size}` : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')
+          : '';
+      const variantDesc = item.variantDescription || fallbackDesc;
+      const unitPriceFormatted = Number(item.unitPrice || item.price || 0).toLocaleString('es-AR');
+      const subtotalFormatted = Number(
+        item.subtotal != null ? item.subtotal : Number(item.unitPrice || item.price || 0) * qty
+      ).toLocaleString('es-AR');
+      const detail = variantDesc ? ` · ${variantDesc}` : '';
+      lines.push(`  - ${qty} ${pairWord}${detail} — $${unitPriceFormatted} c/u ($${subtotalFormatted})`);
+    }
   }
 
   lines.push('');
@@ -773,25 +807,41 @@ export const demoAxiosAdapter = async (config) => {
   // 3. PRODUCTS (/products/*)
   // =========================================================================
   if (pathname === '/products/filters' && method === 'get') {
-    const sizesSet = new Set();
-    const colorsSet = new Set();
-    const flavorsSet = new Set();
+    const activeFilters = {
+      category: searchParams.get('category') || undefined,
+      subcategory: searchParams.get('subcategory') || undefined,
+      size: searchParams.get('size') || searchParams.get('talle') || undefined,
+      color: searchParams.get('color') || undefined,
+      minPrice: searchParams.get('minPrice') || undefined,
+      maxPrice: searchParams.get('maxPrice') || undefined,
+      search: searchParams.get('search') || undefined,
+      onlyOffers: searchParams.get('onlyOffers') || searchParams.get('onSale') || undefined,
+    };
 
-    for (const p of state.products) {
-      if (p.active === false) continue;
-      for (const v of p.variants || []) {
-        if (v.active === false) continue;
-        if (v.size && String(v.size).trim()) sizesSet.add(String(v.size).trim());
-        if (v.color && String(v.color).trim()) colorsSet.add(String(v.color).trim());
-        if (v.flavor && String(v.flavor).trim()) flavorsSet.add(String(v.flavor).trim());
-      }
+    const needsOfferCheck =
+      activeFilters.onlyOffers === 'true';
+
+    let sourceProducts = (state.products || []).filter((p) => p.active !== false);
+    if (needsOfferCheck) {
+      const now = new Date();
+      sourceProducts = sourceProducts.map((p) =>
+        enrichProductWithPricing(p, {
+          promotions: state.promotions || [],
+          campaigns: state.campaigns || [],
+          priceHistory: state.priceHistory || [],
+          now,
+          allProducts: state.products || [],
+        })
+      );
     }
 
-    return makeResponse(config, 200, {
-      sizes: Array.from(sizesSet).sort(),
-      colors: Array.from(colorsSet).sort(),
-      flavors: Array.from(flavorsSet).sort(),
-    });
+    const facets = computeContextualFacets(
+      sourceProducts,
+      state.categories || [],
+      activeFilters
+    );
+
+    return makeResponse(config, 200, facets);
   }
 
   if (pathname === '/products' && method === 'get') {
@@ -800,7 +850,6 @@ export const demoAxiosAdapter = async (config) => {
     const subcategory = searchParams.get('subcategory');
     const size = searchParams.get('size') || searchParams.get('talle');
     const color = searchParams.get('color');
-    const flavor = searchParams.get('flavor') || searchParams.get('sabor');
     const minPrice = searchParams.get('minPrice');
     const maxPrice = searchParams.get('maxPrice');
     const search = searchParams.get('search');
@@ -842,50 +891,36 @@ export const demoAxiosAdapter = async (config) => {
           (rs) =>
             cat.id?.toLowerCase() === rs ||
             cat.slug?.toLowerCase() === rs ||
+            cat.slug?.toLowerCase().endsWith(`-${rs}`) ||
             cat.name?.toLowerCase() === rs
         );
       });
     }
 
-    if (size) {
+    if (size || color) {
       const sizes = size
-        .split(',')
-        .map((s) => s.trim().toLowerCase())
-        .filter(Boolean);
-      list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) => v.active !== false && v.size && sizes.includes(String(v.size).toLowerCase())
-        )
-      );
-    }
-
-    if (color) {
+        ? size
+            .split(',')
+            .map((s) => s.trim().toLowerCase())
+            .filter(Boolean)
+        : null;
       const colors = color
-        .split(',')
-        .map((c) => c.trim().toLowerCase())
-        .filter(Boolean);
-      list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) =>
-            v.active !== false &&
-            v.color &&
-            colors.some((c) => String(v.color).toLowerCase().includes(c))
-        )
-      );
-    }
+        ? color
+            .split(',')
+            .map((c) => c.trim().toLowerCase())
+            .filter(Boolean)
+        : null;
 
-    if (flavor) {
-      const flavors = flavor
-        .split(',')
-        .map((f) => f.trim().toLowerCase())
-        .filter(Boolean);
       list = list.filter((p) =>
-        (p.variants || []).some(
-          (v) =>
-            v.active !== false &&
-            v.flavor &&
-            flavors.some((f) => String(v.flavor).toLowerCase().includes(f))
-        )
+        (p.variants || []).some((v) => {
+          if (v.active === false || Number(v.stock || 0) <= 0) return false;
+          const matchSize =
+            !sizes || (v.size && sizes.includes(String(v.size).trim().toLowerCase()));
+          const matchColor =
+            !colors ||
+            (v.color && colors.some((c) => String(v.color).toLowerCase().includes(c)));
+          return matchSize && matchColor;
+        })
       );
     }
 
@@ -908,9 +943,8 @@ export const demoAxiosAdapter = async (config) => {
             (p.variants || []).some(
               (v) =>
                 v.sku?.toLowerCase().includes(q) ||
-                v.flavor?.toLowerCase().includes(q) ||
                 v.color?.toLowerCase().includes(q) ||
-                v.type?.toLowerCase().includes(q)
+                String(v.size || '').toLowerCase().includes(q)
             )
         );
       }
@@ -1000,21 +1034,44 @@ export const demoAxiosAdapter = async (config) => {
       ? state.categories.find((c) => c.id === cat.parentId)
       : null;
 
-    const variants = Array.isArray(body.variants)
-      ? body.variants.map((v, idx) => ({
-          id: v.id || `demo_var_${Date.now()}_${idx}`,
-          productId,
-          sku: String(v.sku || `SKU-${Date.now()}-${idx}`).trim(),
-          type: v.type || null,
-          size: v.size || null,
-          color: v.color || null,
-          flavor: v.flavor || null,
-          volume: v.volume || null,
-          price: Number(v.price || body.price || 0),
-          stock: Number(v.stock ?? 10),
-          active: v.active !== false,
-        }))
-      : [];
+    const productWholesale =
+      body.wholesalePrice != null && body.wholesalePrice !== ''
+        ? Number(body.wholesalePrice)
+        : null;
+
+    const rawVariants = Array.isArray(body.variants) ? body.variants : [];
+    const pairKeys = new Set();
+    const variants = rawVariants.map((v, idx) => {
+      const color = String(v.color || '').trim();
+      const size = String(v.size || '').trim();
+      if (!color || !size) {
+        throw makeError(config, 400, {
+          error: 'Cada variante de calzado debe tener color y talle.',
+        });
+      }
+      const pairKey = `${color.toLowerCase()}::${size.toLowerCase()}`;
+      if (pairKeys.has(pairKey)) {
+        throw makeError(config, 400, {
+          error: `Variante duplicada para Color "${color}" y Talle "${size}".`,
+        });
+      }
+      pairKeys.add(pairKey);
+
+      return {
+        id: v.id || `demo_var_${Date.now()}_${idx}`,
+        productId,
+        sku: String(v.sku || `SKU-${Date.now()}-${idx}`).trim(),
+        size,
+        color,
+        price: Number(v.price || body.price || 0),
+        wholesalePrice:
+          v.wholesalePrice != null && v.wholesalePrice !== ''
+            ? Number(v.wholesalePrice)
+            : productWholesale,
+        stock: Math.max(0, Number(v.stock ?? 0)),
+        active: v.active !== false,
+      };
+    });
 
     const basePrice =
       variants.length > 0
@@ -1023,8 +1080,10 @@ export const demoAxiosAdapter = async (config) => {
 
     const totalStock =
       variants.length > 0
-        ? variants.reduce((s, v) => s + Number(v.stock || 0), 0)
-        : Number(body.stock ?? 10);
+        ? variants
+            .filter((v) => v.active !== false)
+            .reduce((s, v) => s + Number(v.stock || 0), 0)
+        : Math.max(0, Number(body.stock ?? 0));
 
     const newProduct = {
       id: productId,
@@ -1032,9 +1091,12 @@ export const demoAxiosAdapter = async (config) => {
       description: String(body.description || '').trim(),
       sku: body.sku ? String(body.sku).trim() : `DEMO-${Date.now().toString().slice(-4)}`,
       price: basePrice,
+      wholesalePrice: productWholesale,
       transferPrice: body.transferPrice ? Number(body.transferPrice) : null,
       stock: totalStock,
       imageUrl: body.imageUrl || null,
+      colorImages:
+        body.colorImages && typeof body.colorImages === 'object' ? { ...body.colorImages } : {},
       badge: body.badge || null,
       featured: body.badge === 'Destacado' || Boolean(body.featured),
       brand: body.brand || 'Paola Calzados',
@@ -1098,21 +1160,50 @@ export const demoAxiosAdapter = async (config) => {
       ? state.categories.find((c) => c.id === cat.parentId)
       : null;
 
-    const variants = Array.isArray(body.variants)
-      ? body.variants.map((v, vIdx) => ({
+    const nextWholesale =
+      body.wholesalePrice !== undefined
+        ? body.wholesalePrice != null && body.wholesalePrice !== ''
+          ? Number(body.wholesalePrice)
+          : null
+        : current.wholesalePrice ?? null;
+
+    let variants = current.variants || [];
+    if (Array.isArray(body.variants)) {
+      const pairKeys = new Set();
+      variants = body.variants.map((v, vIdx) => {
+        const color = String(v.color || '').trim();
+        const size = String(v.size || '').trim();
+        if (!color || !size) {
+          throw makeError(config, 400, {
+            error: 'Cada variante de calzado debe tener color y talle.',
+          });
+        }
+        const pairKey = `${color.toLowerCase()}::${size.toLowerCase()}`;
+        if (pairKeys.has(pairKey)) {
+          throw makeError(config, 400, {
+            error: `Variante duplicada para Color "${color}" y Talle "${size}".`,
+          });
+        }
+        pairKeys.add(pairKey);
+
+        return {
           id: v.id || `demo_var_${Date.now()}_${vIdx}`,
           productId: id,
           sku: String(v.sku || `SKU-${Date.now()}-${vIdx}`).trim(),
-          type: v.type || null,
-          size: v.size || null,
-          color: v.color || null,
-          flavor: v.flavor || null,
-          volume: v.volume || null,
+          size,
+          color,
           price: Number(v.price || body.price || current.price || 0),
-          stock: Number(v.stock ?? 0),
+          wholesalePrice:
+            v.wholesalePrice !== undefined
+              ? v.wholesalePrice != null && v.wholesalePrice !== ''
+                ? Number(v.wholesalePrice)
+                : null
+              : nextWholesale,
+          stock: Math.max(0, Number(v.stock ?? 0)),
           active: v.active !== false,
-        }))
-      : current.variants || [];
+        };
+      });
+    }
 
     const basePrice =
       variants.length > 0
@@ -1121,8 +1212,10 @@ export const demoAxiosAdapter = async (config) => {
 
     const totalStock =
       variants.length > 0
-        ? variants.reduce((s, v) => s + Number(v.stock || 0), 0)
-        : Number(body.stock ?? current.stock ?? 0);
+        ? variants
+            .filter((v) => v.active !== false)
+            .reduce((s, v) => s + Number(v.stock || 0), 0)
+        : Math.max(0, Number(body.stock ?? current.stock ?? 0));
 
     const updated = {
       ...current,
@@ -1131,10 +1224,17 @@ export const demoAxiosAdapter = async (config) => {
         body.description !== undefined ? String(body.description).trim() : current.description,
       sku: body.sku !== undefined ? body.sku : current.sku,
       price: basePrice,
+      wholesalePrice: nextWholesale,
       transferPrice:
         body.transferPrice !== undefined ? body.transferPrice : current.transferPrice,
       stock: totalStock,
       imageUrl: body.imageUrl !== undefined ? body.imageUrl : current.imageUrl,
+      colorImages:
+        body.colorImages !== undefined
+          ? body.colorImages && typeof body.colorImages === 'object'
+            ? { ...body.colorImages }
+            : {}
+          : current.colorImages || {},
       badge: body.badge !== undefined ? body.badge : current.badge,
       featured:
         body.featured !== undefined
@@ -1254,27 +1354,78 @@ export const demoAxiosAdapter = async (config) => {
         throw makeError(config, 400, { error: 'Uno de los productos ya no existe.' });
       }
       const qty = Math.max(1, Number(item.quantity || 1));
+      const activeProductVariants = Array.isArray(product.variants)
+        ? product.variants.filter((v) => v.active !== false)
+        : [];
       let variant = null;
 
-      if (item.variantId && Array.isArray(product.variants)) {
-        variant = product.variants.find((v) => v.id === item.variantId) || null;
-      }
-
-      const availableStock = variant ? Number(variant.stock || 0) : Number(product.stock || 0);
-      if (qty > availableStock) {
+      if (activeProductVariants.length > 0 && !item.variantId) {
         throw makeError(config, 400, {
-          error: `Stock insuficiente para ${product.name}. Disponible: ${availableStock} un.`,
+          error: `Elegí color y talle para ${product.name}.`,
         });
       }
+
+      if (item.variantId && Array.isArray(product.variants)) {
+        variant = product.variants.find((v) => v.id === item.variantId && v.active !== false) || null;
+        if (!variant) {
+          throw makeError(config, 400, {
+            error: `La variante elegida para ${product.name} ya no está disponible.`,
+          });
+        }
+      }
+
+      const defaultVariantDesc = variant
+        ? [
+            variant.color ? `Color: ${variant.color}` : null,
+            variant.size ? `Talle: ${variant.size}` : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        : null;
 
       preparedItems.push({
         productId: product.id,
         variantId: variant?.id || null,
-        variantDescription: item.variantDescription || null,
+        variantDescription: item.variantDescription || defaultVariantDesc,
         quantity: qty,
         product,
         variant,
       });
+    }
+
+    // Validación atómica previa de stock acumulado por variante/producto antes de descontar nada
+    const requestedByVariant = new Map();
+    const requestedByProduct = new Map();
+    for (const pItem of preparedItems) {
+      if (pItem.variant) {
+        const key = pItem.variant.id;
+        const entry = requestedByVariant.get(key) || { qty: 0, variant: pItem.variant };
+        entry.qty += pItem.quantity;
+        requestedByVariant.set(key, entry);
+      } else {
+        const key = pItem.product.id;
+        const entry = requestedByProduct.get(key) || { qty: 0, product: pItem.product };
+        entry.qty += pItem.quantity;
+        requestedByProduct.set(key, entry);
+      }
+    }
+
+    for (const { qty, variant } of requestedByVariant.values()) {
+      const available = Number(variant.stock || 0);
+      if (available < qty) {
+        throw makeError(config, 400, {
+          error: `Sin stock en talle ${variant.size || 'Único'}, color ${variant.color || 'Único'}`,
+        });
+      }
+    }
+
+    for (const { qty, product } of requestedByProduct.values()) {
+      const available = Number(product.stock || 0);
+      if (available < qty) {
+        throw makeError(config, 400, {
+          error: `Sin stock para ${product.name}. Disponible: ${available}.`,
+        });
+      }
     }
 
     // AUTORIDAD EN MODO DEMO: Recalcula con quoteCart idéntico al backend real
@@ -1307,7 +1458,7 @@ export const demoAxiosAdapter = async (config) => {
       throw makeError(config, 400, { error: `Cupón inválido: ${quote.couponError}` });
     }
 
-    // Descontar stock local
+    // Descontar stock local: solo variante y recalcular Product.stock como suma de variantes activas
     for (const quotedItem of quote.items) {
       const product = state.products.find((p) => p.id === quotedItem.productId);
       if (product) {
@@ -1315,7 +1466,9 @@ export const demoAxiosAdapter = async (config) => {
           const v = product.variants.find((varItem) => varItem.id === quotedItem.variantId);
           if (v) {
             v.stock = Math.max(0, Number(v.stock || 0) - quotedItem.quantity);
-            product.stock = product.variants.reduce((s, it) => s + Number(it.stock || 0), 0);
+            product.stock = product.variants
+              .filter((it) => it.active !== false)
+              .reduce((s, it) => s + Number(it.stock || 0), 0);
           }
         } else {
           product.stock = Math.max(0, Number(product.stock || 0) - quotedItem.quantity);
@@ -1324,32 +1477,39 @@ export const demoAxiosAdapter = async (config) => {
       }
     }
 
-    const populatedItems = quote.items.map((it, idx) => ({
-      id: `demo_ord_item_${Date.now()}_${idx}`,
-      productId: it.productId,
-      variantId: it.variantId,
-      variantDescription: it.variantDescription || null,
-      quantity: it.quantity,
-      originalUnitPrice: it.originalUnitPrice,
-      discountAmount: it.discountAmount,
-      unitPrice: it.unitPrice,
-      price: it.unitPrice, // retrocompatibilidad
-      subtotal: it.subtotal,
-      promotionId: it.promotionId || null,
-      campaignId: it.campaignId || null,
-      product: {
-        id: it.productId,
-        name: it.productName,
-        sku: it.sku,
-        price: it.unitPrice,
-      },
-      variant: it.variantId
-        ? {
-            id: it.variantId,
-            sku: it.sku,
-          }
-        : null,
-    }));
+    const populatedItems = quote.items.map((it, idx) => {
+      const matchedPrepared = preparedItems.find(
+        (pi) => pi.productId === it.productId && pi.variantId === it.variantId
+      );
+      return {
+        id: `demo_ord_item_${Date.now()}_${idx}`,
+        productId: it.productId,
+        variantId: it.variantId,
+        variantDescription: it.variantDescription || matchedPrepared?.variantDescription || null,
+        quantity: it.quantity,
+        originalUnitPrice: it.originalUnitPrice,
+        discountAmount: it.discountAmount,
+        unitPrice: it.unitPrice,
+        price: it.unitPrice, // retrocompatibilidad
+        subtotal: it.subtotal,
+        promotionId: it.promotionId || null,
+        campaignId: it.campaignId || null,
+        product: {
+          id: it.productId,
+          name: it.productName,
+          sku: matchedPrepared?.product?.sku || it.sku,
+          price: it.unitPrice,
+        },
+        variant: it.variantId
+          ? {
+              id: it.variantId,
+              sku: it.sku,
+              color: matchedPrepared?.variant?.color || null,
+              size: matchedPrepared?.variant?.size || null,
+            }
+          : null,
+      };
+    });
 
     const newOrder = {
       id: `demo_ord_${String(state.orders.length + 1).padStart(4, '0')}_${Date.now()
@@ -1420,7 +1580,7 @@ export const demoAxiosAdapter = async (config) => {
     const prevStatus = order.status;
     const nextStatus = String(body.status || 'PENDING').toUpperCase();
 
-    // Si pasa a CANCELLED, reintegrar stock
+    // Si pasa a CANCELLED, reintegrar stock y recalcular suma de variantes activas
     if (prevStatus !== 'CANCELLED' && nextStatus === 'CANCELLED') {
       for (const item of order.items || []) {
         const prod = state.products.find((p) => p.id === item.productId);
@@ -1428,7 +1588,9 @@ export const demoAxiosAdapter = async (config) => {
           if (item.variantId && Array.isArray(prod.variants)) {
             const v = prod.variants.find((va) => va.id === item.variantId);
             if (v) v.stock = Number(v.stock || 0) + Number(item.quantity || 1);
-            prod.stock = prod.variants.reduce((s, va) => s + Number(va.stock || 0), 0);
+            prod.stock = prod.variants
+              .filter((va) => va.active !== false)
+              .reduce((s, va) => s + Number(va.stock || 0), 0);
           } else {
             prod.stock = Number(prod.stock || 0) + Number(item.quantity || 1);
           }

@@ -196,11 +196,11 @@ const CampaignsPage = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold font-display text-content">
-            Campañas y Promociones
+          <h1 className="text-2xl font-semibold text-content">
+            Campañas y promociones
           </h1>
-          <p className="text-xs text-content-secondary mt-1">
-            Gestión integral de eventos comerciales, descuentos automáticos y reglas del motor de precios.
+          <p className="text-sm text-content-secondary mt-1">
+            Eventos comerciales, descuentos automáticos y reglas del motor de precios.
           </p>
         </div>
 
