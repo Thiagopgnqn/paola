@@ -1,6 +1,7 @@
 import demoSeedData from './demo-data.json';
 import { computeContextualFacets } from '../../utils/catalogFacets';
 import { formatOrderNumber } from '../../utils/orderNumber';
+import { normalizeColorImagesMap } from '../../utils/productImages';
 import {
   quoteCart,
   enrichProductWithPricing,
@@ -20,6 +21,8 @@ export const DEMO_STATE_KEY = 'paola-demo-state';
 export const CURRENT_DEMO_VERSION = 11;
 export const DEMO_ADMIN_EMAIL = 'admin@paolacalzados.demo';
 export const DEMO_ADMIN_PASSWORD = 'demo1234';
+export const DEMO_STORAGE_QUOTA_ERROR =
+  'Ya no hay espacio para más fotos en esta demo; usá Restablecer demo';
 
 export const isDemoMode = () =>
   String(import.meta.env.VITE_DEMO_MODE || '').toLowerCase() === 'true';
@@ -386,11 +389,24 @@ export const loadDemoState = () => {
   }
 };
 
+const isQuotaExceededError = (err) =>
+  err?.name === 'QuotaExceededError' ||
+  err?.code === 'QUOTA_EXCEEDED' ||
+  err?.code === 22 ||
+  err?.code === 1014 ||
+  String(err?.message || '').toLowerCase().includes('quota');
+
 export const saveDemoState = (state) => {
   try {
     localStorage.setItem(DEMO_STATE_KEY, JSON.stringify(state));
   } catch (err) {
     console.warn('[DemoMode] No se pudo guardar en localStorage:', err);
+    if (isQuotaExceededError(err)) {
+      const quotaErr = new Error(DEMO_STORAGE_QUOTA_ERROR);
+      quotaErr.name = 'QuotaExceededError';
+      quotaErr.code = 'QUOTA_EXCEEDED';
+      throw quotaErr;
+    }
   }
 };
 
@@ -1134,8 +1150,7 @@ export const demoAxiosAdapter = async (config) => {
       transferPrice: body.transferPrice ? Number(body.transferPrice) : null,
       stock: totalStock,
       imageUrl: body.imageUrl || null,
-      colorImages:
-        body.colorImages && typeof body.colorImages === 'object' ? { ...body.colorImages } : {},
+      colorImages: normalizeColorImagesMap(body.colorImages),
       badge: body.badge || null,
       featured: body.badge === 'Destacado' || Boolean(body.featured),
       brand: body.brand || 'Paola Calzados',
@@ -1183,7 +1198,20 @@ export const demoAxiosAdapter = async (config) => {
       });
     }
 
-    saveDemoState(state);
+    const prevHistoryLen = state.priceHistory.length;
+    try {
+      saveDemoState(state);
+    } catch (err) {
+      state.products.shift();
+      state.priceHistory.length = prevHistoryLen;
+      if (isQuotaExceededError(err)) {
+        throw makeError(config, 507, {
+          error: DEMO_STORAGE_QUOTA_ERROR,
+          code: 'QUOTA_EXCEEDED',
+        });
+      }
+      throw err;
+    }
     return makeResponse(config, 201, newProduct);
   }
 
@@ -1270,10 +1298,8 @@ export const demoAxiosAdapter = async (config) => {
       imageUrl: body.imageUrl !== undefined ? body.imageUrl : current.imageUrl,
       colorImages:
         body.colorImages !== undefined
-          ? body.colorImages && typeof body.colorImages === 'object'
-            ? { ...body.colorImages }
-            : {}
-          : current.colorImages || {},
+          ? normalizeColorImagesMap(body.colorImages)
+          : normalizeColorImagesMap(current.colorImages),
       badge: body.badge !== undefined ? body.badge : current.badge,
       featured:
         body.featured !== undefined
@@ -1316,7 +1342,20 @@ export const demoAxiosAdapter = async (config) => {
       });
     }
 
-    saveDemoState(state);
+    const prevHistoryLen = state.priceHistory.length;
+    try {
+      saveDemoState(state);
+    } catch (err) {
+      state.products[idx] = current;
+      state.priceHistory.length = prevHistoryLen;
+      if (isQuotaExceededError(err)) {
+        throw makeError(config, 507, {
+          error: DEMO_STORAGE_QUOTA_ERROR,
+          code: 'QUOTA_EXCEEDED',
+        });
+      }
+      throw err;
+    }
     return makeResponse(config, 200, updated);
   }
 
@@ -1713,7 +1752,31 @@ export const demoAxiosAdapter = async (config) => {
     if (!file) {
       throw makeError(config, 400, { error: 'No se recibió ningún archivo de imagen.' });
     }
-    const dataUrl = await resizeImageToDataUrl(file, 800, 0.78);
+    let dataUrl;
+    try {
+      dataUrl = await resizeImageToDataUrl(file, 800, 0.78);
+    } catch {
+      // Fallback en entornos sin decodificación Canvas (ej. tests) leyendo File directo
+      dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    // Verificar cuota disponible en localStorage antes de aceptar la foto
+    try {
+      const probeKey = `${DEMO_STATE_KEY}-photo-probe`;
+      localStorage.setItem(probeKey, dataUrl);
+      localStorage.removeItem(probeKey);
+    } catch (err) {
+      if (isQuotaExceededError(err)) {
+        throw makeError(config, 507, {
+          error: DEMO_STORAGE_QUOTA_ERROR,
+          code: 'QUOTA_EXCEEDED',
+        });
+      }
+    }
     return makeResponse(config, 200, { url: dataUrl });
   }
 

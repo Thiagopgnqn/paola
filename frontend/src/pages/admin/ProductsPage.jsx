@@ -57,6 +57,7 @@ const ProductsPage = () => {
   const [editingProduct, setEditingProduct] = useState(null);
   const [duplicateTemplate, setDuplicateTemplate] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [page, setPage] = useState(1);
   const [sizeGuideDismissed, setSizeGuideDismissed] = useState(() => {
     try {
@@ -257,12 +258,14 @@ const ProductsPage = () => {
   }, [filteredProducts, page]);
 
   const handleOpenModal = (product = null) => {
+    setSubmitError('');
     setDuplicateTemplate(null);
     setEditingProduct(product);
     setIsModalOpen(true);
   };
 
   const handleDuplicate = (product) => {
+    setSubmitError('');
     const cloned = {
       ...product,
       id: undefined,
@@ -286,10 +289,12 @@ const ProductsPage = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
     setDuplicateTemplate(null);
+    setSubmitError('');
   };
 
   const handleSubmit = async (formData) => {
     setLoading(true);
+    setSubmitError('');
     try {
       const { tagIds, ...productPayload } = formData;
       let targetId = null;
@@ -313,9 +318,10 @@ const ProductsPage = () => {
       await fetchProductsAndCategories();
       handleCloseModal();
     } catch (error) {
-      alert(
+      setSubmitError(
         error.response?.data?.error ||
           error.response?.data?.message ||
+          error.message ||
           'Error al guardar el producto'
       );
     } finally {
@@ -920,6 +926,7 @@ const ProductsPage = () => {
           categories={categories}
           onSubmit={handleSubmit}
           loading={loading}
+          submitError={submitError}
         />
       </Modal>
 

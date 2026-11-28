@@ -22,16 +22,57 @@ export function findManifestEntryByKey(key, manifestOverride = null) {
   return map.get(normalized) || null;
 }
 
-export function findColorImageFromMap(colorImages, colorName) {
-  if (!colorImages || !colorName) return null;
-  if (colorImages[colorName]) return colorImages[colorName];
-  const targetSlug = normalizeColorSlug(colorName);
-  for (const [key, url] of Object.entries(colorImages)) {
-    if (normalizeColorSlug(key) === targetSlug && url) {
-      return url;
+/**
+ * Normaliza un valor de imagen de color (`string | string[]`) a un arreglo limpio de URLs.
+ */
+export function normalizeImageList(value) {
+  if (!value) return [];
+  const rawList = Array.isArray(value) ? value : [value];
+  const seen = new Set();
+  const out = [];
+  for (const item of rawList) {
+    const clean = typeof item === 'string' ? item.trim() : '';
+    if (clean && !seen.has(clean)) {
+      seen.add(clean);
+      out.push(clean);
     }
   }
-  return null;
+  return out;
+}
+
+/**
+ * Normaliza un mapa `{ [color]: string | string[] }` a `{ [color]: string[] }`.
+ */
+export function normalizeColorImagesMap(colorImages) {
+  if (!colorImages || typeof colorImages !== 'object') return {};
+  const result = {};
+  for (const [color, value] of Object.entries(colorImages)) {
+    const list = normalizeImageList(value);
+    if (list.length > 0) {
+      result[color] = list;
+    }
+  }
+  return result;
+}
+
+export function findColorImagesListFromMap(colorImages, colorName) {
+  if (!colorImages || !colorName) return [];
+  if (colorImages[colorName]) {
+    const direct = normalizeImageList(colorImages[colorName]);
+    if (direct.length > 0) return direct;
+  }
+  const targetSlug = normalizeColorSlug(colorName);
+  for (const [key, value] of Object.entries(colorImages)) {
+    if (normalizeColorSlug(key) === targetSlug) {
+      const list = normalizeImageList(value);
+      if (list.length > 0) return list;
+    }
+  }
+  return [];
+}
+
+export function findColorImageFromMap(colorImages, colorName) {
+  return findColorImagesListFromMap(colorImages, colorName)[0] || null;
 }
 
 function resolveColorKey(product, selectedVariant, options = {}) {
@@ -60,21 +101,29 @@ function buildResultFromManifest(entry, useThumb = false) {
   return { main, thumb, srcSet, gallery };
 }
 
-function buildResultFromDirectUrl(url) {
-  if (!url) return null;
+function buildResultFromUrlList(urls = []) {
+  const list = normalizeImageList(urls);
+  if (list.length === 0) return null;
   return {
-    main: url,
-    thumb: url,
+    main: list[0],
+    thumb: list[0],
     srcSet: undefined,
-    gallery: [{ main: url, thumb: url }],
+    gallery: list.map((u) => ({ main: u, thumb: u })),
   };
 }
+
+function buildResultFromDirectUrl(url) {
+  return buildResultFromUrlList(url ? [url] : []);
+}
+
+const isUserUploadedImage = (url) =>
+  typeof url === 'string' && (url.startsWith('data:image/') || url.startsWith('https://') || url.startsWith('http://'));
 
 /**
  * Resuelve el objeto de imagen `{ main, thumb, srcSet, gallery }` siguiendo el orden de prioridad:
  * 1. Imagen propia de la variante por su SKU (compatibilidad).
- * 2. Imagen del color `{sku_base}-{colorslug}` (o `product.colorImages[color]`).
- * 3. Imagen genérica del modelo `{sku_base}` (`product.imageUrl` o manifest `{sku_base}`).
+ * 2. Galería cargada para el color (`product.colorImages[color]`) o entrada en manifest (`{sku_base}-{colorslug}`).
+ * 3. Imagen genérica del modelo (`product.imageUrl` o manifest `{sku_base}`).
  * 4. null (se muestra ProductPlaceholder).
  * Cambiar el talle manteniendo el mismo color devuelve la misma imagen y galería.
  */
@@ -86,7 +135,7 @@ export function resolveProductImage(product, selectedVariant = null, options = {
   const activeColor = color || selectedVariant?.color || null;
   const variantDirectUrl = selectedVariant?.imageUrl || null;
   const productDirectUrl = product?.imageUrl || null;
-  const colorDirectUrl = findColorImageFromMap(product?.colorImages, activeColor);
+  const colorImagesList = findColorImagesListFromMap(product?.colorImages, activeColor);
   const colorManifestKey = resolveColorKey(product, selectedVariant, { color: activeColor });
 
   // 1. Imagen específica por SKU de variante (compatibilidad)
@@ -101,27 +150,27 @@ export function resolveProductImage(product, selectedVariant = null, options = {
     return buildResultFromDirectUrl(variantDirectUrl);
   }
 
-  // 2. Imagen por color ({sku_base}-{colorslug}) o mapa colorImages
-  if (!isDemoMode() && colorDirectUrl) {
-    return buildResultFromDirectUrl(colorDirectUrl);
+  // 2. Fotos cargadas por el usuario/admin para ese color (soporta múltiples fotos y toma de cámara)
+  if (colorImagesList.length > 0 && (!isDemoMode() || isUserUploadedImage(colorImagesList[0]))) {
+    return buildResultFromUrlList(colorImagesList);
   }
   const colorEntry = findManifestEntryByKey(colorManifestKey, manifestOverride);
   if (colorEntry) {
     return buildResultFromManifest(colorEntry, useThumb);
   }
-  if (isDemoMode() && colorDirectUrl) {
-    return buildResultFromDirectUrl(colorDirectUrl);
+  if (colorImagesList.length > 0) {
+    return buildResultFromUrlList(colorImagesList);
   }
 
-  // 3. Imagen genérica del modelo ({sku_base})
-  if (!isDemoMode() && productDirectUrl) {
+  // 3. Imagen genérica del modelo ({sku_base} o imageUrl)
+  if (productDirectUrl && (!isDemoMode() || isUserUploadedImage(productDirectUrl))) {
     return buildResultFromDirectUrl(productDirectUrl);
   }
   const productEntry = findManifestEntryByKey(product?.sku, manifestOverride);
   if (productEntry) {
     return buildResultFromManifest(productEntry, useThumb);
   }
-  if (isDemoMode() && productDirectUrl) {
+  if (productDirectUrl) {
     return buildResultFromDirectUrl(productDirectUrl);
   }
 
@@ -132,8 +181,8 @@ export function resolveProductImage(product, selectedVariant = null, options = {
       if (v.active === false) continue;
       if (v.color && !seenColors.has(v.color)) {
         seenColors.add(v.color);
-        const mappedColorUrl = findColorImageFromMap(product?.colorImages, v.color);
-        if (mappedColorUrl) return buildResultFromDirectUrl(mappedColorUrl);
+        const mappedColorList = findColorImagesListFromMap(product?.colorImages, v.color);
+        if (mappedColorList.length > 0) return buildResultFromUrlList(mappedColorList);
         const cKey = resolveColorKey(product, v, { color: v.color });
         const cEntry = findManifestEntryByKey(cKey, manifestOverride);
         if (cEntry) return buildResultFromManifest(cEntry, useThumb);
@@ -159,11 +208,18 @@ export function getBrandImage(key = 'about') {
 }
 
 /**
- * Indica si el producto tiene al menos una imagen real registrada en images-manifest.json
- * (por SKU base, por variante o por {sku_base}-{colorslug}).
+ * Indica si el producto tiene al menos una imagen real registrada (en images-manifest.json
+ * o cargada desde el panel admin en imageUrl / colorImages).
  */
 export function hasManifestProductPhoto(product, manifestOverride = null) {
   if (!product) return false;
+  if (product.imageUrl) return true;
+  if (
+    product.colorImages &&
+    Object.values(normalizeColorImagesMap(product.colorImages)).some((arr) => arr.length > 0)
+  ) {
+    return true;
+  }
   if (findManifestEntryByKey(product.sku, manifestOverride)) {
     return true;
   }
@@ -171,6 +227,7 @@ export function hasManifestProductPhoto(product, manifestOverride = null) {
     ? product.variants.filter((v) => v.active !== false)
     : [];
   for (const v of activeVars) {
+    if (v.imageUrl) return true;
     if (v.sku && findManifestEntryByKey(v.sku, manifestOverride)) {
       return true;
     }

@@ -2,10 +2,10 @@ import React from 'react';
 
 const SIZE_MAP = {
   sm: {
-    script: 'text-xl sm:text-2xl',
-    bold: 'text-[10px] sm:text-[11px] tracking-[0.18em]',
+    script: 'text-lg min-[360px]:text-xl sm:text-2xl',
+    bold: 'text-[9px] min-[360px]:text-[10px] sm:text-[11px] tracking-[0.12em] min-[360px]:tracking-[0.18em]',
     sub: 'text-[9px]',
-    gap: 'gap-1.5',
+    gap: 'gap-1 min-[360px]:gap-1.5',
   },
   md: {
     script: 'text-2xl sm:text-3xl',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   FiSliders,
@@ -255,6 +255,15 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
     desktop: '65% 50%',
   };
 
+  const mobileImgRef = useRef(null);
+  const [heroImgLoaded, setHeroImgLoaded] = useState(false);
+
+  useEffect(() => {
+    if (mobileImgRef.current?.complete) {
+      setHeroImgLoaded(true);
+    }
+  }, [heroMobileImg, heroDesktopImg]);
+
   const rawHeadline =
     config.headline ||
     activeCampaign?.headline ||
@@ -265,6 +274,7 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
     cleanPublicText(activeCampaign?.subheadline) ||
     'Venta por mayor y por menor desde Formosa, Argentina.';
 
+  const campaignChipLabel = activeCampaign?.name || 'Nueva temporada';
   const primaryLabel = config.ctaText || (activeCampaign ? 'Ver ofertas' : 'Ver novedades');
   const primaryLink =
     config.ctaLink || (activeCampaign ? '/ofertas' : '/catalogo?sort=newest');
@@ -274,95 +284,155 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
   const secondaryLabel = activeCampaign?.slug ? 'Ver detalles de campaña' : 'Ver ofertas';
 
   return (
-    <section
-      className={`relative border-b border-border bg-canvas md:min-h-[420px] lg:min-h-[460px] md:max-h-[70vh] md:flex md:items-center overflow-hidden ${
-        !hasHeroPhoto ? 'paola-soft-bg' : ''
-      }`}
-    >
-      {/* Mobile (<768px): imagen arriba centrada en el producto y copy abajo sobre blanco */}
-      {hasHeroPhoto && (
-        <div
-          className={`md:hidden w-full overflow-hidden bg-surface-placeholder ${
-            heroMobileImg ? 'aspect-[4/5]' : 'aspect-square min-[380px]:aspect-[5/4]'
-          }`}
-        >
-          <img
-            src={heroMobileImg || heroDesktopImg}
-            alt={headline}
-            width={heroMobileImg ? '900' : '900'}
-            height={heroMobileImg ? '1125' : '720'}
-            fetchpriority="high"
-            decoding="async"
-            style={{ objectPosition: heroMobileImg ? 'center' : heroFocus.mobile }}
-            className="w-full h-full object-cover"
-          />
-        </div>
-      )}
-
-      {/* Desktop (>=768px): foto de fondo + scrim blanco→transparente de izquierda a derecha con contraste AA */}
-      {hasHeroPhoto && (
-        <div className="hidden md:block absolute inset-0">
-          <img
-            src={heroDesktopImg || heroMobileImg}
-            alt={headline}
-            fetchpriority="high"
-            decoding="async"
-            style={{ objectPosition: heroFocus.desktop }}
-            className="w-full h-full object-cover"
-          />
+    <>
+      {/* Mobile (<768px): tarjeta inmersiva 4:5 con degradado inferior AA + fila de chips rápidos */}
+      <div className="md:hidden bg-canvas">
+        <section data-hero-mobile="true" className="px-4 pt-3">
           <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 48%, rgba(255,255,255,0.45) 72%, rgba(255,255,255,0) 100%)',
-            }}
-          />
-        </div>
-      )}
+            className={`relative w-full aspect-[4/5] max-h-[min(70svh,560px)] rounded-[20px] overflow-hidden ${
+              hasHeroPhoto ? 'bg-surface-placeholder' : 'bg-content'
+            }`}
+          >
+            {hasHeroPhoto && (
+              <img
+                ref={mobileImgRef}
+                src={heroMobileImg || heroDesktopImg}
+                alt={headline}
+                width="900"
+                height="1125"
+                fetchpriority="high"
+                decoding="async"
+                onLoad={() => setHeroImgLoaded(true)}
+                style={{ objectPosition: heroMobileImg ? 'center' : heroFocus.mobile }}
+                className={`absolute inset-0 w-full h-full object-cover motion-safe:transition-opacity motion-safe:duration-300 ${
+                  heroImgLoaded ? 'opacity-100' : 'motion-safe:opacity-0'
+                }`}
+              />
+            )}
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-7 md:py-14 lg:py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5 max-w-xl">
-            <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold text-content leading-[1.15]">
-              {headline}
-            </h1>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to top, rgba(20,16,20,0.82) 0%, rgba(20,16,20,0.55) 45%, transparent 80%)',
+              }}
+            />
 
-            <p className="text-sm sm:text-base text-content-secondary leading-relaxed">
-              {subheadline}
-            </p>
+            <div className="absolute inset-x-0 bottom-0 z-10 p-5 flex flex-col items-start gap-2">
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-content/75 backdrop-blur-[2px] text-[11px] font-medium text-white tracking-wide">
+                {campaignChipLabel}
+              </span>
 
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Link to={primaryLink}>
-                <Button variant="primary" size="lg">
+              <h1 className="text-[28px] min-[390px]:text-[32px] font-semibold text-white leading-[1.12] line-clamp-2">
+                {headline}
+              </h1>
+
+              <p className="text-sm text-white/90 leading-snug line-clamp-2">
+                {subheadline}
+              </p>
+
+              <Link to={primaryLink} className="w-full pt-1.5">
+                <Button variant="primary" size="lg" fullWidth className="min-h-[44px]">
                   {primaryLabel}
                 </Button>
               </Link>
-              <Link
-                to={secondaryLink}
-                className="min-h-[44px] inline-flex items-center text-sm font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
-              >
-                {secondaryLabel}
-              </Link>
             </div>
           </div>
+        </section>
 
-          {!hasHeroPhoto && (
-            <div className="hidden lg:flex lg:col-span-5 justify-end" aria-hidden="true">
-              <div className="w-full max-w-sm aspect-[4/3] rounded-[12px] bg-surface-placeholder border border-border flex flex-col items-center justify-center p-8 gap-3">
-                <CategoryLineIcon
-                  id="zapatillas"
-                  className="w-20 h-20 text-content-secondary/50"
-                />
-                <span className="text-xs font-medium text-content-secondary">
-                  Nueva temporada · Mayor y menor
-                </span>
+        {/* Chips horizontales de acceso rápido con scroll-snap */}
+        <nav
+          aria-label="Accesos rápidos de categorías"
+          className="mt-3 pb-3 border-b border-border"
+        >
+          <div
+            className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory px-4 no-scrollbar"
+            style={{ overscrollBehaviorX: 'contain' }}
+          >
+            {themeConfig.navigation.map((item) => (
+              <Link
+                key={item.slug || item.href}
+                to={item.href}
+                className="snap-start shrink-0 min-h-[44px] px-4 rounded-full border border-border-strong bg-surface text-sm font-medium text-content inline-flex items-center justify-center hover:border-content hover:text-brand-deep transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      </div>
+
+      {/* Desktop (>=768px): sin cambios */}
+      <section
+        className={`hidden md:flex relative border-b border-border bg-canvas md:min-h-[420px] lg:min-h-[460px] md:max-h-[70vh] md:items-center overflow-hidden ${
+          !hasHeroPhoto ? 'paola-soft-bg' : ''
+        }`}
+      >
+        {hasHeroPhoto && (
+          <div className="absolute inset-0">
+            <img
+              src={heroDesktopImg || heroMobileImg}
+              alt={headline}
+              fetchpriority="high"
+              decoding="async"
+              style={{ objectPosition: heroFocus.desktop }}
+              className="w-full h-full object-cover"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 48%, rgba(255,255,255,0.45) 72%, rgba(255,255,255,0) 100%)',
+              }}
+            />
+          </div>
+        )}
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-14 lg:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-5 max-w-xl">
+              <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold text-content leading-[1.15]">
+                {headline}
+              </h1>
+
+              <p className="text-sm sm:text-base text-content-secondary leading-relaxed">
+                {subheadline}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <Link to={primaryLink}>
+                  <Button variant="primary" size="lg">
+                    {primaryLabel}
+                  </Button>
+                </Link>
+                <Link
+                  to={secondaryLink}
+                  className="min-h-[44px] inline-flex items-center text-sm font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
+                >
+                  {secondaryLabel}
+                </Link>
               </div>
             </div>
-          )}
+
+            {!hasHeroPhoto && (
+              <div className="hidden lg:flex lg:col-span-5 justify-end" aria-hidden="true">
+                <div className="w-full max-w-sm aspect-[4/3] rounded-[12px] bg-surface-placeholder border border-border flex flex-col items-center justify-center p-8 gap-3">
+                  <CategoryLineIcon
+                    id="zapatillas"
+                    className="w-20 h-20 text-content-secondary/50"
+                  />
+                  <span className="text-xs font-medium text-content-secondary">
+                    Nueva temporada · Mayor y menor
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 };
 

@@ -230,9 +230,11 @@ describe('Phase 2 UI interactions (ProductPage, SizeGuidePage, ProductCard, Prod
     expect(stockInput.disabled).toBe(true);
     expect(stockInput.value).toBe('30');
 
-    const imgSelect = container.querySelector('#image-target-select');
-    expect(imgSelect).toBeTruthy();
-    expect(imgSelect.textContent).toContain('Color: Negro');
+    const imgTargetGroup = container.querySelector(
+      '[role="radiogroup"][aria-label="Seleccionar color para asociar la foto"]'
+    );
+    expect(imgTargetGroup).toBeTruthy();
+    expect(imgTargetGroup.textContent).toContain('Negro');
   });
 
   it('ProductPage enforces Color + Talle selection, out-of-stock Blanco state and low-stock-only indicator', async () => {

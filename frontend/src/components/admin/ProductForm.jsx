@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Button from '../ui/Button';
+import ProductPhotosSection from './ProductPhotosSection';
 import client from '../../api/client';
-import { resolveProductImage } from '../../utils/productImages';
+import { normalizeColorImagesMap } from '../../utils/productImages';
 import {
   getColorSwatchBackground,
   isLightSwatch,
@@ -11,10 +12,7 @@ import {
   sortSizes,
 } from '../../utils/colorSwatches';
 import {
-  FiUploadCloud,
   FiTrash2,
-  FiRefreshCw,
-  FiLink,
   FiPlus,
   FiGrid,
   FiChevronDown,
@@ -130,7 +128,13 @@ const resolveCategoryIds = (initialData, categories) => {
   };
 };
 
-const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, loading }) => {
+const ProductForm = ({
+  initialData,
+  categories: propCategories = [],
+  onSubmit,
+  loading,
+  submitError = '',
+}) => {
   const [categories, setCategories] = useState(() =>
     flattenCategoriesList(propCategories)
   );
@@ -162,12 +166,9 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
   const [genInitialStock, setGenInitialStock] = useState(5);
   const [showDetailedVariants, setShowDetailedVariants] = useState(false);
 
-  // Estado de imagen (modelo general o por color)
-  const [selectedImageTarget, setSelectedImageTarget] = useState('__general__');
+  // Estado de fotos (asociadas a color o al modelo general)
+  const [selectedImageTarget, setSelectedImageTarget] = useState('Negro');
   const [uploadingImage, setUploadingImage] = useState(false);
-  const [uploadError, setUploadError] = useState('');
-  const [showUrlInput, setShowUrlInput] = useState(false);
-  const fileInputRef = useRef(null);
 
   useEffect(() => {
     client
@@ -232,6 +233,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         setGenColors(existingColors);
       }
 
+      const normalizedColorImages = normalizeColorImagesMap(initialData.colorImages);
       setFormData({
         name: initialData.name || '',
         sku: initialData.sku || '',
@@ -246,16 +248,13 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         transferPrice: initialData.transferPrice ?? '',
         stock: initialData.stock ?? 0,
         imageUrl: initialData.imageUrl || initialData.image || '',
-        colorImages:
-          initialData.colorImages && typeof initialData.colorImages === 'object'
-            ? { ...initialData.colorImages }
-            : {},
+        colorImages: normalizedColorImages,
         active: initialData.active !== false,
         variants: mappedVariants,
       });
-      setSelectedImageTarget('__general__');
-      setShowUrlInput(Boolean(initialData.imageUrl && initialData.imageUrl.startsWith('http')));
-      setUploadError('');
+      const firstTarget =
+        existingColors[0] || Object.keys(normalizedColorImages)[0] || 'Negro';
+      setSelectedImageTarget(firstTarget);
     } else {
       setFormData({
         name: '',
@@ -277,9 +276,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       });
       setGenColors(['Negro']);
       setGenSizesSpec('35-40');
-      setSelectedImageTarget('__general__');
-      setUploadError('');
-      setShowUrlInput(false);
+      setSelectedImageTarget('Negro');
       setSelectedTagIds([]);
     }
   }, [initialData]);
@@ -483,7 +480,7 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       ),
     }));
     if (selectedImageTarget === color) {
-      setSelectedImageTarget('__general__');
+      setSelectedImageTarget(genColors[0] || '__general__');
     }
   };
 
@@ -514,69 +511,6 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         wholesalePrice: baseWholesale !== '' ? baseWholesale : v.wholesalePrice,
       })),
     }));
-  };
-
-  const setTargetImageUrl = (url) => {
-    setFormData((prev) => {
-      if (selectedImageTarget === '__general__') {
-        return { ...prev, imageUrl: url };
-      }
-      const nextMap = { ...(prev.colorImages || {}) };
-      if (url) {
-        nextMap[selectedImageTarget] = url;
-      } else {
-        delete nextMap[selectedImageTarget];
-      }
-      return { ...prev, colorImages: nextMap };
-    });
-  };
-
-  const handleFileSelect = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError('La imagen no debe superar los 5MB.');
-      return;
-    }
-
-    const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!validTypes.includes(file.type)) {
-      setUploadError('Formato no válido. Usá JPG, PNG o WEBP.');
-      return;
-    }
-
-    setUploadError('');
-    setUploadingImage(true);
-
-    try {
-      const data = new FormData();
-      data.append('image', file);
-
-      const res = await client.post('/upload/image', data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-
-      if (res.data?.url) {
-        setTargetImageUrl(res.data.url);
-      }
-    } catch (err) {
-      console.error('Upload error:', err);
-      setUploadError(err.response?.data?.error || 'Error al subir la imagen.');
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
-
-  const handleRemoveImage = () => {
-    setTargetImageUrl('');
-    setUploadError('');
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
   };
 
   const handleSubmit = (e) => {
@@ -621,6 +555,12 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
       initialData?.category?.id ||
       null;
 
+    const normalizedColorImages = normalizeColorImagesMap(formData.colorImages);
+    const firstColorPhoto =
+      Object.values(normalizedColorImages).find((list) => list.length > 0)?.[0] || null;
+    const resolvedMainImageUrl =
+      (formData.imageUrl ? formData.imageUrl.trim() : '') || firstColorPhoto || null;
+
     onSubmit({
       name: formData.name.trim(),
       sku: formData.sku.trim() || undefined,
@@ -637,10 +577,10 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         ? parseFloat(formData.transferPrice)
         : null,
       stock: derivedStock,
-      imageUrl: formData.imageUrl ? formData.imageUrl.trim() : null,
+      imageUrl: resolvedMainImageUrl,
       colorImages:
-        formData.colorImages && Object.keys(formData.colorImages).length > 0
-          ? formData.colorImages
+        Object.keys(normalizedColorImages).length > 0
+          ? normalizedColorImages
           : undefined,
       active: formData.active,
       tagIds: selectedTagIds,
@@ -673,37 +613,36 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         })),
       ];
 
-  // Imagen activa según selector ("Modelo general" o color puntual)
   const targetColorsForImages = Array.from(
     new Set([
       ...gridModel.colors,
+      ...genColors,
       ...Object.keys(formData.colorImages || {}),
     ])
   ).filter(Boolean);
 
-  const selectedTargetDirectUrl =
-    selectedImageTarget === '__general__'
-      ? formData.imageUrl
-      : formData.colorImages?.[selectedImageTarget] || '';
-
-  const fallbackResolvedImg = resolveProductImage(
-    {
-      sku: formData.sku,
-      imageUrl: formData.imageUrl,
-      colorImages: formData.colorImages,
-      variants: formData.variants,
-    },
-    null,
-    selectedImageTarget === '__general__' ? {} : { color: selectedImageTarget }
-  );
-  const activePreviewUrl =
-    selectedTargetDirectUrl ||
-    fallbackResolvedImg?.main ||
-    fallbackResolvedImg?.thumb ||
-    '';
+  const handleImagesChange = ({ imageUrl: nextImgUrl, colorImages: nextColorImages }) => {
+    setFormData((prev) => ({
+      ...prev,
+      imageUrl: nextImgUrl ?? prev.imageUrl,
+      colorImages: nextColorImages ?? prev.colorImages,
+    }));
+  };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-h-[78vh] overflow-y-auto px-1 pr-2">
+      {/* Sección Fotos arriba del formulario (cámara nativa, galería 4:5 y asociación por color) */}
+      <ProductPhotosSection
+        sku={formData.sku}
+        imageUrl={formData.imageUrl}
+        colorImages={formData.colorImages}
+        variants={formData.variants}
+        availableColors={targetColorsForImages}
+        selectedTarget={selectedImageTarget}
+        onSelectTarget={setSelectedImageTarget}
+        onChangeImages={handleImagesChange}
+        onUploadStateChange={setUploadingImage}
+      />
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="sm:col-span-2">
           <Input
@@ -1189,144 +1128,6 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
         )}
       </div>
 
-      {/* Carga de Imagen (por modelo general o por color) */}
-      <div className="p-4 rounded-xl border border-border bg-surface-elevated/60">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div>
-            <label className="block text-xs font-semibold text-content">
-              Foto del Calzado (General o por Color)
-            </label>
-            <p className="text-[11px] text-content-secondary">
-              Convención CLI: <code>{formData.sku || 'SKU'}-colorslug.jpg</code> o carga directa acá.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <label htmlFor="image-target-select" className="text-xs font-medium text-content-secondary">
-              Asociar a:
-            </label>
-            <select
-              id="image-target-select"
-              value={selectedImageTarget}
-              onChange={(e) => setSelectedImageTarget(e.target.value)}
-              className="text-xs rounded-md border border-border-strong bg-surface px-2.5 py-1.5 text-content font-semibold"
-            >
-              <option value="__general__">Modelo general ({formData.sku || 'SKU'})</option>
-              {targetColorsForImages.map((c) => (
-                <option key={c} value={c}>
-                  Color: {c} {formData.colorImages?.[c] ? '✓' : ''}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          onChange={handleFileSelect}
-          className="hidden"
-        />
-
-        {activePreviewUrl ? (
-          <div className="flex items-center space-x-4 bg-surface p-3 rounded-lg border border-border">
-            <img
-              src={activePreviewUrl}
-              alt="Vista previa"
-              className="w-20 h-20 object-cover rounded border border-border"
-              onError={(e) => {
-                e.target.src = 'https://via.placeholder.com/80?text=Error';
-              }}
-            />
-            <div className="flex-1 min-w-0 space-y-2">
-              <p className="text-xs text-content-secondary truncate">
-                {selectedTargetDirectUrl
-                  ? selectedTargetDirectUrl.startsWith('data:')
-                    ? `Imagen cargada para ${
-                        selectedImageTarget === '__general__'
-                          ? 'modelo general'
-                          : `color ${selectedImageTarget}`
-                      }`
-                    : selectedTargetDirectUrl
-                  : `Resuelta automáticamente (${activePreviewUrl})`}
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={uploadingImage}
-                  className="text-xs bg-surface-elevated hover:bg-brand text-content hover:text-white px-2.5 py-1 rounded transition-colors flex items-center border border-border-strong font-medium"
-                >
-                  <FiRefreshCw className="mr-1 text-xs" /> Reemplazar foto
-                </button>
-                {selectedTargetDirectUrl && (
-                  <button
-                    type="button"
-                    onClick={handleRemoveImage}
-                    className="text-xs bg-status-error-bg hover:bg-rose-600 text-status-error hover:text-white px-2.5 py-1 rounded transition-colors flex items-center border border-status-error-border font-medium"
-                  >
-                    <FiTrash2 className="mr-1 text-xs" /> Quitar
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadingImage}
-            className="w-full border border-dashed border-border-strong hover:border-brand rounded-lg p-5 text-center transition-colors cursor-pointer flex flex-col items-center justify-center group bg-surface"
-          >
-            <div className="w-10 h-10 rounded-full bg-surface-elevated text-brand-deep flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-              <FiUploadCloud size={20} />
-            </div>
-            <span className="text-xs font-semibold text-content">
-              {uploadingImage
-                ? 'Subiendo imagen...'
-                : selectedImageTarget === '__general__'
-                ? 'Subir foto general del modelo'
-                : `Subir foto para color ${selectedImageTarget}`}
-            </span>
-            <span className="text-[11px] text-content-secondary mt-1">
-              JPG, PNG o WEBP (Máx. 5MB)
-            </span>
-          </button>
-        )}
-
-        {uploadError && (
-          <p className="text-xs text-status-error mt-2 bg-status-error-bg p-2 rounded border border-status-error-border font-medium">
-            {uploadError}
-          </p>
-        )}
-
-        <div className="mt-2.5 text-right">
-          <button
-            type="button"
-            onClick={() => setShowUrlInput(!showUrlInput)}
-            className="text-xs text-brand-deep hover:underline inline-flex items-center transition-colors font-semibold"
-          >
-            <FiLink className="mr-1 text-xs" />
-            {showUrlInput ? 'Ocultar URL directa' : 'Ingresar URL de imagen'}
-          </button>
-        </div>
-
-        {showUrlInput && (
-          <div className="mt-2">
-            <Input
-              label={
-                selectedImageTarget === '__general__'
-                  ? 'URL directa del modelo'
-                  : `URL directa para color ${selectedImageTarget}`
-              }
-              value={selectedTargetDirectUrl}
-              onChange={(e) => setTargetImageUrl(e.target.value)}
-              placeholder="https://ejemplo.com/foto.jpg"
-            />
-          </div>
-        )}
-      </div>
-
       <div>
         <label className="block text-xs font-semibold text-content-secondary mb-1.5">
           Descripción
@@ -1340,6 +1141,16 @@ const ProductForm = ({ initialData, categories: propCategories = [], onSubmit, l
           placeholder="Descripción de materiales, capellada, base y detalles..."
         />
       </div>
+
+      {submitError && (
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="p-3 rounded-[10px] bg-status-error-bg border border-status-error-border text-xs text-status-error font-medium"
+        >
+          {submitError}
+        </div>
+      )}
 
       <div className="sticky bottom-0 z-10 bg-surface/95 backdrop-blur-md border-t border-border pt-3 pb-1 -mx-1 px-1 flex items-center justify-between gap-3">
         <span className="text-xs text-content-secondary">

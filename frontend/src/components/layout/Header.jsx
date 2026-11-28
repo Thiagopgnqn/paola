@@ -172,12 +172,12 @@ const Header = ({
           mobileHidden ? '-translate-y-full lg:translate-y-0' : 'translate-y-0'
         }`}
       >
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto h-full px-2.5 min-[360px]:px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-1 min-[360px]:gap-3 sm:gap-4">
           {/* Izquierda: Menú mobile + Logo */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-0.5 min-[360px]:gap-2 min-w-0 shrink-0">
             <button
               type="button"
-              className="lg:hidden min-h-[44px] min-w-[44px] -ml-2 inline-flex items-center justify-center text-content hover:text-brand-deep rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="lg:hidden min-h-[44px] min-w-[44px] -ml-1.5 min-[360px]:-ml-2 inline-flex items-center justify-center text-content hover:text-brand-deep rounded-[10px] focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menú"
               aria-expanded={mobileMenuOpen}
@@ -243,7 +243,7 @@ const Header = ({
           </nav>
 
           {/* Derecha: Buscar · Cuenta · Carrito */}
-          <div className="flex items-center gap-1 shrink-0">
+          <div className="flex items-center gap-0 min-[360px]:gap-1 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -257,8 +257,8 @@ const Header = ({
               <FiSearch size={19} />
             </button>
 
-            {/* Cuenta */}
-            <div className="relative">
+            {/* Cuenta (oculta en <340px, queda en el menú hamburguesa) */}
+            <div className="relative hidden min-[340px]:block">
               {user ? (
                 <>
                   <button

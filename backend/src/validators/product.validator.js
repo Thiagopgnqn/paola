@@ -55,7 +55,10 @@ export const createProductSchema = z
     featured: z.boolean().optional(),
     brand: z.string().trim().optional().nullable(),
     imageUrl: z.string().trim().optional().nullable(),
-    colorImages: z.record(z.string()).optional().nullable(),
+    colorImages: z
+      .record(z.union([z.string(), z.array(z.string())]))
+      .optional()
+      .nullable(),
     description: z.string().optional().nullable().default(''),
     active: z.boolean().optional().default(true),
     variants: z.array(productVariantSchema).optional(),

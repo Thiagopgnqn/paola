@@ -198,3 +198,11 @@
   background-color: rgba(107, 90, 100, 0.3);
   border-radius: 9999px;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
