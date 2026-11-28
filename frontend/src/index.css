@@ -46,6 +46,10 @@
   --color-mauve: rgb(var(--c-mauve));
   --color-text-main: rgb(var(--c-content));
   --color-text-secondary: rgb(var(--c-content-secondary));
+
+  --header-height: 48px;
+  --announcement-height: 36px;
+  --top-chrome-height: calc(var(--header-height) + var(--announcement-height));
 }
 
 /*
@@ -178,4 +182,19 @@
   transition-property: color, background-color, border-color, transform, opacity, box-shadow;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   transition-duration: 180ms;
+}
+
+.filter-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(107, 90, 100, 0.35) transparent;
+}
+.filter-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.filter-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.filter-sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(107, 90, 100, 0.3);
+  border-radius: 9999px;
 }

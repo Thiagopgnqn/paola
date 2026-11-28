@@ -68,7 +68,7 @@ async function buildOgImage() {
         font-size="16"
         font-weight="700"
         letter-spacing="6"
-      >CÓRDOBA, ARGENTINA  •  @PAOLA_CALZADOSS</text>
+      >FORMOSA, ARGENTINA  •  @PAOLA_CALZADOSS</text>
 
       <text
         x="600"

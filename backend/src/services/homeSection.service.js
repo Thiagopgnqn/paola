@@ -38,7 +38,7 @@ export const getSuggestedTemplate = (templateKey, campaign = null) => {
           enabled: true,
           config: {
             headline: 'BLACK FRIDAY PAOLA CALZADOS',
-            subheadline: 'Descuentos reales en zapatillas, sandalias y calzado para toda la familia. Venta por mayor y por menor en Córdoba.',
+            subheadline: 'Descuentos reales en zapatillas, sandalias y calzado para toda la familia. Venta por mayor y por menor desde Formosa.',
             ctaText: 'Ver Ofertas',
             ctaLink: '/ofertas',
           },
@@ -255,8 +255,8 @@ export const getSuggestedTemplate = (templateKey, campaign = null) => {
           order: 0,
           enabled: true,
           config: {
-            headline: 'Calzado por mayor y por menor en Córdoba.',
-            subheadline: 'Descubrí modelos para mujer, hombre, niños y niñas: zapatillas, sandalias y urbanos. Hacé tu pedido online o coordiná por WhatsApp con envío en [ZONA DE ENVÍO].',
+            headline: 'Calzado por mayor y por menor en Formosa.',
+            subheadline: 'Descubrí modelos para mujer, hombre, niños y niñas: zapatillas, sandalias y urbanos. Hacé tu pedido online o coordiná por WhatsApp con envíos a todo el país y al interior de Formosa.',
             ctaText: 'Ver Catálogo',
             ctaLink: '/catalogo',
           },
@@ -285,7 +285,7 @@ export const getSuggestedTemplate = (templateKey, campaign = null) => {
           order: 3,
           enabled: true,
           config: {
-            title: 'Venta por mayor y por menor con atención personalizada en Córdoba.',
+            title: 'Venta por mayor y por menor con atención personalizada en Formosa.',
             id: 'nosotros',
           },
         },

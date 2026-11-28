@@ -33,7 +33,7 @@ const OffersPage = () => {
   useSEO({
     title: `Ofertas y Promociones | ${themeConfig.brand.name}`,
     description:
-      'Descubrí promociones vigentes con descuentos reales y validados en calzado por mayor y por menor en Córdoba.',
+      'Descubrí promociones vigentes con descuentos reales y validados en calzado por mayor y por menor en Formosa.',
   });
 
   useEffect(() => {

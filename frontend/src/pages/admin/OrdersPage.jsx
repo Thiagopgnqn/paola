@@ -303,7 +303,7 @@ const OrdersPage = () => {
           <div style="display:flex; justify-content:space-between; border-bottom:1px solid #000; padding-bottom:10px; margin-bottom:14px;">
             <div>
               <strong style="font-size:12px; text-transform:uppercase; letter-spacing:1px;">ENVÍO PAOLA CALZADOS</strong>
-              <div style="font-size:11px; color:#444; margin-top:2px;">Remitente: Paola Calzados — Córdoba</div>
+              <div style="font-size:11px; color:#444; margin-top:2px;">Remitente: Paola Calzados — Formosa</div>
             </div>
             <div style="text-align:right;">
               <strong style="font-size:16px; font-family:monospace;">ORDEN #${shortId}</strong>
@@ -479,13 +479,13 @@ const OrdersPage = () => {
     try {
       const res = await client.post('/orders', {
         customerName: manualCustomerName || 'Cliente WhatsApp / Instagram',
-        customerPhone: manualCustomerPhone || '5493510000000',
+        customerPhone: manualCustomerPhone || '5493700000000',
         customerEmail: manualCustomerEmail || 'venta.manual@paolacalzados.demo',
         deliveryMethod: manualDeliveryMethod,
         customerAddress:
           manualDeliveryMethod === 'PICKUP'
             ? 'Retiro acordado'
-            : manualAddress || 'Córdoba Capital',
+            : manualAddress || 'Formosa Capital',
         comments: manualComments,
         items: manualItems.map((i) => ({
           productId: i.productId,
@@ -991,7 +991,7 @@ const OrdersPage = () => {
                 required
                 value={manualCustomerPhone}
                 onChange={(e) => setManualCustomerPhone(e.target.value)}
-                placeholder="Ej: 351 612-3456"
+                placeholder="Ej: 370 496-8908"
                 className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
               />
             </div>
@@ -1028,13 +1028,13 @@ const OrdersPage = () => {
             {manualDeliveryMethod === 'SHIPPING' && (
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
-                  Dirección / Zona en Córdoba
+                  Dirección / Localidad
                 </label>
                 <input
                   type="text"
                   value={manualAddress}
                   onChange={(e) => setManualAddress(e.target.value)}
-                  placeholder="Ej: Av. Colón 1200, Nueva Córdoba"
+                  placeholder="Ej: Av. 25 de Mayo 450, Formosa"
                   className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
                 />
               </div>

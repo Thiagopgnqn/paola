@@ -9,8 +9,17 @@ import { getEffectiveCampaignStatus } from '../../pricing-engine/index.js';
 const STORAGE_KEY = 'paola_dismissed_announcement';
 const SESSION_CACHE_KEY = 'paola_cached_announcement';
 
+export const DEFAULT_ANNOUNCEMENT = {
+  id: 'default-store-announcement',
+  name: 'Mayorista desde 6 pares',
+  announcementText: 'Mayorista desde 6 pares · Envíos a todo el país',
+  compactText: 'Mayorista desde 6 pares · Todo el país',
+  announcementLink: '/catalogo',
+  showCountdown: false,
+};
+
 const getSyncInitialCampaign = () => {
-  if (typeof window === 'undefined') return null;
+  if (typeof window === 'undefined') return DEFAULT_ANNOUNCEMENT;
   try {
     const dismissedId = localStorage.getItem(STORAGE_KEY);
 
@@ -22,8 +31,10 @@ const getSyncInitialCampaign = () => {
         .filter((c) => c.effectiveStatus === 'ACTIVE' && c.active !== false)
         .sort((a, b) => (b.priority || 0) - (a.priority || 0));
       const active = activeList[0] || null;
-      if (active && active.id !== dismissedId) return active;
-      return null;
+      if (active) {
+        return active.id !== dismissedId ? active : null;
+      }
+      return dismissedId !== DEFAULT_ANNOUNCEMENT.id ? DEFAULT_ANNOUNCEMENT : null;
     }
 
     const cachedRaw = sessionStorage.getItem(SESSION_CACHE_KEY);
@@ -31,10 +42,11 @@ const getSyncInitialCampaign = () => {
       const parsed = JSON.parse(cachedRaw);
       if (parsed && parsed.id !== dismissedId) return parsed;
     }
+
+    return dismissedId !== DEFAULT_ANNOUNCEMENT.id ? DEFAULT_ANNOUNCEMENT : null;
   } catch {
-    // ignore storage errors
+    return DEFAULT_ANNOUNCEMENT;
   }
-  return null;
 };
 
 const formatCountdownBrief = (endsAt) => {
@@ -66,13 +78,19 @@ const AnnouncementBar = () => {
         const active = res.data;
         if (!isMounted) return;
 
+        let dismissedId = null;
+        try {
+          dismissedId = localStorage.getItem(STORAGE_KEY);
+        } catch {
+          // ignore
+        }
+
         if (active && active.id) {
           try {
             sessionStorage.setItem(SESSION_CACHE_KEY, JSON.stringify(active));
           } catch {
             // ignore
           }
-          const dismissedId = localStorage.getItem(STORAGE_KEY);
           if (dismissedId !== active.id) {
             setCampaign(active);
             setDismissed(false);
@@ -81,9 +99,18 @@ const AnnouncementBar = () => {
             }
             return;
           }
+          setCampaign(null);
+          setDismissed(true);
+          return;
         }
-        setCampaign(null);
-        setDismissed(true);
+
+        if (dismissedId !== DEFAULT_ANNOUNCEMENT.id) {
+          setCampaign(DEFAULT_ANNOUNCEMENT);
+          setDismissed(false);
+        } else {
+          setCampaign(null);
+          setDismissed(true);
+        }
       } catch {
         // Fallback silencioso si no hay campaña activa
       }
@@ -107,6 +134,27 @@ const AnnouncementBar = () => {
     return () => clearInterval(timer);
   }, [campaign?.showCountdown, campaign?.endsAt]);
 
+  const hasValidCountdown = Boolean(campaign?.showCountdown && countdownText);
+  const fullText = hasValidCountdown
+    ? `${campaign.name} · finaliza en ${countdownText}`
+    : campaign?.announcementText;
+  const compactText = hasValidCountdown
+    ? `${campaign.name} · ${countdownText}`
+    : campaign?.compactText || campaign?.announcementText;
+
+  const isVisible = Boolean(
+    !dismissed && campaign && fullText && !hasUnresolvedPlaceholder(fullText)
+  );
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const root = document.documentElement;
+    root.style.setProperty('--announcement-height', isVisible ? '36px' : '0px');
+    return () => {
+      root.style.setProperty('--announcement-height', '0px');
+    };
+  }, [isVisible]);
+
   const handleDismiss = () => {
     if (campaign?.id) {
       try {
@@ -118,31 +166,39 @@ const AnnouncementBar = () => {
     setDismissed(true);
   };
 
-  if (dismissed || !campaign) return null;
-
-  const hasValidCountdown = Boolean(campaign.showCountdown && countdownText);
-  const rawBaseText = hasValidCountdown
-    ? `${campaign.name} · finaliza en ${countdownText}`
-    : campaign.announcementText;
-
-  if (!rawBaseText || hasUnresolvedPlaceholder(rawBaseText)) {
-    return null;
-  }
+  if (!isVisible) return null;
 
   return (
     <aside
       aria-label="Aviso destacado"
       className="relative z-40 h-9 w-full bg-content text-white flex items-center"
     >
-      <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 text-xs">
+      <div className="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 text-xs">
         <div className="w-7 hidden sm:block shrink-0" aria-hidden="true" />
 
         <div className="flex-1 min-w-0 flex items-center justify-center gap-2">
-          <span className="truncate font-normal tabular-nums">{rawBaseText}</span>
+          {/* Versión compacta en <400px: sin "…" ni recorte de countdown */}
+          {campaign.announcementLink ? (
+            <Link
+              to={campaign.announcementLink}
+              className="min-[400px]:hidden font-normal text-[11px] min-[360px]:text-xs whitespace-nowrap tabular-nums hover:underline underline-offset-4"
+            >
+              {compactText}
+            </Link>
+          ) : (
+            <span className="min-[400px]:hidden font-normal text-[11px] min-[360px]:text-xs whitespace-nowrap tabular-nums">
+              {compactText}
+            </span>
+          )}
+
+          {/* Versión completa en >=400px */}
+          <span className="hidden min-[400px]:inline truncate font-normal tabular-nums">
+            {fullText}
+          </span>
           {campaign.announcementLink && (
             <Link
               to={campaign.announcementLink}
-              className="shrink-0 font-medium underline underline-offset-4 hover:text-white/80 transition-colors"
+              className="hidden min-[400px]:inline shrink-0 font-medium underline underline-offset-4 hover:text-white/80 transition-colors"
             >
               Ver más
             </Link>

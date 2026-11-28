@@ -24,7 +24,7 @@ export const generateWhatsAppLink = (order, items) => {
   }
 
   message += `\n*Modalidad de entrega:* ${
-    isPickup ? 'Retiro en local (Córdoba)' : 'Envío a domicilio'
+    isPickup ? 'Retiro en local (Formosa)' : 'Envío a domicilio'
   }\n`;
 
   if (!isPickup) {

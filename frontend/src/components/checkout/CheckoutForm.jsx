@@ -14,15 +14,15 @@ import { FiAlertCircle, FiTruck, FiMapPin } from 'react-icons/fi';
 import themeConfig from '../../config/theme';
 
 const ARGENTINA_PROVINCES = [
-  'Córdoba',
+  'Formosa',
   'Buenos Aires',
   'Ciudad Autónoma de Buenos Aires',
   'Catamarca',
   'Chaco',
   'Chubut',
+  'Córdoba',
   'Corrientes',
   'Entre Ríos',
-  'Formosa',
   'Jujuy',
   'La Pampa',
   'La Rioja',
@@ -121,7 +121,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
     customerName: '',
     customerPhone: '',
     customerEmail: '',
-    customerProvince: 'Córdoba',
+    customerProvince: 'Formosa',
     customerCity: '',
     customerPostalCode: '',
     customerAddress: '',
@@ -277,9 +277,9 @@ const CheckoutForm = ({ onOrderSuccess }) => {
         customerPhone: formData.customerPhone.trim(),
         customerEmail: formData.customerEmail.trim(),
         customerAddress: fullAddress,
-        customerProvince: formData.customerProvince.trim() || 'Córdoba',
-        customerCity: formData.customerCity.trim() || 'Córdoba',
-        customerPostalCode: formData.customerPostalCode.trim() || '5000',
+        customerProvince: formData.customerProvince.trim() || 'Formosa',
+        customerCity: formData.customerCity.trim() || 'Formosa Capital',
+        customerPostalCode: formData.customerPostalCode.trim() || '3600',
         deliveryMethod: formData.deliveryMethod,
         paymentMethod: transferDiscountEnabled ? paymentMethod || 'TRANSFER' : 'OTHER',
         couponCode: couponCode ? couponCode.trim() : undefined,
@@ -405,7 +405,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
             onChange={handleChange}
             onBlur={handleBlur}
             error={fieldErrors.customerPhone}
-            placeholder="Ej: 351 555 1234"
+            placeholder="Ej: 370 496 8908"
           />
 
           <Input
@@ -450,7 +450,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
             <div>
               <p className="text-sm font-semibold text-content">Envío a domicilio</p>
               <p className="text-xs text-content-secondary mt-0.5">
-                Coordinamos el envío por WhatsApp.
+                Coordinamos por WhatsApp (todo el país)
               </p>
             </div>
           </button>
@@ -470,7 +470,8 @@ const CheckoutForm = ({ onOrderSuccess }) => {
               <div>
                 <p className="text-sm font-semibold text-content">Retiro en local</p>
                 <p className="text-xs text-content-secondary mt-0.5">
-                  A coordinar por WhatsApp en Córdoba.
+                  {themeConfig.store?.address ||
+                    'Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa'}
                 </p>
               </div>
             </button>
@@ -507,7 +508,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 error={fieldErrors.customerCity}
-                placeholder="Ej: Córdoba Capital"
+                placeholder="Ej: Formosa Capital"
               />
 
               <div>
@@ -566,7 +567,7 @@ const CheckoutForm = ({ onOrderSuccess }) => {
                   onChange={handleChange}
                   onBlur={handleBlur}
                   error={fieldErrors.customerPostalCode}
-                  placeholder="Ej: 5000"
+                  placeholder="Ej: 3600"
                 />
               </div>
             </div>

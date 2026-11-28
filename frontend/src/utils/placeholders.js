@@ -30,7 +30,7 @@ export function extractPlaceholderTokens(value) {
 }
 
 /**
- * Arma el listado deduplicado de placeholders pendientes para el panel Admin.
+ * Arma el listado deduplicado de placeholders y datos a confirmar para el panel Admin.
  */
 export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) {
   const seenTokens = new Map();
@@ -49,14 +49,10 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
     }
   };
 
-  register(themeConfig?.contact?.phone, 'Número oficial de WhatsApp', 'frontend/src/config/theme.js (.env WHATSAPP)');
-  register(themeConfig?.contact?.deliveryZone, 'Zona y cobertura de envíos', 'frontend/src/config/theme.js');
   register(themeConfig?.policies?.shippingCostsAndTimes, 'Costos y plazos de envío', 'frontend/src/config/theme.js');
-  register(themeConfig?.contact?.address, 'Dirección del local o punto de retiro', 'frontend/src/config/theme.js');
   register(themeConfig?.contact?.hours, 'Horarios de atención', 'frontend/src/config/theme.js');
   register(themeConfig?.contact?.email, 'Correo electrónico oficial', 'frontend/src/config/theme.js');
   register(themeConfig?.contact?.legalEntity, 'Razón social y CUIT', 'frontend/src/config/theme.js');
-  register(themeConfig?.policies?.wholesaleMinimum, 'Condición o mínimo de compra mayorista', 'frontend/src/config/theme.js');
   register(themeConfig?.policies?.exchangeWindow, 'Plazo para cambios', 'frontend/src/config/theme.js');
   register(themeConfig?.policies?.exchangeConditions, 'Condiciones de cambio por talle o falla', 'frontend/src/config/theme.js');
   register(themeConfig?.sizeGuide?.placeholderNotice, 'Medidas oficiales en cm para /guia-de-talles', 'frontend/src/config/theme.js');
@@ -74,6 +70,29 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
     register(settings.shippingNoticeText, 'Aviso de envíos (Configuración Tienda)', 'Admin › Configuración');
     register(settings.generalTermsText, 'Condiciones generales (Configuración Tienda)', 'Admin › Configuración');
     register(settings.bankTransferInstructions, 'Instrucciones de transferencia', 'Admin › Configuración');
+  }
+
+  // Confirmaciones operativas cargadas desde WhatsApp de la tienda
+  const storeSource = themeConfig?.store?.sourceNote || 'Fuente: WhatsApp de la tienda — confirmar con Paola';
+  const confirmationItems = [
+    {
+      token: 'Confirmar con Paola · WhatsApp pedidos',
+      label: 'Línea de WhatsApp que recibe los pedidos',
+      source: storeSource,
+      currentValue: themeConfig?.store?.whatsappLines?.[themeConfig?.store?.orderRecipientIndex ?? 0]?.label || '',
+    },
+    {
+      token: 'Confirmar con Paola · Mayorista',
+      label: 'Condiciones mayoristas (descuento, mínimo, combinaciones)',
+      source: storeSource,
+      currentValue: themeConfig?.store?.wholesale?.text || '',
+    },
+  ];
+
+  for (const item of confirmationItems) {
+    if (!seenTokens.has(item.token)) {
+      seenTokens.set(item.token, item);
+    }
   }
 
   const defaults = themeConfig?.storeDefaults || {};

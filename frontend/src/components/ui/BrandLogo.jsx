@@ -76,7 +76,7 @@ const BrandLogo = ({
       </div>
       {showSubtitle && (
         <span className={`font-sans font-medium tracking-wider uppercase mt-1 ${s.sub} ${subColor}`}>
-          Por Mayor y Menor · Córdoba
+          Por Mayor y Menor · Formosa
         </span>
       )}
     </div>

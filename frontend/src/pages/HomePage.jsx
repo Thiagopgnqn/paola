@@ -29,7 +29,7 @@ const HomePage = () => {
       activeCampaign?.seoTitle ||
       (previewParam
         ? `Vista previa de campaña | ${themeConfig.brand.name}`
-        : 'Paola Calzados — Venta por mayor y por menor | Córdoba'),
+        : 'Paola Calzados — Venta por mayor y por menor | Formosa'),
     description: activeCampaign?.seoDescription || themeConfig.brand.description,
     noindex: Boolean(previewParam),
   });

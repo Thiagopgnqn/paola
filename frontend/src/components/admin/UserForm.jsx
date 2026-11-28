@@ -70,7 +70,7 @@ const UserForm = ({ initialData, currentUserId, onSubmit, loading, onCancel }) =
             name="phone"
             value={formData.phone}
             onChange={handleChange}
-            placeholder="Ej: 351 000 0000"
+            placeholder="Ej: 370 000 0000"
           />
         </div>
 

@@ -1,9 +1,35 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Button from '../ui/Button';
 import { FilterSidebarSkeleton } from '../ui/Skeleton';
 import client from '../../api/client';
 import { getColorSwatchBackground, isLightSwatch, sortSizes } from '../../utils/colorSwatches';
 import { FiX, FiChevronDown } from 'react-icons/fi';
+
+const FILTER_GROUPS_STORAGE_KEY = 'paola_catalog_filter_groups';
+const DEFAULT_OPEN_GROUPS = {
+  category: true,
+  size: true,
+  color: true,
+  price: false,
+};
+
+const readInitialOpenGroups = () => {
+  if (typeof window === 'undefined') return DEFAULT_OPEN_GROUPS;
+  try {
+    const raw = sessionStorage.getItem(FILTER_GROUPS_STORAGE_KEY);
+    if (!raw) return DEFAULT_OPEN_GROUPS;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return DEFAULT_OPEN_GROUPS;
+    return {
+      category: parsed.category !== undefined ? Boolean(parsed.category) : true,
+      size: parsed.size !== undefined ? Boolean(parsed.size) : true,
+      color: parsed.color !== undefined ? Boolean(parsed.color) : true,
+      price: parsed.price !== undefined ? Boolean(parsed.price) : false,
+    };
+  } catch {
+    return DEFAULT_OPEN_GROUPS;
+  }
+};
 
 const normalizeFacetList = (list = []) =>
   (Array.isArray(list) ? list : [])
@@ -34,7 +60,7 @@ const FilterGroup = ({ title, isOpen, onToggle, children }) => (
   </div>
 );
 
-const FilterSidebar = ({ filters, setFilters, isOpen, onClose }) => {
+const FilterSidebar = ({ filters, setFilters, isOpen, onClose, totalCount = null }) => {
   const [categories, setCategories] = useState([]);
   const [facetCategories, setFacetCategories] = useState(null);
   const [variantFacets, setVariantFacets] = useState({
@@ -42,12 +68,11 @@ const FilterSidebar = ({ filters, setFilters, isOpen, onClose }) => {
     colors: [],
   });
   const [loadingFacets, setLoadingFacets] = useState(true);
-  const [openGroups, setOpenGroups] = useState({
-    category: true,
-    size: true,
-    color: true,
-    price: true,
-  });
+  const [openGroups, setOpenGroups] = useState(() => readInitialOpenGroups());
+  const [showBottomFade, setShowBottomFade] = useState(false);
+
+  const desktopScrollRef = useRef(null);
+  const mobileDialogRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -131,16 +156,66 @@ const FilterSidebar = ({ filters, setFilters, isOpen, onClose }) => {
   }, [filters.minPrice, filters.maxPrice]);
 
   useEffect(() => {
-    if (!isOpen) return undefined;
-    const handleEsc = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', handleEsc);
-    return () => window.removeEventListener('keydown', handleEsc);
-  }, [isOpen, onClose]);
+    const dialog = mobileDialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen) {
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    } else if (dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute('open');
+    }
+  }, [isOpen]);
+
+  const hasActiveFilters = Boolean(
+    filters.onlyOffers ||
+      filters.category ||
+      filters.subcategory ||
+      filters.size ||
+      filters.color ||
+      filters.minPrice ||
+      filters.maxPrice
+  );
+
+  const updateScrollFade = useCallback(() => {
+    const el = desktopScrollRef.current;
+    if (!el) {
+      setShowBottomFade(false);
+      return;
+    }
+    const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowBottomFade(remaining > 6);
+  }, []);
+
+  useEffect(() => {
+    updateScrollFade();
+    if (typeof window === 'undefined') return undefined;
+    window.addEventListener('resize', updateScrollFade, { passive: true });
+    return () => window.removeEventListener('resize', updateScrollFade);
+  }, [
+    updateScrollFade,
+    openGroups,
+    categories,
+    variantFacets,
+    loadingFacets,
+    hasActiveFilters,
+  ]);
 
   const toggleGroup = (key) => {
-    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }));
+    setOpenGroups((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        sessionStorage.setItem(FILTER_GROUPS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
   };
 
   const handleCategorySelect = (slug) => {
@@ -208,11 +283,29 @@ const FilterSidebar = ({ filters, setFilters, isOpen, onClose }) => {
     displayedColors.push({ value: filters.color, count: 0 });
   }
 
+  const mobileApplyLabel =
+    totalCount !== null
+      ? `Ver ${totalCount} ${totalCount === 1 ? 'producto' : 'productos'}`
+      : 'Ver productos';
+
   const content =
     loadingFacets && displayCategories.length === 0 ? (
       <FilterSidebarSkeleton />
     ) : (
-      <div className="divide-y-0 min-h-[640px]">
+      <div className="divide-y-0">
+        {hasActiveFilters && (
+          <div className="pb-3 mb-1 border-b border-border">
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="min-h-[44px] w-full px-1 flex items-center justify-between text-xs font-medium text-brand-deep underline underline-offset-4 hover:text-content transition-colors"
+            >
+              <span>Limpiar filtros</span>
+              <FiX size={14} aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {/* Toggle simple Solo ofertas */}
         <div className="pb-4 border-b border-border">
           <button
@@ -448,62 +541,65 @@ const FilterSidebar = ({ filters, setFilters, isOpen, onClose }) => {
             </Button>
           </div>
         </FilterGroup>
-
-        <div className="pt-4">
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="min-h-[44px] w-full text-xs font-medium text-content-secondary underline underline-offset-4 hover:text-content transition-colors"
-          >
-            Limpiar filtros
-          </button>
-        </div>
       </div>
     );
 
   return (
     <>
-      {/* Bottom Sheet Móvil */}
-      {isOpen && (
+      {/* Bottom Sheet Móvil nativo (<dialog> para no romper el scroll de fondo) */}
+      <dialog
+        ref={mobileDialogRef}
+        onClose={onClose}
+        onClick={(e) => {
+          if (e.target === mobileDialogRef.current) onClose?.();
+        }}
+        aria-label="Filtros del catálogo"
+        className="p-0 m-0 mt-auto mb-0 w-full max-w-none max-h-[85svh] bg-surface text-content rounded-t-[16px] shadow-overlay border-t border-border backdrop:bg-content/45 backdrop:backdrop-blur-[2px] open:flex flex-col lg:hidden"
+      >
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
+          <h3 className="text-base font-semibold text-content">Filtrar</h3>
+          <button
+            type="button"
+            className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center text-content-secondary hover:text-content rounded-[10px]"
+            onClick={onClose}
+            aria-label="Cerrar filtros"
+          >
+            <FiX size={20} />
+          </button>
+        </div>
+
+        <div className="p-5 overflow-y-auto overscroll-contain flex-1">{content}</div>
+
+        <div className="p-4 border-t border-border bg-surface shrink-0">
+          <Button variant="primary" fullWidth size="md" onClick={onClose}>
+            {mobileApplyLabel}
+          </Button>
+        </div>
+      </dialog>
+
+      {/* Sidebar Desktop 240px con scroll propio */}
+      <aside className="hidden lg:block lg:w-60 shrink-0" aria-label="Filtros">
         <div
-          className="fixed inset-0 z-50 lg:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filtros del catálogo"
+          className="sticky"
+          style={{ top: 'calc(var(--top-chrome-height, 84px) + 16px)' }}
         >
           <div
-            className="fixed inset-0 bg-content/45 backdrop-blur-[2px]"
-            onClick={onClose}
-            aria-hidden="true"
-          />
-
-          <div className="fixed inset-x-0 bottom-0 max-h-[85svh] bg-surface rounded-t-[16px] shadow-overlay flex flex-col border-t border-border z-10">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-              <h3 className="text-base font-semibold text-content">Filtrar</h3>
-              <button
-                type="button"
-                className="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center text-content-secondary hover:text-content rounded-[10px]"
-                onClick={onClose}
-                aria-label="Cerrar filtros"
-              >
-                <FiX size={20} />
-              </button>
-            </div>
-
-            <div className="p-5 overflow-y-auto flex-1">{content}</div>
-
-            <div className="p-4 border-t border-border bg-surface">
-              <Button variant="primary" fullWidth size="md" onClick={onClose}>
-                Ver resultados
-              </Button>
-            </div>
+            ref={desktopScrollRef}
+            onScroll={updateScrollFade}
+            style={{
+              maxHeight: 'calc(100vh - var(--top-chrome-height, 84px) - 32px)',
+            }}
+            className="overflow-y-auto overscroll-contain filter-sidebar-scroll pr-2 pb-6"
+          >
+            {content}
           </div>
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-canvas via-canvas/85 to-transparent transition-opacity duration-150 ${
+              showBottomFade ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
         </div>
-      )}
-
-      {/* Sidebar Desktop 240px */}
-      <aside className="hidden lg:block lg:w-60 shrink-0" aria-label="Filtros">
-        <div className="sticky top-16">{content}</div>
       </aside>
     </>
   );

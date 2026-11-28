@@ -161,7 +161,9 @@ export const WholesaleBannerSection = () => {
               ¿Comprás por mayor?
             </h2>
             <p className="text-sm text-content-secondary">
-              Consultanos por precios mayoristas directo por WhatsApp.
+              {themeConfig.store?.wholesale?.text ||
+                'Mayorista a partir de 6 pares, surtidos o iguales'}
+              . Consultanos por precios mayoristas directo por WhatsApp.
             </p>
           </div>
 
@@ -248,6 +250,10 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
   const heroDesktopImg = getBrandImage('hero');
   const heroMobileImg = getBrandImage('heroMobile');
   const hasHeroPhoto = Boolean(heroDesktopImg || heroMobileImg);
+  const heroFocus = themeConfig.ui?.heroFocus || {
+    mobile: '72% 50%',
+    desktop: '65% 50%',
+  };
 
   const rawHeadline =
     config.headline ||
@@ -257,7 +263,7 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
   const subheadline =
     cleanPublicText(config.subheadline) ||
     cleanPublicText(activeCampaign?.subheadline) ||
-    'Venta por mayor y por menor desde Córdoba, Argentina.';
+    'Venta por mayor y por menor desde Formosa, Argentina.';
 
   const primaryLabel = config.ctaText || (activeCampaign ? 'Ver ofertas' : 'Ver novedades');
   const primaryLink =
@@ -273,17 +279,22 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
         !hasHeroPhoto ? 'paola-soft-bg' : ''
       }`}
     >
-      {/* Mobile (<768px): imagen arriba (aspect 4/3, sin texto encima) y copy abajo sobre blanco */}
+      {/* Mobile (<768px): imagen arriba centrada en el producto y copy abajo sobre blanco */}
       {hasHeroPhoto && (
-        <div className="md:hidden w-full aspect-[4/3] overflow-hidden bg-surface-placeholder">
+        <div
+          className={`md:hidden w-full overflow-hidden bg-surface-placeholder ${
+            heroMobileImg ? 'aspect-[4/5]' : 'aspect-square min-[380px]:aspect-[5/4]'
+          }`}
+        >
           <img
             src={heroMobileImg || heroDesktopImg}
             alt={headline}
-            width="900"
-            height="675"
+            width={heroMobileImg ? '900' : '900'}
+            height={heroMobileImg ? '1125' : '720'}
             fetchpriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-center"
+            style={{ objectPosition: heroMobileImg ? 'center' : heroFocus.mobile }}
+            className="w-full h-full object-cover"
           />
         </div>
       )}
@@ -296,7 +307,8 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
             alt={headline}
             fetchpriority="high"
             decoding="async"
-            className="w-full h-full object-cover object-center"
+            style={{ objectPosition: heroFocus.desktop }}
+            className="w-full h-full object-cover"
           />
           <div
             aria-hidden="true"
@@ -485,7 +497,7 @@ const DynamicSection = ({
               <h2 className="text-2xl sm:text-[32px] font-semibold text-content">
                 {cleanPublicText(
                   config.title,
-                  'Atención cercana en Córdoba para compras mayoristas y minoristas.'
+                  'Atención cercana en Formosa para compras mayoristas y minoristas.'
                 )}
               </h2>
               <p className="text-sm text-content-secondary leading-relaxed">
@@ -508,7 +520,7 @@ const DynamicSection = ({
                     height="750"
                     loading="lazy"
                     decoding="async"
-                    alt="Paola Calzados en Córdoba"
+                    alt="Paola Calzados en Formosa"
                     onError={() => setAboutImgError(true)}
                     className="w-full h-full object-cover"
                   />

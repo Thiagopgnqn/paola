@@ -358,7 +358,7 @@ const ProductPage = () => {
           title: `${product.name}${product.category?.name ? ` — ${product.category.name}` : ''}`,
           description: product.description
             ? product.description.slice(0, 155)
-            : `${product.name} disponible en ${themeConfig.brand.name}. Venta por mayor y por menor en Córdoba.`,
+            : `${product.name} disponible en ${themeConfig.brand.name}. Venta por mayor y por menor en Formosa.`,
           image: imageUrl,
           type: 'product',
           structuredData: {
@@ -473,14 +473,20 @@ const ProductPage = () => {
   }
 
   // Micro-info confirmada (ocultar ítems con placeholder)
-  const confirmedDeliveryZone = cleanPublicText(themeConfig.contact.deliveryZone);
   const confirmedExchangeWindow = cleanPublicText(themeConfig.policies.exchangeWindow);
+  const wholesaleInfoText =
+    themeConfig.store?.wholesale?.text || 'Mayorista a partir de 6 pares, surtidos o iguales';
+  const shippingInfoText =
+    themeConfig.store?.shippingText || 'Envíos a todo el país y al interior de Formosa';
+
   const microInfoItems = [
     {
       icon: FiTruck,
-      text: confirmedDeliveryZone
-        ? `Envíos en ${confirmedDeliveryZone}`
-        : 'Coordinamos envío o retiro por WhatsApp',
+      text: shippingInfoText,
+    },
+    {
+      icon: FiShoppingBag,
+      text: wholesaleInfoText,
     },
     ...(confirmedExchangeWindow
       ? [

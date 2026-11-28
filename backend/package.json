@@ -1,7 +1,7 @@
 {
   "name": "paola-calzados-backend",
   "version": "1.0.0",
-  "description": "Backend para Paola Calzados — Córdoba, Argentina",
+  "description": "Backend para Paola Calzados — Formosa, Argentina",
   "main": "src/index.js",
   "type": "module",
   "scripts": {

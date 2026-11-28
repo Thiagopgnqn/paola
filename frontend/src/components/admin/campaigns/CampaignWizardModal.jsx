@@ -355,7 +355,7 @@ const CampaignWizardModal = ({
                   type="text"
                   value={formData.subheadline || ''}
                   onChange={(e) => setFormData({ ...formData, subheadline: e.target.value })}
-                  placeholder="Ej: Zapatillas, sandalias y botas seleccionadas con envíos desde Córdoba."
+                  placeholder="Ej: Zapatillas, sandalias y botas seleccionadas con envíos desde Formosa."
                   className="w-full bg-canvas border border-border-strong rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-brand"
                 />
               </div>
@@ -424,7 +424,7 @@ const CampaignWizardModal = ({
                   rows="2"
                   value={formData.conditionsText || ''}
                   onChange={(e) => setFormData({ ...formData, conditionsText: e.target.value })}
-                  placeholder="Condiciones específicas, vigencia, límite de stock y alcance en Córdoba."
+                  placeholder="Condiciones específicas, vigencia, límite de stock y alcance de envíos desde Formosa."
                   className="w-full bg-canvas border border-border-strong rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-brand"
                 />
               </div>

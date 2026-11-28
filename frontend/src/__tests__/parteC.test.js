@@ -18,13 +18,13 @@ describe('Parte C — Número de pedido secuencial, flags confirmed y campaña d
       url: '/orders',
       data: {
         customerName: 'Carolina Test',
-        customerPhone: '3515551234',
+        customerPhone: '3704968908',
         customerEmail: '',
         deliveryMethod: 'DELIVERY',
-        customerAddress: 'Av. Colón 500, Córdoba',
-        customerCity: 'Córdoba',
-        customerProvince: 'Córdoba',
-        customerPostalCode: '5000',
+        customerAddress: 'Av. 25 de Mayo 500, Formosa',
+        customerCity: 'Formosa',
+        customerProvince: 'Formosa',
+        customerPostalCode: '3600',
         items: [{ productId: prod.id, variantId: variant.id, quantity: 1 }],
       },
     });

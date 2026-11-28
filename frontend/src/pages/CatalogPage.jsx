@@ -119,7 +119,7 @@ const CatalogPage = () => {
     title: `${pageTitle} | ${themeConfig.brand.name}`,
     description: `Explorá nuestro catálogo de ${
       pageTitle !== 'Catálogo' ? pageTitle.toLowerCase() : 'calzado para mujer, hombre, niñas y niños'
-    } en Córdoba.`,
+    } en Formosa.`,
   });
 
   const activeFiltersCount =
@@ -396,6 +396,7 @@ const CatalogPage = () => {
           setFilters={setFilters}
           isOpen={isMobileFiltersOpen}
           onClose={() => setIsMobileFiltersOpen(false)}
+          totalCount={totalCount}
         />
 
         <div className="flex-1 min-w-0">

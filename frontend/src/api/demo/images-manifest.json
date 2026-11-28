@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-11-28T21:47:06.489Z",
+  "generatedAt": "2026-11-28T22:28:36.397Z",
   "brand": {
     "hero": "/images/brand/hero.webp",
-    "heroMobile": null,
+    "heroMobile": "/images/brand/hero-mobile.webp",
     "category-mujer": null,
     "category-hombre": null,
     "category-ninas": null,

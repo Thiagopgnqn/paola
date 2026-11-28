@@ -1,25 +1,45 @@
 /**
  * CONFIGURACIÓN CENTRAL DE MARCA Y TEMA — PAOLA CALZADOS
- * Tienda de calzado por mayor y por menor en Córdoba, Argentina.
+ * Tienda de calzado por mayor y por menor en Formosa, Argentina.
  *
  * IMPORTANTE: Los datos aún no confirmados con la clienta permanecen
- * expresamente marcados entre corchetes [PLACEHOLDER].
+ * expresamente marcados entre corchetes [PLACEHOLDER] o anotados para confirmar.
  */
 
 const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true';
 
 const DEMO_WHATSAPP_TEST = String(
-  import.meta.env.VITE_DEMO_WHATSAPP || '5493510000000'
+  import.meta.env.VITE_DEMO_WHATSAPP || '5493700000000'
 ).replace(/\D/g, '');
 
+// Fuente: WhatsApp de la tienda — confirmar con Paola
+const STORE_CONFIG = {
+  sourceNote: 'Fuente: WhatsApp de la tienda — confirmar con Paola',
+  city: 'Formosa',
+  province: 'Formosa',
+  country: 'Argentina',
+  address: 'Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa',
+  whatsappLines: [
+    { label: 'Pedidos para otras provincias', phone: '5493704968908' },
+    { label: 'Ruta 81', phone: '5493705108450' },
+    { label: 'Ruta 11', phone: '5493704093629' },
+  ],
+  orderRecipientIndex: 0, // Fuente: WhatsApp de la tienda — confirmar con Paola
+  wholesale: {
+    minPairs: 6,
+    text: 'Mayorista a partir de 6 pares, surtidos o iguales',
+  },
+  shippingText: 'Envíos a todo el país y al interior de Formosa',
+};
+
 const SHIPPING_NOTICE =
-  'Envíos en [ZONA DE ENVÍO] — [COSTOS Y PLAZOS DE ENVÍO]. También podés retirar en [DIRECCIÓN DEL LOCAL] en [HORARIOS].';
+  `${STORE_CONFIG.shippingText} — [COSTOS Y PLAZOS DE ENVÍO]. También podés retirar en ${STORE_CONFIG.address} en [HORARIOS].`;
 
 const RETURNS_POLICY_NOTICE =
   'Cambios y devoluciones: [PLAZO DE CAMBIOS] · [CONDICIONES DE CAMBIO POR TALLE O FALLA].';
 
 const WHOLESALE_NOTICE =
-  'Venta por mayor y por menor. Compra mayorista: [MÍNIMO DE COMPRA MAYORISTA].';
+  `Venta por mayor y por menor. ${STORE_CONFIG.wholesale.text}.`;
 
 const REGRET_BUTTON_NOTICE =
   '[TEXTO Y CANAL DE GESTIÓN DEL BOTÓN DE ARREPENTIMIENTO — VERIFICAR NORMATIVA VIGENTE (LEY 24.240 / RES. 424/2020 SCI)]';
@@ -32,14 +52,39 @@ const resolveWhatsAppDigits = (raw) => {
 };
 
 /**
- * Construye un enlace seguro a WhatsApp.
- * Si no hay número real configurado:
- * - En modo demo usa el número ficticio de prueba (TEST).
- * - En producción devuelve null para evitar enlaces rotos.
+ * Formatea un teléfono argentino tipo 5493704968908 -> +54 9 370 496-8908
+ */
+export const formatArgentinePhone = (rawDigits) => {
+  const digits = String(rawDigits || '').replace(/\D/g, '');
+  if (digits.startsWith('549') && digits.length === 13) {
+    return `+54 9 ${digits.slice(3, 6)} ${digits.slice(6, 9)}-${digits.slice(9)}`;
+  }
+  return digits ? `+${digits}` : '';
+};
+
+/**
+ * Construye un enlace wa.me para una línea específica (por ejemplo, footer).
+ */
+export const buildWhatsAppLineUrl = (phoneDigits, message = '') => {
+  const digits = resolveWhatsAppDigits(phoneDigits);
+  if (!digits) return null;
+  const textParam = message ? `?text=${encodeURIComponent(message)}` : '';
+  return `https://wa.me/${digits}${textParam}`;
+};
+
+/**
+ * Construye un enlace seguro a WhatsApp para acciones generales y consultas.
+ * - En modo demo: usa VITE_DEMO_WHATSAPP o el número ficticio TEST (5493700000000).
+ * - En producción: usa VITE_WHATSAPP_PHONE o la línea principal configurada en store.whatsappLines.
  */
 export const buildWhatsAppUrl = (message = '') => {
-  const configured = resolveWhatsAppDigits(import.meta.env.VITE_DEMO_WHATSAPP);
-  const digits = configured || (isDemoMode ? DEMO_WHATSAPP_TEST : null);
+  const primaryRealPhone =
+    STORE_CONFIG.whatsappLines[STORE_CONFIG.orderRecipientIndex]?.phone ||
+    STORE_CONFIG.whatsappLines[0]?.phone;
+  const digits = isDemoMode
+    ? resolveWhatsAppDigits(import.meta.env.VITE_DEMO_WHATSAPP) || DEMO_WHATSAPP_TEST
+    : resolveWhatsAppDigits(import.meta.env.VITE_WHATSAPP_PHONE) ||
+      resolveWhatsAppDigits(primaryRealPhone);
   if (!digits) return null;
   const textParam = message ? `?text=${encodeURIComponent(message)}` : '';
   return `https://wa.me/${digits}${textParam}`;
@@ -49,12 +94,12 @@ const FAQ_ITEMS = [
   {
     question: '¿Venden por mayor y por menor?',
     answer:
-      'Sí, en Paola Calzados vendemos por mayor y por menor. Consultanos por precios mayoristas y condiciones vigentes directo por WhatsApp.',
+      `Sí, en Paola Calzados vendemos por mayor y por menor (${STORE_CONFIG.wholesale.text}). Consultanos por precios mayoristas y condiciones vigentes directo por WhatsApp.`,
   },
   {
     question: '¿Cómo coordinan los envíos y retiros?',
     answer:
-      'Coordinamos pago y envío por WhatsApp una vez que enviás tu pedido, indicándote las opciones disponibles para tu localidad.',
+      `${STORE_CONFIG.shippingText}. Coordinamos pago y envío por WhatsApp una vez que enviás tu pedido, indicándote las opciones disponibles para tu localidad. También podés retirar en ${STORE_CONFIG.address}.`,
   },
   {
     question: '¿Cómo consulto disponibilidad de talles o modelos?',
@@ -68,28 +113,39 @@ const FAQ_ITEMS = [
   },
 ];
 
+const primaryLineDigits =
+  STORE_CONFIG.whatsappLines[STORE_CONFIG.orderRecipientIndex]?.phone ||
+  STORE_CONFIG.whatsappLines[0]?.phone;
+const primaryLineFormatted = formatArgentinePhone(primaryLineDigits);
+
 export const themeConfig = {
   brand: {
     name: 'Paola Calzados',
     shortName: 'Paola',
     subtitle: 'Calzados',
     fullName: 'PAOLA CALZADOS',
-    tagline: 'Calzado por mayor y por menor · Córdoba, Argentina',
+    tagline: 'Calzado por mayor y por menor · Formosa, Argentina',
     logo: '/brand/logo-horizontal.svg',
     logoVertical: '/brand/logo-vertical.svg',
     ogImage: '/images/brand/og-image.png',
     favicon: '/favicon.svg',
     description:
-      'Tienda de calzado por mayor y por menor en Córdoba, Argentina. Modelos para mujer, hombre, niños y niñas: zapatillas, sandalias y urbanos con atención directa por WhatsApp.',
+      'Tienda de calzado por mayor y por menor en Formosa, Argentina. Envíos a todo el país y al interior de Formosa. Modelos para mujer, hombre, niños y niñas con atención directa por WhatsApp.',
     currencySymbol: '$',
     currencyCode: 'ARS',
     unitName: 'par',
     unitNamePlural: 'pares',
   },
 
+  store: STORE_CONFIG,
+
   ui: {
     productImageAspect: '4/5',
     newBadgeDays: 30,
+    heroFocus: {
+      mobile: '72% 50%',
+      desktop: '65% 50%',
+    },
   },
 
   storeDefaults: {
@@ -119,11 +175,6 @@ export const themeConfig = {
    * y `/admin/configuracion` los enumera en "Datos pendientes de completar".
    */
   pendingCopy: {
-    wholesaleConditions: {
-      label: 'Condiciones de compra mayorista (mínimos / packs)',
-      value: '[MÍNIMO DE COMPRA MAYORISTA]',
-      fallback: 'Consultanos por precios mayoristas.',
-    },
     paymentMethods: {
       label: 'Medios de pago confirmados',
       value: '[MEDIOS DE PAGO CONFIRMADOS]',
@@ -134,9 +185,9 @@ export const themeConfig = {
       value: '[COSTOS Y PLAZOS DE ENVÍO]',
       fallback: 'Coordinamos pago y envío por WhatsApp.',
     },
-    pickupAddressAndHours: {
-      label: 'Dirección del local y horarios de retiro',
-      value: '[DIRECCIÓN DEL LOCAL] · [HORARIOS]',
+    pickupHours: {
+      label: 'Horarios de atención y retiro',
+      value: '[HORARIOS]',
       fallback: 'Retiro a coordinar por WhatsApp.',
     },
     exchangePolicy: {
@@ -166,12 +217,12 @@ export const themeConfig = {
     {
       id: 'wholesale',
       title: 'Por mayor y por menor',
-      description: 'Consultanos por precios mayoristas.',
+      description: STORE_CONFIG.wholesale.text,
     },
     {
       id: 'shipping',
       title: 'Envíos y retiro',
-      description: 'Coordinamos pago y envío por WhatsApp.',
+      description: STORE_CONFIG.shippingText,
     },
     {
       id: 'whatsapp',
@@ -303,7 +354,7 @@ export const themeConfig = {
     regretButtonNotice: REGRET_BUTTON_NOTICE,
     exchangeWindow: '[PLAZO DE CAMBIOS]',
     exchangeConditions: '[CONDICIONES DE CAMBIO POR TALLE O FALLA]',
-    wholesaleMinimum: '[MÍNIMO DE COMPRA MAYORISTA]',
+    wholesaleMinimum: STORE_CONFIG.wholesale.text,
     shippingCostsAndTimes: '[COSTOS Y PLAZOS DE ENVÍO]',
   },
 
@@ -314,18 +365,19 @@ export const themeConfig = {
   faqs: FAQ_ITEMS,
 
   contact: {
-    city: 'Córdoba, Argentina',
-    address: '[DIRECCIÓN DEL LOCAL]',
-    deliveryZone: '[ZONA DE ENVÍO]',
-    phone: '[WHATSAPP]',
-    phoneDisplay: '[WHATSAPP]',
-    whatsapp: isDemoMode ? DEMO_WHATSAPP_TEST : '[WHATSAPP]',
-    whatsappNumber: isDemoMode ? DEMO_WHATSAPP_TEST : '[WHATSAPP]',
+    city: 'Formosa, Argentina',
+    address: STORE_CONFIG.address,
+    deliveryZone: STORE_CONFIG.shippingText,
+    phone: primaryLineFormatted,
+    phoneDisplay: primaryLineFormatted,
+    whatsapp: isDemoMode ? DEMO_WHATSAPP_TEST : primaryLineDigits,
+    whatsappNumber: isDemoMode ? DEMO_WHATSAPP_TEST : primaryLineDigits,
     whatsappTestNumber: DEMO_WHATSAPP_TEST,
     isWhatsAppTestMode: isDemoMode && !resolveWhatsAppDigits(import.meta.env.VITE_DEMO_WHATSAPP),
     whatsappDefaultMessage:
       'Hola Paola Calzados, quería hacer una consulta sobre calzado por mayor o menor.',
     buildWhatsAppUrl,
+    buildWhatsAppLineUrl,
     hours: '[HORARIOS]',
     schedule: '[HORARIOS]',
     email: '[EMAIL]',

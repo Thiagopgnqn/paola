@@ -210,7 +210,7 @@ const CampaignLandingPage = () => {
           </div>
           <div className="flex flex-col items-center">
             <FiTruck className="text-brand-deep text-2xl mb-2" />
-            <h3 className="font-display font-bold text-xs uppercase tracking-wider text-content">Entregas en Córdoba</h3>
+            <h3 className="font-display font-bold text-xs uppercase tracking-wider text-content">Envíos a todo el país</h3>
             <p className="text-xs text-content-secondary mt-1">Coordinación directa por WhatsApp</p>
           </div>
         </div>

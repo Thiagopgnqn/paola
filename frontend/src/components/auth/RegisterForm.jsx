@@ -65,7 +65,7 @@ const RegisterForm = () => {
         name="phone"
         value={formData.phone}
         onChange={handleChange}
-        placeholder="Ej: 351 000 0000"
+        placeholder="Ej: 370 000 0000"
       />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Input

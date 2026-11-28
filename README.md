@@ -1,6 +1,6 @@
 # Paola Calzados — Ecommerce (Mayorista y Minorista)
 
-Tienda online para **Paola Calzados** (Córdoba, Argentina · Instagram [`@paola_calzadoss`](https://www.instagram.com/paola_calzadoss/)), dedicada a la venta de calzado **por mayor y por menor** para mujer, hombre, niños y niñas.
+Tienda online para **Paola Calzados** (Formosa, Argentina · Instagram [`@paola_calzadoss`](https://www.instagram.com/paola_calzadoss/)), dedicada a la venta de calzado **por mayor y por menor** para mujer, hombre, niños y niñas.
 
 Incluye catálogo navegable por categorías y variantes, fichas de producto con selector de variantes y stock real, carrito persistente, checkout optimizado con envío de pedido directo a **WhatsApp**, motor de precios y promociones con historial de 30 días, y un **Panel de Administración (`/admin`)** completo. También cuenta con **Modo Demo client-side** (`VITE_DEMO_MODE=true`) listo para previsualizar en Vercel sin backend ni base de datos.
 
@@ -55,8 +55,10 @@ Con `VITE_DEMO_MODE=true` la aplicación corre íntegramente en el navegador usa
 - **Credenciales Admin Demo**:
   - Email: `admin@paolacalzados.demo`
   - Contraseña: `demo1234`
-- **WhatsApp en Demo**: si no se configura `VITE_DEMO_WHATSAPP`, usa el número ficticio marcado como TEST (`5493510000000`) para que el flujo de checkout pueda probarse de punta a punta sin errores. El mensaje generado inicia con:
-  `"Hola Paola Calzados, quiero hacer este pedido:"`
+- **WhatsApp en Demo vs Producción**:
+  - **En Modo Demo (`VITE_DEMO_MODE=true`)**: los pedidos del checkout y los botones "Consultar por WhatsApp" usan `VITE_DEMO_WHATSAPP` (por defecto `5493700000000`, número ficticio TEST) para probar el flujo sin molestar a las líneas comerciales. El footer muestra igualmente la dirección real y las 3 líneas de WhatsApp cargadas en `theme.js`.
+  - **En Producción (`VITE_DEMO_MODE=false` o backend)**: el checkout y las consultas usan la línea configurada en `WHATSAPP_PHONE` / `store.whatsappLines[store.orderRecipientIndex]`.
+  - **Para probar la demo en Vercel con un número real**: ir en Vercel a **Project Settings → Environment Variables**, editar o crear `VITE_DEMO_WHATSAPP` con el número en formato internacional sin `+` ni espacios (ej. `5493704968908`), guardar y ejecutar **Redeploy** sobre el deployment actual.
 
 ## Deploy de la demo en Vercel
 
@@ -69,7 +71,7 @@ Para publicar la versión de demostración sin backend ni base de datos:
    - **Output Directory**: `dist`
 2. Configurá las variables de entorno en Vercel:
    - `VITE_DEMO_MODE=true` (**obligatoria**: `frontend/vite.config.js` prioriza `process.env.VITE_DEMO_MODE` sobre los archivos locales, activa el adaptador client-side y configura el modo no indexable con `<meta name="robots" content="noindex, nofollow" />`, `robots.txt` con `Disallow: /` y exclusión de `sitemap.xml`).
-   - `VITE_DEMO_WHATSAPP=5493510000000` *(opcional; número de prueba por defecto)*.
+   - `VITE_DEMO_WHATSAPP=5493700000000` *(opcional; número ficticio TEST por defecto. Reemplazarlo y hacer Redeploy si querés que los pedidos demo abran un WhatsApp real)*.
    - `VITE_SITE_URL=https://tu-dominio.vercel.app` *(opcional)*.
 3. Desplegá (el archivo [frontend/vercel.json](frontend/vercel.json) ya incluye los rewrites SPA hacia `/index.html`).
 
@@ -129,7 +131,7 @@ npm run dev:frontend
 | Variable | Uso | Ejemplo / Default |
 |----------|-----|-------------------|
 | `VITE_DEMO_MODE` | Activa el adaptador client-side sin backend | `true` o `false` |
-| `VITE_DEMO_WHATSAPP` | WhatsApp destino en modo demo | `5493510000000` *(TEST)* |
+| `VITE_DEMO_WHATSAPP` | WhatsApp destino en modo demo | `5493700000000` *(TEST)* |
 | `VITE_API_URL` | URL base de API en producción | `/api` |
 | `VITE_SITE_URL` | URL pública para enlaces UTM / canonical | `https://paola-calzados.vercel.app` |
 | `VITE_META_PIXEL_ID` | Meta Pixel (opcional; vacío = desactivado) | `""` |
@@ -142,7 +144,7 @@ npm run dev:frontend
 | `PORT` | Puerto HTTP de Express (`4000`) |
 | `FRONTEND_URL` | Origen permitido para CORS (`http://localhost:5173`) |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | Secretos de firma de tokens |
-| `WHATSAPP_PHONE` | Número real de Paola Calzados sin `+` (`[WHATSAPP]`). Si queda vacío o como placeholder, el sistema evita enlaces rotos. |
+| `WHATSAPP_PHONE` | Número real principal de Paola Calzados sin `+` (ej. `5493704968908`). Si queda vacío o como placeholder, el sistema evita enlaces rotos. |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Subida de fotos a la carpeta `paola-calzados` en Cloudinary |
 | `META_PIXEL_ID` / `META_CAPI_ACCESS_TOKEN` / `META_TEST_EVENT_CODE` | Tracking server-side opcional (solo envía IDs/SKUs e importes ARS, sin PII innecesaria) |
 
@@ -185,13 +187,11 @@ npm run dev:frontend
 Antes de salir a producción es necesario pedirle a Paola estos datos para reemplazar los corchetes en [frontend/src/config/theme.js](frontend/src/config/theme.js), `.env` y textos legales:
 
 - **`[MEDIDAS A CONFIRMAR CON PAOLA]`** (`themeConfig.sizeGuide.placeholderNotice`): mientras este placeholder esté presente, `/guia-de-talles` oculta las tablas numéricas de equivalencias y muestra solo las instrucciones para medir el pie + el botón de consulta por WhatsApp. Al cargar las medidas oficiales y quitar los corchetes se habilita la tabla automáticamente.
-- **`[WHATSAPP]`** (`WHATSAPP_PHONE` y `VITE_DEMO_WHATSAPP`): número oficial de WhatsApp de pedidos (actualmente usa `5493510000000` marcado como TEST en modo demo).
+- **Línea de WhatsApp que recibe los pedidos** *(Fuente: WhatsApp de la tienda — confirmar con Paola)*: confirmar si `store.orderRecipientIndex` apunta a `5493704968908` u otra de las líneas configuradas en `frontend/src/config/theme.js`.
+- **Condiciones mayoristas (descuento, mínimo, combinaciones)** *(Fuente: WhatsApp de la tienda — confirmar con Paola)*: actualmente configurado como `Mayorista a partir de 6 pares, surtidos o iguales`; confirmar si aplica tabla de descuentos o reglas adicionales en Fase 3.
 - **`[EMAIL]`**: casilla oficial de contacto y atención al cliente.
-- **`[DIRECCIÓN DEL LOCAL]`**: dirección física o punto de retiro en Córdoba (si corresponde mostrarla).
-- **`[HORARIOS]`**: días y horarios de atención al público / WhatsApp / retiros.
-- **`[ZONA DE ENVÍO]`**: cobertura de envíos (Córdoba Capital, interior provincial, todo el país por correo/expreso).
-- **`[COSTOS Y PLAZOS DE ENVÍO]`**: tarifas o criterios de envío gratis y demoras estimadas.
-- **`[MÍNIMO DE COMPRA MAYORISTA]`**: cantidad mínima de pares, curva de talles o monto mínimo para acceder a modalidad mayorista.
+- **`[HORARIOS]`**: días y horarios de atención al público / WhatsApp / retiros en Formosa (`Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa`).
+- **`[COSTOS Y PLAZOS DE ENVÍO]`**: tarifas o criterios de envío gratis y demoras estimadas (envíos a todo el país y al interior de Formosa).
 - **`[PLAZO DE CAMBIOS]`**: cantidad de días permitidos para gestionar cambios.
 - **`[CONDICIONES DE CAMBIO POR TALLE O FALLA]`**: requisitos del calzado (sin uso, caja original, comprobante) y costos de traslado.
 - **`[RAZÓN SOCIAL / CUIT]`**: datos fiscales y de titularidad exigidos en Términos y Política de Privacidad.

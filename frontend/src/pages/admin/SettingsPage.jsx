@@ -19,8 +19,8 @@ const DEFAULT_SETTINGS = {
   transferDiscountEnabled: true,
   transferDiscountConfirmed: false,
   priceHistoryDays: 30,
-  generalTermsText: 'Venta de calzado por mayor y por menor en Córdoba. Consultá disponibilidad de talles y mínimos mayoristas.',
-  shippingNoticeText: 'Envíos en [ZONA DE ENVÍO] — [COSTOS Y PLAZOS DE ENVÍO].',
+  generalTermsText: 'Venta de calzado por mayor y por menor en Formosa. Mayorista a partir de 6 pares, surtidos o iguales.',
+  shippingNoticeText: 'Envíos a todo el país y al interior de Formosa — [COSTOS Y PLAZOS DE ENVÍO].',
   bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
 };
 

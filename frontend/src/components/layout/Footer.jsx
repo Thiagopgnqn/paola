@@ -2,7 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { FiInstagram, FiMail, FiMapPin, FiClock } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
-import themeConfig, { buildWhatsAppUrl } from '../../config/theme';
+import themeConfig, {
+  buildWhatsAppUrl,
+  buildWhatsAppLineUrl,
+  formatArgentinePhone,
+} from '../../config/theme';
 import BrandLogo from '../ui/BrandLogo';
 import NewsletterForm from '../newsletter/NewsletterForm';
 import { cleanPublicText } from '../../utils/placeholders';
@@ -13,8 +17,8 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
   const { isAdmin } = useAuth();
   const demoActive = isDemoMode();
   const whatsappUrl = buildWhatsAppUrl(themeConfig.contact.whatsappDefaultMessage);
-  const publicPhone = cleanPublicText(themeConfig.contact.phone);
-  const publicAddress = cleanPublicText(themeConfig.contact.address);
+  const whatsappLines = themeConfig.store?.whatsappLines || [];
+  const publicAddress = cleanPublicText(themeConfig.store?.address || themeConfig.contact.address);
   const publicHours = cleanPublicText(themeConfig.contact.hours);
   const publicEmail = cleanPublicText(themeConfig.contact.email);
   const publicLegalEntity = cleanPublicText(themeConfig.contact.legalEntity);
@@ -164,15 +168,11 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
           <div className="lg:col-span-3 space-y-2.5 text-xs">
             <h3 className="text-sm font-semibold text-content mb-3">Contacto</h3>
             <p className="flex items-start gap-2">
-              <FiMapPin className="mt-0.5 shrink-0 text-content" size={14} />
-              <span>
-                {publicAddress
-                  ? `${themeConfig.contact.city} · ${publicAddress}`
-                  : themeConfig.contact.city}
-              </span>
+              <FiMapPin className="mt-0.5 shrink-0 text-content" size={14} aria-hidden="true" />
+              <span>{publicAddress || themeConfig.contact.city}</span>
             </p>
             <p className="flex items-start gap-2">
-              <FiInstagram className="mt-0.5 shrink-0 text-content" size={14} />
+              <FiInstagram className="mt-0.5 shrink-0 text-content" size={14} aria-hidden="true" />
               <a
                 href={themeConfig.contact.instagramUrl}
                 target="_blank"
@@ -182,28 +182,41 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
                 {themeConfig.contact.instagram}
               </a>
             </p>
-            {whatsappUrl && (
-              <p className="flex items-start gap-2">
-                <FaWhatsapp className="mt-0.5 shrink-0 text-content" size={14} />
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-content font-medium hover:text-brand-deep hover:underline"
-                >
-                  {publicPhone || 'Consultanos por WhatsApp'}
-                </a>
-              </p>
-            )}
+            {whatsappLines.map((line) => {
+              const lineUrl = buildWhatsAppLineUrl(
+                line.phone,
+                themeConfig.contact.whatsappDefaultMessage
+              );
+              const formattedPhone = formatArgentinePhone(line.phone);
+              if (!lineUrl) return null;
+              return (
+                <div key={line.phone} className="flex items-start gap-2">
+                  <FaWhatsapp className="mt-0.5 shrink-0 text-content" size={14} aria-hidden="true" />
+                  <div className="min-w-0">
+                    <span className="block text-[11px] text-content-secondary leading-tight">
+                      {line.label}
+                    </span>
+                    <a
+                      href={lineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-content font-medium hover:text-brand-deep hover:underline tabular-nums inline-block py-0.5"
+                    >
+                      {formattedPhone}
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
             {publicHours && (
               <p className="flex items-start gap-2">
-                <FiClock className="mt-0.5 shrink-0 text-content" size={14} />
+                <FiClock className="mt-0.5 shrink-0 text-content" size={14} aria-hidden="true" />
                 <span>{publicHours}</span>
               </p>
             )}
             {publicEmail && (
               <p className="flex items-start gap-2">
-                <FiMail className="mt-0.5 shrink-0 text-content" size={14} />
+                <FiMail className="mt-0.5 shrink-0 text-content" size={14} aria-hidden="true" />
                 <a
                   href={`mailto:${publicEmail}`}
                   className="hover:text-brand-deep hover:underline"
@@ -243,7 +256,7 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
             © {new Date().getFullYear()} Paola Calzados
             {publicLegalEntity ? ` (${publicLegalEntity})` : ''}. Todos los derechos reservados.
           </p>
-          <p>Venta de calzado por mayor y por menor · Córdoba</p>
+          <p>Venta de calzado por mayor y por menor · Formosa</p>
         </div>
       </div>
     </footer>

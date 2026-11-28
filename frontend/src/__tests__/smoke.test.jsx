@@ -190,7 +190,10 @@ describe('Phase 2 UI interactions (ProductPage, SizeGuidePage, ProductCard, Prod
     });
 
     expect(container.textContent).toContain('Datos pendientes de completar');
-    expect(container.textContent).toContain('[ZONA DE ENVÍO]');
+    expect(container.textContent).not.toContain('[ZONA DE ENVÍO]');
+    expect(container.textContent).not.toContain('[DIRECCIÓN DEL LOCAL]');
+    expect(container.textContent).toContain('Línea de WhatsApp que recibe los pedidos');
+    expect(container.textContent).toContain('Condiciones mayoristas (descuento, mínimo, combinaciones)');
     expect(container.textContent).toContain('Valor de ejemplo — confirmar con Paola');
     expect(container.textContent).toContain('Valor de ejemplo ($4.500)');
   });

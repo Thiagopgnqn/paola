@@ -16,7 +16,7 @@ const CartPage = () => {
 
   useSEO({
     title: `Tu carrito | ${themeConfig.brand.name}`,
-    description: `Revisá tu pedido en ${themeConfig.brand.name}. Venta por mayor y por menor en Córdoba.`,
+    description: `Revisá tu pedido en ${themeConfig.brand.name}. Venta por mayor y por menor en Formosa.`,
   });
 
   useEffect(() => {

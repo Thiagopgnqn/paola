@@ -1,6 +1,6 @@
 # DESIGN.md — Sistema de Diseño Paola Calzados
 
-Referencia oficial de tokens, tipografía, espaciado, componentes y reglas de composición para el ecommerce de **Paola Calzados** (venta por mayor y por menor, Córdoba, Argentina).
+Referencia oficial de tokens, tipografía, espaciado, componentes y reglas de composición para el ecommerce de **Paola Calzados** (venta por mayor y por menor, Formosa, Argentina).
 
 ---
 

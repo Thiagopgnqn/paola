@@ -30,7 +30,7 @@ const LegalPage = () => {
   useSEO({
     title: `Información legal, cambios y envíos | ${themeConfig.brand.name}`,
     description:
-      'Políticas de venta por mayor y menor, envíos, cambios, privacidad y botón de arrepentimiento de Paola Calzados en Córdoba, Argentina.',
+      'Políticas de venta por mayor y menor, envíos, cambios, privacidad y botón de arrepentimiento de Paola Calzados en Formosa, Argentina.',
   });
 
   useEffect(() => {
