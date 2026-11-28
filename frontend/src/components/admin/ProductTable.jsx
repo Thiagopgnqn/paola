@@ -84,11 +84,11 @@ const ProductTable = ({
       aria-label="Tabla de productos"
       className="overflow-x-auto bg-surface rounded-[12px] border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
-      <table className="min-w-full divide-y divide-border text-sm">
+      <table className="w-full divide-y divide-border text-sm">
         <thead className="bg-surface sticky top-0 z-10 border-b border-border">
           <tr>
             {onToggleSelect && (
-              <th scope="col" className="px-3 py-3 text-left w-10">
+              <th scope="col" className="px-2.5 py-3 text-left w-10">
                 <input
                   type="checkbox"
                   checked={allSelected}
@@ -100,37 +100,37 @@ const ProductTable = ({
             )}
             <th
               scope="col"
-              className="sticky left-0 z-20 bg-surface px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="sticky left-0 z-20 bg-surface px-2.5 xl:px-3.5 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Producto
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="px-2.5 xl:px-3.5 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Categoría
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="px-2.5 xl:px-3.5 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Precio
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="px-2.5 xl:px-3.5 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Stock
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="px-2.5 xl:px-3.5 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Estado
             </th>
             <th
               scope="col"
-              className="px-4 py-3 text-right text-xs font-medium text-content-secondary whitespace-nowrap"
+              className="px-2.5 xl:px-3.5 py-3 text-right text-xs font-medium text-content-secondary whitespace-nowrap"
             >
               Acciones
             </th>
@@ -171,7 +171,7 @@ const ProductTable = ({
                 }`}
               >
                 {onToggleSelect && (
-                  <td className="px-3 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+                  <td className="px-2.5 py-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                     <input
                       type="checkbox"
                       checked={isSelected}
@@ -182,8 +182,8 @@ const ProductTable = ({
                   </td>
                 )}
 
-                <td className="sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 px-4 py-2 whitespace-nowrap transition-colors">
-                  <div className="flex items-center gap-3">
+                <td className="sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 px-2.5 xl:px-3.5 py-2 whitespace-nowrap transition-colors">
+                  <div className="flex items-center gap-2.5">
                     <div className="w-10 h-10 shrink-0 rounded-[8px] bg-surface-placeholder overflow-hidden flex items-center justify-center text-content-secondary">
                       {imageUrl ? (
                         <img
@@ -201,23 +201,36 @@ const ProductTable = ({
                       )}
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-content truncate max-w-[200px] group-hover:text-brand-deep transition-colors">
+                      <p
+                        title={product.name}
+                        className="text-sm font-medium text-content truncate max-w-[125px] lg:max-w-[155px] xl:max-w-[205px] group-hover:text-brand-deep transition-colors"
+                      >
                         {product.name}
                       </p>
-                      <p className="text-xs text-content-secondary font-mono">
+                      <p className="text-xs text-content-secondary font-mono truncate max-w-[125px] lg:max-w-[155px] xl:max-w-[205px]">
                         {product.sku || 'Sin SKU'}
                       </p>
                     </div>
                   </div>
                 </td>
 
-                <td className="px-4 py-2 whitespace-nowrap text-xs text-content-secondary">
-                  {product.category?.parent?.name
-                    ? `${product.category.parent.name} · ${product.category.name}`
-                    : product.category?.name || 'General'}
+                <td className="px-2.5 xl:px-3.5 py-2 whitespace-nowrap text-xs text-content-secondary">
+                  {(() => {
+                    const catLabel = product.category?.parent?.name
+                      ? `${product.category.parent.name} · ${product.category.name}`
+                      : product.category?.name || 'General';
+                    return (
+                      <span
+                        title={catLabel}
+                        className="block truncate max-w-[115px] xl:max-w-[165px]"
+                      >
+                        {catLabel}
+                      </span>
+                    );
+                  })()}
                 </td>
 
-                <td className="px-4 py-2 whitespace-nowrap">
+                <td className="px-2.5 xl:px-3.5 py-2 whitespace-nowrap">
                   <div className="text-sm font-semibold text-content tabular-nums">
                     {themeConfig.brand.currencySymbol}
                     {priceFormatted}
@@ -230,7 +243,7 @@ const ProductTable = ({
                   )}
                 </td>
 
-                <td className="px-4 py-2 whitespace-nowrap text-xs text-content tabular-nums">
+                <td className="px-2.5 xl:px-3.5 py-2 whitespace-nowrap text-xs text-content tabular-nums">
                   <span className="inline-flex items-center gap-1.5">
                     <span className={`w-2 h-2 rounded-full ${stockDotClass}`} aria-hidden="true" />
                     <span>
@@ -241,7 +254,7 @@ const ProductTable = ({
                   </span>
                 </td>
 
-                <td className="px-4 py-2 whitespace-nowrap text-xs">
+                <td className="px-2.5 xl:px-3.5 py-2 whitespace-nowrap text-xs">
                   <span className="inline-flex items-center gap-1.5 font-medium text-content">
                     <span
                       className={`w-2 h-2 rounded-full ${
@@ -254,17 +267,19 @@ const ProductTable = ({
                 </td>
 
                 <td
-                  className="px-4 py-2 whitespace-nowrap text-right"
+                  className="px-2.5 xl:px-3.5 py-2 whitespace-nowrap text-right"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="inline-flex items-center justify-end gap-1 relative">
+                  <div className="inline-flex items-center justify-end gap-0.5 relative">
                     <button
                       type="button"
                       onClick={() => onEdit(product)}
-                      className="min-h-[44px] px-3 rounded-[10px] text-xs font-medium text-content hover:bg-surface-hover transition-colors inline-flex items-center gap-1.5"
+                      aria-label={`Editar ${product.name}`}
+                      title="Editar"
+                      className="min-w-[44px] min-h-[44px] px-2 xl:px-3 rounded-[10px] text-xs font-medium text-content hover:bg-surface-hover transition-colors inline-flex items-center justify-center gap-1.5"
                     >
                       <FiEdit2 size={14} aria-hidden="true" />
-                      <span>Editar</span>
+                      <span className="hidden xl:inline">Editar</span>
                     </button>
 
                     <button

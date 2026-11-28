@@ -183,7 +183,7 @@ const AdminSidebar = ({ isOpen, onClose }) => {
           </div>
         </div>
 
-        <div className={`p-4 border-t border-border space-y-2 ${isDemoMode() ? 'pb-16' : ''}`}>
+        <div className="p-4 border-t border-border space-y-2">
           <div className="px-1">
             <p className="text-sm font-medium text-content truncate">
               {user?.name || 'Administrador'}

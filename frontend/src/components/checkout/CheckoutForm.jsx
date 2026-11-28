@@ -494,116 +494,94 @@ const CheckoutForm = ({ onOrderSuccess }) => {
               placeholder="Calle, altura y piso o depto"
             />
 
-            <Input
-              ref={(el) => {
-                fieldRefs.current.customerCity = el;
-              }}
-              label="Localidad"
-              name="customerCity"
-              autoComplete="address-level2"
-              required
-              value={formData.customerCity}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={fieldErrors.customerCity}
-              placeholder="Ej: Córdoba Capital"
-            />
-
-            <div>
-              <label
-                htmlFor="customerProvince"
-                className="block text-sm font-medium text-content mb-1.5"
-              >
-                Provincia
-              </label>
-              <select
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <Input
                 ref={(el) => {
-                  fieldRefs.current.customerProvince = el;
+                  fieldRefs.current.customerCity = el;
                 }}
-                id="customerProvince"
-                name="customerProvince"
-                autoComplete="address-level1"
+                label="Localidad"
+                name="customerCity"
+                autoComplete="address-level2"
                 required
-                aria-invalid={fieldErrors.customerProvince ? 'true' : 'false'}
-                aria-describedby={fieldErrors.customerProvince ? 'customerProvince-error' : undefined}
-                value={formData.customerProvince}
+                value={formData.customerCity}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                className={`block w-full min-h-[44px] rounded-[10px] bg-surface border text-content text-sm py-2 px-3 transition-colors focus:outline-none focus:ring-2 ${
-                  fieldErrors.customerProvince
-                    ? 'border-status-error focus:border-status-error focus:ring-status-error/20'
-                    : 'border-border-strong focus:border-brand focus:ring-brand/20'
-                }`}
-              >
-                {ARGENTINA_PROVINCES.map((prov) => (
-                  <option key={prov} value={prov}>
-                    {prov}
-                  </option>
-                ))}
-              </select>
-              {fieldErrors.customerProvince && (
-                <p
-                  id="customerProvince-error"
-                  className="mt-1.5 text-xs text-status-error font-medium"
-                >
-                  {fieldErrors.customerProvince}
-                </p>
-              )}
-            </div>
+                error={fieldErrors.customerCity}
+                placeholder="Ej: Córdoba Capital"
+              />
 
-            <Input
-              ref={(el) => {
-                fieldRefs.current.customerPostalCode = el;
-              }}
-              label="Código postal"
-              name="customerPostalCode"
-              inputMode="numeric"
-              autoComplete="postal-code"
-              required
-              value={formData.customerPostalCode}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={fieldErrors.customerPostalCode}
-              placeholder="Ej: 5000"
-            />
+              <div>
+                <label
+                  htmlFor="customerProvince"
+                  className="block text-sm font-medium text-content mb-1.5"
+                >
+                  Provincia
+                </label>
+                <select
+                  ref={(el) => {
+                    fieldRefs.current.customerProvince = el;
+                  }}
+                  id="customerProvince"
+                  name="customerProvince"
+                  autoComplete="address-level1"
+                  required
+                  aria-invalid={fieldErrors.customerProvince ? 'true' : 'false'}
+                  aria-describedby={fieldErrors.customerProvince ? 'customerProvince-error' : undefined}
+                  value={formData.customerProvince}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  className={`block w-full min-h-[44px] rounded-[10px] bg-surface border text-content text-sm py-2 px-3 transition-colors focus:outline-none focus:ring-2 ${
+                    fieldErrors.customerProvince
+                      ? 'border-status-error focus:border-status-error focus:ring-status-error/20'
+                      : 'border-border-strong focus:border-brand focus:ring-brand/20'
+                  }`}
+                >
+                  {ARGENTINA_PROVINCES.map((prov) => (
+                    <option key={prov} value={prov}>
+                      {prov}
+                    </option>
+                  ))}
+                </select>
+                {fieldErrors.customerProvince && (
+                  <p
+                    id="customerProvince-error"
+                    className="mt-1.5 text-xs text-status-error font-medium"
+                  >
+                    {fieldErrors.customerProvince}
+                  </p>
+                )}
+              </div>
+
+              <div className="md:col-span-2 lg:col-span-1">
+                <Input
+                  ref={(el) => {
+                    fieldRefs.current.customerPostalCode = el;
+                  }}
+                  label="Código postal"
+                  name="customerPostalCode"
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  required
+                  value={formData.customerPostalCode}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  error={fieldErrors.customerPostalCode}
+                  placeholder="Ej: 5000"
+                />
+              </div>
+            </div>
           </div>
         )}
       </section>
 
-      {/* 3. Notas (opcional) */}
-      <section aria-labelledby="checkout-step-3" className="space-y-3">
-        <h2
-          id="checkout-step-3"
-          className="text-lg font-semibold text-content pb-2 border-b border-border"
-        >
-          3. Notas
-        </h2>
-
-        <div>
-          <label htmlFor="checkout-comments" className="block text-sm font-medium text-content mb-1.5">
-            <span>Aclaraciones</span>
-            <span className="text-xs font-normal text-content-secondary ml-1.5">(opcional)</span>
-          </label>
-          <textarea
-            id="checkout-comments"
-            name="comments"
-            rows={3}
-            value={formData.comments}
-            onChange={handleChange}
-            className="block w-full rounded-[10px] border border-border-strong bg-surface text-content text-sm p-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 placeholder:text-content-secondary/65"
-            placeholder="Ej: Horario de entrega o consulta de compra mayorista"
-          />
-        </div>
-      </section>
-
-      {/* 4. Medio de pago preferido SOLO si hay medios configurados en settings */}
+      {/* 3. Medio de pago preferido SOLO si está habilitado/confirmado */}
       {transferDiscountEnabled && (
-        <section aria-labelledby="checkout-step-4" className="space-y-4">
+        <section aria-labelledby="checkout-step-3" className="space-y-4">
           <h2
-            id="checkout-step-4"
+            id="checkout-step-3"
             className="text-lg font-semibold text-content pb-2 border-b border-border"
           >
-            4. Medio de pago preferido
+            3. Medio de pago preferido
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -648,6 +626,33 @@ const CheckoutForm = ({ onOrderSuccess }) => {
           </div>
         </section>
       )}
+
+      {/* 4. Notas (opcional) */}
+      <section aria-labelledby="checkout-step-4" className="space-y-3">
+        <h2
+          id="checkout-step-4"
+          className="text-lg font-semibold text-content pb-2 border-b border-border"
+        >
+          {transferDiscountEnabled ? '4' : '3'}. Notas{' '}
+          <span className="text-sm font-normal text-content-secondary">(opcional)</span>
+        </h2>
+
+        <div>
+          <label htmlFor="checkout-comments" className="block text-sm font-medium text-content mb-1.5">
+            <span>Aclaraciones</span>
+            <span className="text-xs font-normal text-content-secondary ml-1.5">(opcional)</span>
+          </label>
+          <textarea
+            id="checkout-comments"
+            name="comments"
+            rows={3}
+            value={formData.comments}
+            onChange={handleChange}
+            className="block w-full rounded-[10px] border border-border-strong bg-surface text-content text-sm p-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 placeholder:text-content-secondary/65"
+            placeholder="Ej: Horario de entrega o consulta de compra mayorista"
+          />
+        </div>
+      </section>
 
       {serverError && (
         <div

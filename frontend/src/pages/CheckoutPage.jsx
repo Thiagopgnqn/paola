@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useCart from '../hooks/useCart';
 import CheckoutForm from '../components/checkout/CheckoutForm';
 import ProductPlaceholder from '../components/ui/ProductPlaceholder';
@@ -17,14 +17,11 @@ const OrderSummaryContent = ({
   quote,
   totalSavings,
   transferDiscountPercent,
-  storeSettings,
+  deliveryMethod,
+  isFreeShipping,
+  shippingCostEffective,
+  isShippingCoordinated,
 }) => {
-  const configuredShipping =
-    quote?.shipping?.finalCost != null
-      ? Number(quote.shipping.finalCost)
-      : storeSettings?.shippingCost != null && Number(storeSettings.shippingCost) > 0
-      ? Number(storeSettings.shippingCost)
-      : null;
 
   return (
     <div className="space-y-4">
@@ -142,12 +139,14 @@ const OrderSummaryContent = ({
         <div className="flex justify-between text-content-secondary">
           <dt>Envío</dt>
           <dd className="font-medium text-content tabular-nums">
-            {quote?.shipping?.isFree ? (
+            {deliveryMethod === 'PICKUP' ? (
+              <span className="text-status-success">Sin costo (retiro)</span>
+            ) : isFreeShipping ? (
               <span className="text-status-success">Gratis</span>
-            ) : configuredShipping != null ? (
-              `${themeConfig.brand.currencySymbol}${configuredShipping.toLocaleString('es-AR')}`
-            ) : (
+            ) : isShippingCoordinated || shippingCostEffective == null ? (
               'A coordinar'
+            ) : (
+              `${themeConfig.brand.currencySymbol}${Number(shippingCostEffective).toLocaleString('es-AR')}`
             )}
           </dd>
         </div>
@@ -180,7 +179,10 @@ const CheckoutPage = () => {
     quote,
     totalSavings,
     transferDiscountPercent,
-    storeSettings,
+    deliveryMethod,
+    isFreeShipping,
+    shippingCostEffective,
+    isShippingCoordinated,
   } = useCart();
   const [orderCompleted, setOrderCompleted] = useState(false);
   const [mobileSummaryOpen, setMobileSummaryOpen] = useState(false);
@@ -244,7 +246,15 @@ const CheckoutPage = () => {
           </button>
 
           {mobileSummaryOpen && (
-            <div className="px-4 pb-4 pt-2 border-t border-border">
+            <div className="px-4 pb-4 pt-3 border-t border-border space-y-3">
+              <div className="flex justify-end">
+                <Link
+                  to="/carrito"
+                  className="text-xs font-medium text-content underline underline-offset-4 hover:text-brand-deep"
+                >
+                  Editar carrito
+                </Link>
+              </div>
               <OrderSummaryContent
                 items={items}
                 cartCount={cartCount}
@@ -253,7 +263,10 @@ const CheckoutPage = () => {
                 quote={quote}
                 totalSavings={totalSavings}
                 transferDiscountPercent={transferDiscountPercent}
-                storeSettings={storeSettings}
+                deliveryMethod={deliveryMethod}
+                isFreeShipping={isFreeShipping}
+                shippingCostEffective={shippingCostEffective}
+                isShippingCoordinated={isShippingCoordinated}
               />
             </div>
           )}
@@ -267,9 +280,17 @@ const CheckoutPage = () => {
 
           <aside className="hidden lg:block lg:sticky lg:top-16" aria-label="Resumen del pedido">
             <div className="bg-surface rounded-[12px] p-6 border border-border">
-              <h2 className="text-lg font-semibold text-content pb-3 mb-2 border-b border-border">
-                Resumen del pedido
-              </h2>
+              <div className="flex items-center justify-between gap-3 pb-3 mb-2 border-b border-border">
+                <h2 className="text-lg font-semibold text-content">
+                  Resumen del pedido
+                </h2>
+                <Link
+                  to="/carrito"
+                  className="min-h-[36px] inline-flex items-center text-xs font-medium text-content underline underline-offset-4 hover:text-brand-deep shrink-0"
+                >
+                  Editar carrito
+                </Link>
+              </div>
               <OrderSummaryContent
                 items={items}
                 cartCount={cartCount}
@@ -278,7 +299,10 @@ const CheckoutPage = () => {
                 quote={quote}
                 totalSavings={totalSavings}
                 transferDiscountPercent={transferDiscountPercent}
-                storeSettings={storeSettings}
+                deliveryMethod={deliveryMethod}
+                isFreeShipping={isFreeShipping}
+                shippingCostEffective={shippingCostEffective}
+                isShippingCoordinated={isShippingCoordinated}
               />
             </div>
           </aside>

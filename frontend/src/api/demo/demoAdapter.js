@@ -1,5 +1,6 @@
 import demoSeedData from './demo-data.json';
 import { computeContextualFacets } from '../../utils/catalogFacets';
+import { formatOrderNumber } from '../../utils/orderNumber';
 import {
   quoteCart,
   enrichProductWithPricing,
@@ -16,7 +17,7 @@ import {
 } from '../../pricing-engine/index.js';
 
 export const DEMO_STATE_KEY = 'paola-demo-state';
-export const CURRENT_DEMO_VERSION = 9;
+export const CURRENT_DEMO_VERSION = 10;
 export const DEMO_ADMIN_EMAIL = 'admin@paolacalzados.demo';
 export const DEMO_ADMIN_PASSWORD = 'demo1234';
 
@@ -40,6 +41,28 @@ const slugify = (text = '') =>
 
 const clone = (obj) => JSON.parse(JSON.stringify(obj));
 
+const hydrateRelativeDemoDates = (campaigns = [], homeSections = []) => {
+  const now = Date.now();
+  const startsAt = new Date(now - 86400000).toISOString();
+  const endsAt = new Date(now + 14 * 86400000).toISOString();
+
+  const updatedCampaigns = campaigns.map((c) => {
+    if (c.id === 'demo_camp_nueva_temporada' || c.slug === 'nueva-temporada') {
+      return { ...c, startsAt, endsAt };
+    }
+    return c;
+  });
+
+  const updatedSections = homeSections.map((s) => {
+    if (s.id === 'sec_temp_02' && s.type === 'COUNTDOWN' && s.config) {
+      return { ...s, config: { ...s.config, targetDate: endsAt } };
+    }
+    return s;
+  });
+
+  return { campaigns: updatedCampaigns, homeSections: updatedSections };
+};
+
 const buildSampleOrders = (products = []) => {
   const p1 = products[0];
   const p2 = products[1] || p1;
@@ -49,7 +72,8 @@ const buildSampleOrders = (products = []) => {
 
   return [
     {
-      id: 'demo_ord_0001',
+      id: 'demo_ord_0004',
+      orderNumber: 4,
       customerName: 'Valentina Gómez (Ejemplo Demo)',
       customerEmail: 'valentina@ejemplo.com',
       customerPhone: '351 555 0192',
@@ -61,12 +85,12 @@ const buildSampleOrders = (products = []) => {
       comments: 'Entregar en recepción de 9 a 18 hs (ejemplo demo).',
       status: 'PENDING',
       total: Math.round(Number(p1.price || 32000) * 0.8),
-      couponCode: 'BLACKFRIDAY',
+      couponCode: 'BIENVENIDA10',
       couponDiscount: Math.round(Number(p1.price || 32000) * 0.1),
       paymentMethodDiscount: Math.round(Number(p1.price || 32000) * 0.1),
       utm_source: 'instagram',
       utm_medium: 'social',
-      utm_campaign: 'black-friday',
+      utm_campaign: 'nueva-temporada',
       createdAt: new Date(Date.now() - 3600000 * 2).toISOString(),
       items: [
         {
@@ -81,7 +105,8 @@ const buildSampleOrders = (products = []) => {
       ],
     },
     {
-      id: 'demo_ord_0002',
+      id: 'demo_ord_0003',
+      orderNumber: 3,
       customerName: 'Camila Rodríguez',
       customerEmail: 'camila.r@ejemplo.com',
       customerPhone: '351 618 4420',
@@ -96,7 +121,7 @@ const buildSampleOrders = (products = []) => {
       total: Number(p2.price || 28000) * 2,
       utm_source: 'whatsapp',
       utm_medium: 'chat',
-      utm_campaign: 'black-friday',
+      utm_campaign: 'nueva-temporada',
       createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
       items: [
         {
@@ -111,7 +136,8 @@ const buildSampleOrders = (products = []) => {
       ],
     },
     {
-      id: 'demo_ord_0003',
+      id: 'demo_ord_0002',
+      orderNumber: 2,
       customerName: 'Lucía Fernández',
       customerEmail: 'lucia.f@ejemplo.com',
       customerPhone: '351 492 8810',
@@ -149,7 +175,8 @@ const buildSampleOrders = (products = []) => {
       ],
     },
     {
-      id: 'demo_ord_0004',
+      id: 'demo_ord_0001',
+      orderNumber: 1,
       customerName: 'Martina Sosa',
       customerEmail: 'martina.s@ejemplo.com',
       customerPhone: '351 701 3391',
@@ -180,7 +207,11 @@ const buildSampleOrders = (products = []) => {
 const createInitialState = () => {
   const categories = clone(demoSeedData.categories || []);
   const products = clone(demoSeedData.products || []);
-  const campaigns = clone(demoSeedData.campaigns || []);
+  const hydrated = hydrateRelativeDemoDates(
+    clone(demoSeedData.campaigns || []),
+    clone(demoSeedData.homeSections || [])
+  );
+  const campaigns = hydrated.campaigns;
   const promotions = clone(demoSeedData.promotions || []);
   const coupons = clone(demoSeedData.coupons || []);
   const tags = clone(demoSeedData.tags || []);
@@ -206,10 +237,13 @@ const createInitialState = () => {
     initializedAt: new Date().toISOString(),
     settings: clone(demoSeedData.settings || {
       shippingCost: 4500,
+      shippingCostConfirmed: false,
       freeShippingThreshold: 45000,
+      freeShippingThresholdConfirmed: false,
       freePickupEnabled: true,
       transferDiscountPercent: 10,
       transferDiscountEnabled: true,
+      transferDiscountConfirmed: false,
       priceHistoryDays: 30,
       generalTermsText: 'Venta de calzado por mayor y por menor desde Córdoba. Consultá [COSTOS Y PLAZOS DE ENVÍO] y [MÍNIMO DE COMPRA MAYORISTA].',
       shippingNoticeText: 'Consultá envíos en [ZONA DE ENVÍO] y retiro en [DIRECCIÓN DEL LOCAL].',
@@ -222,7 +256,7 @@ const createInitialState = () => {
     coupons,
     tags,
     collections,
-    homeSections: clone(demoSeedData.homeSections || []),
+    homeSections: hydrated.homeSections,
     couponRedemptions: [],
     subscribers,
     priceHistory,
@@ -254,13 +288,17 @@ export const loadDemoState = () => {
     // Migración automática si la versión es anterior
     if (!parsed.version || parsed.version < CURRENT_DEMO_VERSION) {
       parsed.version = CURRENT_DEMO_VERSION;
-      // Actualizar catálogo, categorías, campañas, promociones y secciones a Fase 2 (calzado talle × color)
+      // Actualizar catálogo, categorías, campañas, promociones y secciones
       parsed.categories = clone(demoSeedData.categories || []);
       parsed.products = clone(demoSeedData.products || []);
       parsed.collections = clone(demoSeedData.collections || []);
-      parsed.campaigns = clone(demoSeedData.campaigns || []);
+      const hydrated = hydrateRelativeDemoDates(
+        clone(demoSeedData.campaigns || []),
+        clone(demoSeedData.homeSections || [])
+      );
+      parsed.campaigns = hydrated.campaigns;
       parsed.promotions = clone(demoSeedData.promotions || []);
-      parsed.homeSections = clone(demoSeedData.homeSections || []);
+      parsed.homeSections = hydrated.homeSections;
       parsed.priceHistory = clone(demoSeedData.priceHistory || []);
       parsed.settings = clone(demoSeedData.settings || null);
       parsed.orders = buildSampleOrders(parsed.products);
@@ -376,10 +414,11 @@ export const resetDemoState = () => {
 const buildDemoWhatsAppLink = (order) => {
   const phone = getDemoWhatsappPhone();
   if (!phone) return null;
+  const orderNumberFormatted = formatOrderNumber(order);
   const lines = [
     'Hola Paola Calzados, quiero hacer este pedido:',
     '',
-    `*Pedido:* #${String(order.id).slice(-6).toUpperCase()}`,
+    `*Pedido N° ${orderNumberFormatted}*`,
     `*Cliente:* ${order.customerName}`,
     `*Teléfono:* ${order.customerPhone}`,
     `*Modalidad:* ${
@@ -1511,10 +1550,17 @@ export const demoAxiosAdapter = async (config) => {
       };
     });
 
+    const maxSeq = (state.orders || []).reduce(
+      (max, o) => Math.max(max, Number(o.orderNumber) || 0),
+      state.orders.length
+    );
+    const nextSeq = maxSeq + 1;
+
     const newOrder = {
-      id: `demo_ord_${String(state.orders.length + 1).padStart(4, '0')}_${Date.now()
+      id: `demo_ord_${String(nextSeq).padStart(4, '0')}_${Date.now()
         .toString()
         .slice(-4)}`,
+      orderNumber: nextSeq,
       customerName: String(body.customerName || 'Cliente Demo').trim(),
       customerEmail: String(body.customerEmail || '').trim(),
       customerPhone: String(body.customerPhone || '').trim(),
@@ -2663,16 +2709,20 @@ export const demoAxiosAdapter = async (config) => {
   }
 
   if (pathname === '/settings' && method === 'get') {
-    const s = state.settings || {
+    const s = {
       shippingCost: 4500,
+      shippingCostConfirmed: false,
       freeShippingThreshold: 45000,
+      freeShippingThresholdConfirmed: false,
       freePickupEnabled: true,
       transferDiscountPercent: 10,
       transferDiscountEnabled: true,
+      transferDiscountConfirmed: false,
       priceHistoryDays: 30,
       generalTermsText: 'Venta de calzado por mayor y por menor desde Córdoba. Consultá [COSTOS Y PLAZOS DE ENVÍO] y [MÍNIMO DE COMPRA MAYORISTA].',
       shippingNoticeText: 'Consultá envíos en [ZONA DE ENVÍO] y retiro en [DIRECCIÓN DEL LOCAL].',
       bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
+      ...(state.settings || {}),
     };
     return makeResponse(config, 200, s);
   }

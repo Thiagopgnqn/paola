@@ -44,7 +44,7 @@ const ProductPage = () => {
   const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
   const [slideAnnouncement, setSlideAnnouncement] = useState('');
 
-  const { addToCart } = useCart();
+  const { addToCart, transferDiscountEnabled } = useCart();
   const mainAddBtnRef = useRef(null);
   const sizeSectionRef = useRef(null);
   const firstAvailableSizeBtnRef = useRef(null);
@@ -680,7 +680,7 @@ const ProductPage = () => {
                 )}
               </div>
 
-              {explicitTransferPrice && (
+              {transferDiscountEnabled && explicitTransferPrice && (
                 <p className="text-sm text-content-secondary tabular-nums">
                   Con transferencia:{' '}
                   <span className="font-medium text-content">
@@ -987,27 +987,30 @@ const ProductPage = () => {
           </div>
         </div>
 
-        {/* Bloque Combos si existen */}
+        {/* Bloque Combos si existen (después de los acordeones y antes de También te puede gustar) */}
         {product.comboPromotions && product.comboPromotions.length > 0 && (
-          <div className="mt-14 p-6 sm:p-8 rounded-[12px] bg-surface-elevated border border-border">
-            <div className="flex items-center gap-2 mb-4">
+          <div className="mt-10 sm:mt-14 p-4 sm:p-8 rounded-[12px] bg-surface-elevated border border-border">
+            <div className="flex items-center gap-2 mb-3 sm:mb-4">
               <Badge variant="discount">Combo</Badge>
               <h2 className="text-lg font-semibold text-content">Comprá junto y ahorrá</h2>
             </div>
 
             {product.comboPromotions.map((combo) => (
-              <div key={combo.id} className="space-y-4">
-                <p className="text-sm text-content-secondary">
+              <div key={combo.id} className="space-y-3 sm:space-y-4">
+                <p className="hidden sm:block text-sm text-content-secondary">
                   Llevando <strong className="text-content">{combo.name}</strong> accedés al precio combinado.
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                <div
+                  style={{ overscrollBehaviorX: 'contain' }}
+                  className="flex overflow-x-auto snap-x snap-mandatory gap-3 pb-1 -mx-1 px-1 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-2 md:grid-cols-3 sm:overflow-visible"
+                >
                   {combo.items?.map((cItem) => (
                     <div
                       key={cItem.id}
-                      className="flex items-center gap-3 p-3 rounded-[10px] bg-surface border border-border"
+                      className="flex-[0_0_78%] snap-start sm:flex-auto flex items-center gap-3 p-2.5 sm:p-3 rounded-[10px] bg-surface border border-border"
                     >
-                      <div className="w-14 h-14 rounded-[8px] bg-surface-placeholder overflow-hidden shrink-0">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[8px] bg-surface-placeholder overflow-hidden shrink-0">
                         {cItem.imageUrl ? (
                           <img
                             src={cItem.imageUrl}
@@ -1031,26 +1034,25 @@ const ProductPage = () => {
                   ))}
                 </div>
 
-                <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-content-secondary line-through tabular-nums">
-                        {themeConfig.brand.currencySymbol}
-                        {combo.regularTotal.toLocaleString('es-AR')}
-                      </span>
-                      <span className="text-xl font-semibold text-content tabular-nums">
-                        {themeConfig.brand.currencySymbol}
-                        {combo.bundlePrice.toLocaleString('es-AR')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-status-success font-medium tabular-nums">
+                <div className="pt-3 border-t border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+                  <div className="flex items-baseline flex-wrap gap-x-2.5 gap-y-0.5">
+                    <span className="text-xs text-content-secondary line-through tabular-nums">
+                      {themeConfig.brand.currencySymbol}
+                      {combo.regularTotal.toLocaleString('es-AR')}
+                    </span>
+                    <span className="text-xl font-semibold text-content tabular-nums">
+                      {themeConfig.brand.currencySymbol}
+                      {combo.bundlePrice.toLocaleString('es-AR')}
+                    </span>
+                    <span className="text-xs text-status-success font-medium tabular-nums">
                       Ahorrás {themeConfig.brand.currencySymbol}
                       {combo.savings.toLocaleString('es-AR')}
-                    </p>
+                    </span>
                   </div>
 
                   <Button
-                    variant="primary"
+                    variant="secondary"
+                    className="w-full sm:w-auto min-h-[44px]"
                     onClick={() => {
                       (combo.items || []).forEach((cItem) => addToCart(cItem, 1));
                       setComboAdded(true);

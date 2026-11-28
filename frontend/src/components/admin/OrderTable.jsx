@@ -6,6 +6,7 @@ import {
   FiTruck,
   FiMapPin,
 } from 'react-icons/fi';
+import { formatOrderShort, formatOrderLabel } from '../../utils/orderNumber';
 
 const cleanPhoneForWhatsApp = (rawPhone) => {
   const digits = String(rawPhone || '').replace(/\D/g, '');
@@ -47,10 +48,10 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
   const buildQuickWhatsAppUrl = (order) => {
     const phone = cleanPhoneForWhatsApp(order.customerPhone || order.phone);
     if (!phone) return null;
-    const orderId = (order.id || order._id || '').substring(0, 8);
+    const orderLabel = formatOrderLabel(order);
     const customerName = order.customerName || order.name || 'Cliente';
     const total = Number(order.total || 0).toLocaleString('es-AR');
-    const text = `Hola ${customerName}! Te escribimos de Paola Calzados por tu pedido #${orderId} ($${total}).`;
+    const text = `Hola ${customerName}! Te escribimos de Paola Calzados por tu ${orderLabel} ($${total}).`;
     return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
   };
 
@@ -62,7 +63,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
     );
   }
 
-  const cellPad = compact ? 'px-2.5' : 'px-4';
+  const cellPad = compact ? 'px-2.5' : 'px-3';
 
   return (
     <div
@@ -72,7 +73,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
       aria-label="Tabla de pedidos"
       className="overflow-x-auto bg-surface rounded-[12px] border border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
     >
-      <table className="min-w-full divide-y divide-border text-sm">
+      <table className="w-full divide-y divide-border text-sm">
         <thead className="bg-surface sticky top-0 z-10 border-b border-border">
           <tr>
             <th
@@ -90,7 +91,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
             {!compact && (
               <th
                 scope="col"
-                className="px-4 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
+                className="px-3 py-3 text-left text-xs font-medium text-content-secondary whitespace-nowrap"
               >
                 Entrega
               </th>
@@ -116,9 +117,11 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
           </tr>
         </thead>
         <tbody className="divide-y divide-border">
-          {orders.map((order) => {
+          {orders.map((order, idx) => {
             const orderId = order.id || order._id;
-            const shortId = String(orderId).substring(0, 8);
+            const fallbackSeq = orders.length - idx;
+            const orderShort = formatOrderShort(order, fallbackSeq);
+            const orderLabel = formatOrderLabel(order, fallbackSeq);
             const customerName = order.customerName || order.name || 'Cliente';
             const customerPhone = order.customerPhone || order.phone || '';
             const totalFormatted = Number(order.total || 0).toLocaleString('es-AR');
@@ -134,9 +137,12 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                 onClick={() => onViewDetails(order)}
                 className="group h-14 hover:bg-surface-hover/50 cursor-pointer transition-colors"
               >
-                <td className={`sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 ${cellPad} py-2 whitespace-nowrap transition-colors`}>
+                <td
+                  title={`ID interno: ${orderId}`}
+                  className={`sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 ${cellPad} py-2 whitespace-nowrap transition-colors`}
+                >
                   <div className="font-mono text-xs font-semibold text-content">
-                    #{shortId}
+                    {orderShort}
                   </div>
                   <div className="text-xs text-content-secondary tabular-nums">
                     {new Date(order.createdAt).toLocaleDateString('es-AR')}
@@ -144,28 +150,31 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                 </td>
 
                 <td className={`${cellPad} py-2 whitespace-nowrap`}>
-                  <div className="text-sm font-medium text-content truncate max-w-[140px]">
+                  <div className="text-sm font-medium text-content truncate max-w-[130px] xl:max-w-[170px]">
                     {customerName}
                   </div>
                   {!compact && customerPhone && (
-                    <div className="text-xs text-content-secondary font-mono">
+                    <div className="text-xs text-content-secondary font-mono truncate max-w-[130px] xl:max-w-[170px]">
                       {customerPhone}
                     </div>
                   )}
                 </td>
 
                 {!compact && (
-                  <td className="px-4 py-2 whitespace-nowrap text-xs text-content-secondary">
-                    <span className="inline-flex items-center gap-1.5">
+                  <td className="px-3 py-2 whitespace-nowrap text-xs text-content-secondary">
+                    <span className="inline-flex items-center gap-1.5 max-w-[140px] xl:max-w-[190px] min-w-0">
                       {isPickup ? (
                         <>
-                          <FiMapPin size={13} aria-hidden="true" />
-                          <span>Retiro en local</span>
+                          <FiMapPin size={13} className="shrink-0" aria-hidden="true" />
+                          <span className="truncate">Retiro en local</span>
                         </>
                       ) : (
                         <>
-                          <FiTruck size={13} aria-hidden="true" />
-                          <span className="truncate max-w-[160px]">
+                          <FiTruck size={13} className="shrink-0" aria-hidden="true" />
+                          <span
+                            className="truncate"
+                            title={order.customerAddress || 'Envío a domicilio'}
+                          >
                             {order.customerAddress || 'Envío'}
                           </span>
                         </>
@@ -191,7 +200,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                       <select
                         value={statusKey}
                         onChange={(e) => onStatusChange(orderId, e.target.value)}
-                        aria-label={`Cambiar estado del pedido ${shortId}`}
+                        aria-label={`Cambiar estado del ${orderLabel}`}
                         className="min-h-[36px] pl-1 pr-6 py-1 rounded-[8px] border border-transparent hover:border-border-strong bg-transparent text-xs font-medium text-content focus:outline-none focus:border-brand cursor-pointer"
                       >
                         <option value="PENDING">Pendiente</option>
@@ -215,11 +224,11 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                     <button
                       type="button"
                       onClick={() => onViewDetails(order)}
-                      className="min-h-[44px] px-2.5 rounded-[10px] text-xs font-medium text-content hover:bg-surface-hover transition-colors inline-flex items-center gap-1"
-                      aria-label={`Ver pedido ${shortId}`}
+                      className="min-w-[44px] min-h-[44px] rounded-[10px] text-content hover:bg-surface-hover transition-colors inline-flex items-center justify-center"
+                      aria-label={`Ver detalle del ${orderLabel}`}
+                      title="Ver detalle"
                     >
-                      <FiEye size={14} aria-hidden="true" />
-                      {!compact && <span>Ver</span>}
+                      <FiEye size={15} aria-hidden="true" />
                     </button>
 
                     {waUrl && (
@@ -228,7 +237,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                           type="button"
                           onClick={() => setOpenMenuId(isMenuOpen ? null : orderId)}
                           aria-expanded={isMenuOpen}
-                          aria-label={`Más acciones para pedido ${shortId}`}
+                          aria-label={`Más acciones para ${orderLabel}`}
                           className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[10px] text-content-secondary hover:text-content hover:bg-surface-hover transition-colors"
                         >
                           <FiMoreHorizontal size={16} />

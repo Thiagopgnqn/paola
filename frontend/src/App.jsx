@@ -3,12 +3,11 @@ import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import useAuth from './hooks/useAuth';
-import { FiMenu, FiExternalLink, FiLogOut, FiRefreshCw } from 'react-icons/fi';
+import { FiMenu, FiExternalLink, FiLogOut } from 'react-icons/fi';
 
 import Layout from './components/layout/Layout';
-import DemoBanner from './components/layout/DemoBanner';
 import AdminSidebar from './components/admin/AdminSidebar';
-import { isDemoMode, resetDemoState } from './api/demo/demoAdapter';
+import { isDemoMode } from './api/demo/demoAdapter';
 
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
@@ -79,18 +78,6 @@ const ProtectedAdminRoute = ({ children }) => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {isDemoMode() && (
-              <button
-                type="button"
-                onClick={resetDemoState}
-                className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-content border border-border-strong bg-surface hover:bg-surface-hover px-3 rounded-[10px] transition-colors"
-                title="Borrar cambios locales y restaurar datos originales de la demo"
-              >
-                <FiRefreshCw size={13} aria-hidden="true" />
-                <span>Restablecer demo</span>
-              </button>
-            )}
-
             <Link
               to="/"
               className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-content-secondary hover:text-content border border-border-strong hover:bg-surface-hover px-3 rounded-[10px] transition-colors"
@@ -112,7 +99,7 @@ const ProtectedAdminRoute = ({ children }) => {
         </header>
 
         {/* Page Content */}
-        <main className={`flex-1 p-4 sm:p-8 overflow-y-auto bg-canvas ${isDemoMode() ? 'pb-16' : ''}`}>
+        <main className={`flex-1 p-4 sm:p-8 overflow-y-auto bg-canvas ${isDemoMode() ? 'pb-12' : ''}`}>
           <div className="max-w-7xl mx-auto">
             <ErrorBoundary>
               <React.Suspense
@@ -131,7 +118,6 @@ const ProtectedAdminRoute = ({ children }) => {
           </div>
         </main>
       </div>
-      <DemoBanner />
     </div>
   );
 };

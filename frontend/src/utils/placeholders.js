@@ -76,5 +76,42 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
     register(settings.bankTransferInstructions, 'Instrucciones de transferencia', 'Admin › Configuración');
   }
 
+  const defaults = themeConfig?.storeDefaults || {};
+  const exampleEntries = [
+    {
+      key: 'shippingCostConfirmed',
+      def: defaults.shippingCost,
+      token: 'Valor de ejemplo ($4.500)',
+      label: 'Costo base de envío — confirmar con Paola',
+    },
+    {
+      key: 'freeShippingThresholdConfirmed',
+      def: defaults.freeShippingThreshold,
+      token: 'Valor de ejemplo ($45.000)',
+      label: 'Umbral de envío gratis — confirmar con Paola',
+    },
+    {
+      key: 'transferDiscountConfirmed',
+      def: defaults.transferDiscountPercent,
+      token: 'Valor de ejemplo (10%)',
+      label: 'Descuento por transferencia — confirmar con Paola',
+    },
+  ];
+
+  for (const item of exampleEntries) {
+    const isConfirmed =
+      settings && typeof settings === 'object' && settings[item.key] !== undefined
+        ? Boolean(settings[item.key])
+        : Boolean(item.def?.confirmed);
+    if (!isConfirmed && !seenTokens.has(item.token)) {
+      seenTokens.set(item.token, {
+        token: item.token,
+        label: item.label,
+        source: 'Admin › Configuración',
+        currentValue: String(item.def?.value ?? ''),
+      });
+    }
+  }
+
   return Array.from(seenTokens.values());
 }

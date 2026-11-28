@@ -20,8 +20,10 @@ export const useSEO = ({
   url,
   type = 'website',
   structuredData,
+  noindex = false,
 } = {}) => {
   const brandName = themeConfig.brand.name;
+  const forceNoIndex = String(import.meta.env.VITE_DEMO_MODE || '').toLowerCase() === 'true';
 
   useEffect(() => {
     // Title
@@ -30,6 +32,11 @@ export const useSEO = ({
     }
 
     // Standard SEO
+    setOrCreateMeta(
+      'name',
+      'robots',
+      forceNoIndex || noindex ? 'noindex, nofollow' : 'index, follow'
+    );
     if (description) {
       setOrCreateMeta('name', 'description', description);
     }
@@ -65,7 +72,7 @@ export const useSEO = ({
         scriptTag.parentNode.removeChild(scriptTag);
       }
     };
-  }, [title, description, keywords, image, url, type, structuredData, brandName]);
+  }, [title, description, keywords, image, url, type, structuredData, brandName, noindex, forceNoIndex]);
 };
 
 export default useSEO;

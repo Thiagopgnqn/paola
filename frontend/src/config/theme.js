@@ -92,6 +92,27 @@ export const themeConfig = {
     newBadgeDays: 30,
   },
 
+  storeDefaults: {
+    shippingCost: {
+      value: 4500,
+      confirmed: false,
+      label: 'Costo base de envío ($4.500)',
+      note: 'Valor de ejemplo — confirmar con Paola',
+    },
+    freeShippingThreshold: {
+      value: 45000,
+      confirmed: false,
+      label: 'Umbral de envío gratis ($45.000)',
+      note: 'Valor de ejemplo — confirmar con Paola',
+    },
+    transferDiscountPercent: {
+      value: 10,
+      confirmed: false,
+      label: 'Descuento por transferencia (10%)',
+      note: 'Valor de ejemplo — confirmar con Paola',
+    },
+  },
+
   /**
    * Textos operativos pendientes de confirmar con Paola.
    * Mientras conserven [PLACEHOLDER], la UI pública muestra el `fallback` neutro

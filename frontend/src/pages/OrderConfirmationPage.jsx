@@ -5,6 +5,7 @@ import { FaWhatsapp } from 'react-icons/fa';
 import Button from '../components/ui/Button';
 import themeConfig from '../config/theme';
 import useSEO from '../hooks/useSEO';
+import { formatOrderLabel } from '../utils/orderNumber';
 
 const OrderConfirmationPage = () => {
   const location = useLocation();
@@ -20,16 +21,14 @@ const OrderConfirmationPage = () => {
   }, [location.state]);
 
   useSEO({
-    title: `Pedido confirmado | ${themeConfig.brand.name}`,
+    title: `Pedido enviado | ${themeConfig.brand.name}`,
     description: `Confirmación de pedido en ${themeConfig.brand.name}.`,
     noindex: true,
   });
 
   const order = confirmation?.order || null;
   const whatsappLink = confirmation?.whatsappLink || order?.whatsappLink || '';
-  const shortOrderNumber = order?.id
-    ? `#${String(order.id).slice(-8).toUpperCase()}`
-    : null;
+  const orderNumberLabel = order ? formatOrderLabel(order) : null;
 
   return (
     <div className="bg-canvas min-h-[70vh] py-12 sm:py-16">
@@ -41,18 +40,15 @@ const OrderConfirmationPage = () => {
 
           <div className="space-y-1.5">
             <h1 className="text-2xl sm:text-[32px] font-semibold text-content">
-              ¡Pedido confirmado!
+              ¡Pedido enviado!
             </h1>
-            {shortOrderNumber && (
-              <p className="text-sm text-content-secondary">
-                Número de pedido:{' '}
-                <span className="font-mono font-semibold text-content">
-                  {shortOrderNumber}
-                </span>
+            {orderNumberLabel && (
+              <p className="text-sm font-mono font-semibold text-content">
+                {orderNumberLabel}
               </p>
             )}
             <p className="text-sm text-content-secondary">
-              {themeConfig.brand.shortName} lo confirma con vos por WhatsApp.
+              {themeConfig.brand.shortName} lo confirma con vos por WhatsApp
             </p>
           </div>
 

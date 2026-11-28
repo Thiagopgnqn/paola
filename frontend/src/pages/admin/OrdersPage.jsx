@@ -4,6 +4,7 @@ import OrderTable from '../../components/admin/OrderTable';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
 import themeConfig from '../../config/theme';
+import { formatOrderNumber, formatOrderLabel } from '../../utils/orderNumber';
 import {
   FiSearch,
   FiDownload,
@@ -156,6 +157,7 @@ const OrdersPage = () => {
       }
       if (q) {
         const idStr = (o.id || o._id || '').toLowerCase();
+        const shortNumStr = formatOrderNumber(o).toLowerCase();
         const nameStr = (o.customerName || o.name || '').toLowerCase();
         const phoneStr = (o.customerPhone || o.phone || '').toLowerCase();
         const emailStr = (o.customerEmail || o.email || '').toLowerCase();
@@ -167,6 +169,7 @@ const OrdersPage = () => {
           );
         if (
           !idStr.includes(q) &&
+          !shortNumStr.includes(q) &&
           !nameStr.includes(q) &&
           !phoneStr.includes(q) &&
           !emailStr.includes(q) &&
@@ -218,18 +221,18 @@ const OrdersPage = () => {
   const getWhatsAppTemplateUrl = (order, templateType) => {
     const phone = cleanPhoneForWhatsApp(order.customerPhone || order.phone);
     if (!phone) return null;
-    const shortId = (order.id || order._id || '').substring(0, 8);
+    const orderLabel = formatOrderLabel(order);
     const name = order.customerName || order.name || 'Cliente';
     const total = Number(order.total || 0).toLocaleString('es-AR');
     const addr = order.customerAddress || 'tu domicilio';
 
     let message = '';
     if (templateType === 'PAYMENT') {
-      message = `Hola ${name}! Te escribimos de Paola Calzados por tu pedido #${shortId} (Total: $${total}). Te confirmamos que tenemos stock separado para vos. En cuanto nos envíes el comprobante coordinamos la entrega.`;
+      message = `Hola ${name}! Te escribimos de Paola Calzados por tu ${orderLabel} (Total: $${total}). Te confirmamos que tenemos stock separado para vos. En cuanto nos envíes el comprobante coordinamos la entrega.`;
     } else if (templateType === 'SHIPPING') {
-      message = `Hola ${name}! Te avisamos que tu pedido #${shortId} ya fue despachado hacia ${addr}.`;
+      message = `Hola ${name}! Te avisamos que tu ${orderLabel} ya fue despachado hacia ${addr}.`;
     } else if (templateType === 'PICKUP') {
-      message = `Hola ${name}! Tu pedido #${shortId} ya está preparado y listo para retirar. Avisanos en qué horario pasás.`;
+      message = `Hola ${name}! Tu ${orderLabel} ya está preparado y listo para retirar. Avisanos en qué horario pasás.`;
     }
 
     return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
@@ -237,7 +240,7 @@ const OrdersPage = () => {
 
   // Print Discreet Shipping Label & Internal Packing Slip
   const handlePrintPackingSlip = (order) => {
-    const shortId = (order.id || order._id || '').substring(0, 8).toUpperCase();
+    const shortId = `N° ${formatOrderNumber(order)}`;
     const dateStr = new Date(order.createdAt).toLocaleString('es-AR');
     const name = order.customerName || order.name || 'Cliente';
     const phone = order.customerPhone || order.phone || '-';
@@ -359,6 +362,7 @@ const OrdersPage = () => {
   // Export Orders CSV
   const handleExportOrdersCSV = () => {
     const headers = [
+      'Numero_Pedido',
       'ID_Pedido',
       'Fecha',
       'Estado',
@@ -385,6 +389,7 @@ const OrdersPage = () => {
         .join(' | ');
 
       return [
+        escapeCSV(formatOrderLabel(o)),
         escapeCSV(o.id || o._id),
         escapeCSV(new Date(o.createdAt).toLocaleString('es-AR')),
         escapeCSV(o.status || 'PENDING'),
@@ -636,8 +641,8 @@ const OrdersPage = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-brand-border/15 gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-xs text-content font-mono font-semibold">
-                    N° {selectedOrder.id || selectedOrder._id}
+                  <p className="text-sm text-content font-mono font-semibold">
+                    {formatOrderLabel(selectedOrder)}
                   </p>
                   <button
                     type="button"
@@ -649,7 +654,10 @@ const OrdersPage = () => {
                     <span>Etiqueta de Envío / Armado</span>
                   </button>
                 </div>
-                <p className="text-xs text-content-secondary mt-1">
+                <p className="text-[11px] font-mono text-content-secondary mt-0.5">
+                  ID interno: {selectedOrder.id || selectedOrder._id}
+                </p>
+                <p className="text-xs text-content-secondary mt-0.5">
                   Fecha: {new Date(selectedOrder.createdAt).toLocaleString('es-AR')}
                 </p>
               </div>

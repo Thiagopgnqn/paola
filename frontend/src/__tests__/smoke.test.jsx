@@ -60,7 +60,7 @@ describe('App smoke test - verifies all routes and components render without Ref
     '/',
     '/catalogo',
     '/ofertas',
-    '/campanas/black-friday',
+    '/campanas/nueva-temporada',
     '/carrito',
     '/checkout',
     '/guia-de-talles',
@@ -191,6 +191,8 @@ describe('Phase 2 UI interactions (ProductPage, SizeGuidePage, ProductCard, Prod
 
     expect(container.textContent).toContain('Datos pendientes de completar');
     expect(container.textContent).toContain('[ZONA DE ENVÍO]');
+    expect(container.textContent).toContain('Valor de ejemplo — confirmar con Paola');
+    expect(container.textContent).toContain('Valor de ejemplo ($4.500)');
   });
 
   it('ProductForm renders retail/wholesale fields and generates Color x Talle grid', async () => {

@@ -26,13 +26,15 @@ const CartSummary = () => {
     removeCoupon,
     paymentMethod,
     setPaymentMethod,
+    deliveryMethod,
     freeShippingThreshold,
     remainingForFreeShipping,
     freeShippingProgress,
     isFreeShipping,
+    shippingCostEffective,
+    isShippingCoordinated,
     transferDiscountPercent,
     transferDiscountEnabled,
-    storeSettings,
     hasStockIssues,
   } = useCart();
 
@@ -53,12 +55,6 @@ const CartSummary = () => {
   const totalFormatted = Number(cartTotal || 0).toLocaleString('es-AR');
   const subtotalFormatted = Number(quote?.subtotal ?? cartSubtotal ?? 0).toLocaleString('es-AR');
   const savingsFormatted = Number(totalSavings || 0).toLocaleString('es-AR');
-  const configuredShippingCost =
-    quote?.shipping?.finalCost != null
-      ? Number(quote.shipping.finalCost)
-      : storeSettings?.shippingCost != null && Number(storeSettings.shippingCost) > 0
-      ? Number(storeSettings.shippingCost)
-      : null;
 
   return (
     <div className="bg-surface rounded-[12px] border border-border p-6 space-y-5">
@@ -258,12 +254,14 @@ const CartSummary = () => {
         <div className="flex items-center justify-between">
           <dt className="text-content-secondary">Envío</dt>
           <dd className="font-medium text-content tabular-nums">
-            {isFreeShipping ? (
+            {deliveryMethod === 'PICKUP' ? (
+              <span className="text-status-success">Sin costo (retiro)</span>
+            ) : isFreeShipping ? (
               <span className="text-status-success">Gratis</span>
-            ) : configuredShippingCost != null ? (
-              `${themeConfig.brand.currencySymbol}${configuredShippingCost.toLocaleString('es-AR')}`
-            ) : (
+            ) : isShippingCoordinated || shippingCostEffective == null ? (
               'A coordinar'
+            ) : (
+              `${themeConfig.brand.currencySymbol}${Number(shippingCostEffective).toLocaleString('es-AR')}`
             )}
           </dd>
         </div>

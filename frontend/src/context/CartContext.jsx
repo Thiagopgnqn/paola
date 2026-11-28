@@ -4,6 +4,7 @@ import client from '../api/client';
 import { trackAddToCart } from '../utils/metaPixel';
 import { isDemoMode, loadDemoState, saveDemoState } from '../api/demo/demoAdapter';
 import { resolveProductImage } from '../utils/productImages';
+import { resolveEffectiveStoreSettings } from '../utils/storeSettings';
 
 export const CartContext = createContext();
 
@@ -80,50 +81,71 @@ export const CartProvider = ({ children }) => {
     }
   }, [items]);
 
-  const fetchQuote = useCallback(async (currentItems, code, payMethod, delMethod) => {
-    if (!Array.isArray(currentItems) || currentItems.length === 0) {
-      setQuote(null);
-      setCouponError(null);
-      return;
-    }
-    setQuoteLoading(true);
-    try {
-      const payload = {
-        items: currentItems.map((it) => ({
-          productId: it.product.id || it.product._id,
-          variantId: it.variant?.id || null,
-          quantity: it.quantity,
-        })),
-        couponCode: code ? code.trim() : null,
-        paymentMethod: payMethod || 'TRANSFER',
-        shippingContext: {
-          deliveryMethod: delMethod || 'DELIVERY',
-        },
-      };
-      const res = await client.post('/cart/quote', payload);
-      setQuote(res.data);
-      if (code && code.trim()) {
-        if (res.data?.couponError) {
-          setCouponError(res.data.couponError);
-          setCouponSuccess(null);
-        } else if (res.data?.coupon) {
-          setCouponError(null);
-          setCouponSuccess(`Cupón ${res.data.coupon.code} aplicado.`);
-        }
-      } else {
+  const effectiveSettings = useMemo(
+    () => resolveEffectiveStoreSettings(storeSettings, { isDemo: isDemoMode() }),
+    [storeSettings]
+  );
+
+  const fetchQuote = useCallback(
+    async (
+      currentItems,
+      code,
+      payMethod,
+      delMethod,
+      effSettings = effectiveSettings
+    ) => {
+      if (!Array.isArray(currentItems) || currentItems.length === 0) {
+        setQuote(null);
         setCouponError(null);
-        setCouponSuccess(null);
+        return;
       }
-    } catch (err) {
-      console.error('Error al cotizar carrito:', err);
-    } finally {
-      setQuoteLoading(false);
-    }
-  }, []);
+      setQuoteLoading(true);
+      try {
+        const effectivePayMethod = effSettings.isTransferDiscountConfirmedOrDemo
+          ? payMethod || 'TRANSFER'
+          : 'OTHER';
+        const effectiveDelMethod = effSettings.isShippingCostConfirmedOrDemo
+          ? delMethod || 'DELIVERY'
+          : 'PICKUP';
+
+        const payload = {
+          items: currentItems.map((it) => ({
+            productId: it.product.id || it.product._id,
+            variantId: it.variant?.id || null,
+            quantity: it.quantity,
+          })),
+          couponCode: code ? code.trim() : null,
+          paymentMethod: effectivePayMethod,
+          shippingContext: {
+            deliveryMethod: effectiveDelMethod,
+          },
+        };
+        const res = await client.post('/cart/quote', payload);
+        setQuote(res.data);
+        if (code && code.trim()) {
+          if (res.data?.couponError) {
+            setCouponError(res.data.couponError);
+            setCouponSuccess(null);
+          } else if (res.data?.coupon) {
+            setCouponError(null);
+            setCouponSuccess(`Cupón ${res.data.coupon.code} aplicado.`);
+          }
+        } else {
+          setCouponError(null);
+          setCouponSuccess(null);
+        }
+      } catch (err) {
+        console.error('Error al cotizar carrito:', err);
+      } finally {
+        setQuoteLoading(false);
+      }
+    },
+    [effectiveSettings]
+  );
 
   useEffect(() => {
-    fetchQuote(items, couponCode, paymentMethod, deliveryMethod);
-  }, [items, couponCode, paymentMethod, deliveryMethod, fetchQuote]);
+    fetchQuote(items, couponCode, paymentMethod, deliveryMethod, effectiveSettings);
+  }, [items, couponCode, paymentMethod, deliveryMethod, effectiveSettings, fetchQuote]);
 
   const applyCoupon = async (code) => {
     const clean = String(code || '').trim().toUpperCase();
@@ -314,20 +336,26 @@ export const CartProvider = ({ children }) => {
   const cartTotal = quote?.total != null ? quote.total : fallbackSubtotal;
   const totalSavings = quote?.totalSavings ?? 0;
 
-  // Solo mostrar envío gratis si existe un umbral positivo configurado en settings
-  const rawThreshold =
-    quote?.shipping?.freeShippingThreshold ?? storeSettings?.freeShippingThreshold ?? 0;
-  const freeShippingThreshold = Number(rawThreshold) > 0 ? Number(rawThreshold) : 0;
-
-  const transferDiscountPercent =
-    storeSettings?.transferDiscountEnabled !== false
-      ? Number(storeSettings?.transferDiscountPercent ?? 0)
-      : 0;
-  const transferDiscountEnabled =
-    Boolean(storeSettings?.transferDiscountEnabled) && transferDiscountPercent > 0;
+  // Solo mostrar envío gratis si existe umbral positivo confirmado (o en Modo Demo)
+  const freeShippingThreshold = effectiveSettings.effectiveFreeShippingThreshold;
+  const transferDiscountPercent = effectiveSettings.effectiveTransferDiscountPercent;
+  const transferDiscountEnabled = effectiveSettings.effectiveTransferDiscountEnabled;
 
   const subtotalForShipping = quote?.subtotalAfterPromotions ?? cartSubtotal;
   const isFreeShipping = freeShippingThreshold > 0 && Boolean(quote?.shipping?.isFree);
+  const shippingCostEffective =
+    deliveryMethod === 'PICKUP'
+      ? 0
+      : isFreeShipping
+      ? 0
+      : effectiveSettings.isShippingCostConfirmedOrDemo
+      ? quote?.shipping?.finalCost != null
+        ? Number(quote.shipping.finalCost)
+        : effectiveSettings.effectiveShippingCost
+      : null;
+  const isShippingCoordinated =
+    deliveryMethod !== 'PICKUP' && !isFreeShipping && shippingCostEffective == null;
+
   const remainingForFreeShipping =
     freeShippingThreshold > 0
       ? Math.max(0, freeShippingThreshold - subtotalForShipping)
@@ -367,7 +395,10 @@ export const CartProvider = ({ children }) => {
         remainingForFreeShipping,
         freeShippingProgress,
         isFreeShipping,
+        shippingCostEffective,
+        isShippingCoordinated,
         storeSettings,
+        effectiveStoreSettings: effectiveSettings,
         transferDiscountPercent,
         transferDiscountEnabled,
         isCartDrawerOpen,

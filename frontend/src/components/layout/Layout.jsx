@@ -38,9 +38,9 @@ const Layout = () => {
           <Outlet />
         </ErrorBoundary>
       </main>
-      <Footer hideNewsletter={isCheckoutFlow} />
+      <Footer hideNewsletter={isCheckoutFlow} hasFloatingFabs={!isCheckoutFlow} />
       {!isCheckoutFlow && <WhatsAppFab />}
-      <DemoBanner />
+      {!isCheckoutFlow && <DemoBanner />}
       <CartDrawer isOpen={isCartDrawerOpen} onClose={closeCartDrawer} />
     </div>
   );

@@ -5,6 +5,7 @@ import OrderTable from '../../components/admin/OrderTable';
 import Modal from '../../components/ui/Modal';
 import { FiEdit2, FiAlertTriangle } from 'react-icons/fi';
 import themeConfig from '../../config/theme';
+import { formatOrderLabel } from '../../utils/orderNumber';
 
 const REVENUE_PERIODS = [
   { id: 'TODAY', label: 'Hoy' },
@@ -124,6 +125,13 @@ const DashboardPage = () => {
       .filter((p) => p.computedStock <= 3)
       .sort((a, b) => a.computedStock - b.computedStock)
       .slice(0, 6);
+  }, [products]);
+
+  const topSellingProducts = useMemo(() => {
+    return products
+      .filter((p) => Number(p.soldCount || 0) > 0)
+      .sort((a, b) => Number(b.soldCount || 0) - Number(a.soldCount || 0))
+      .slice(0, 5);
   }, [products]);
 
   const handleQuickRestock = async (product, addUnits = 5) => {
@@ -317,70 +325,114 @@ const DashboardPage = () => {
           />
         </section>
 
-        <section className="lg:col-span-4 bg-surface rounded-[12px] border border-border p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-content">Reposición de stock</h2>
-              <p className="text-xs text-content-secondary">
-                Modelos con 3 pares o menos
-              </p>
+        <div className="lg:col-span-4 space-y-6 min-w-0">
+          <section className="bg-surface rounded-[12px] border border-border p-5 space-y-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-content">Reposición de stock</h2>
+                <p className="text-xs text-content-secondary">
+                  Modelos con 3 pares o menos
+                </p>
+              </div>
+              <Link
+                to="/admin/productos"
+                className="text-xs font-medium text-content underline underline-offset-4 hover:text-brand-deep whitespace-nowrap shrink-0"
+              >
+                Ver catálogo
+              </Link>
             </div>
-            <Link
-              to="/admin/productos"
-              className="text-xs font-medium text-content underline underline-offset-4 hover:text-brand-deep"
-            >
-              Ver catálogo
-            </Link>
-          </div>
 
-          {criticalStockProducts.length === 0 ? (
-            <p className="py-6 text-center text-sm text-content-secondary">
-              Todo el catálogo tiene más de 3 pares disponibles.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {criticalStockProducts.map((p) => {
-                const id = p.id || p._id;
-                return (
-                  <li
-                    key={id}
-                    className="py-3 flex items-center justify-between gap-3 text-sm"
-                  >
-                    <Link
-                      to={`/admin/productos?edit=${id}`}
-                      className="min-w-0 flex-1 hover:text-brand-deep transition-colors"
+            {criticalStockProducts.length === 0 ? (
+              <p className="py-6 text-center text-sm text-content-secondary">
+                Todo el catálogo tiene más de 3 pares disponibles.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {criticalStockProducts.map((p) => {
+                  const id = p.id || p._id;
+                  return (
+                    <li
+                      key={id}
+                      className="py-3 flex items-center justify-between gap-3 text-sm"
                     >
-                      <p className="font-medium text-content truncate">{p.name}</p>
-                      <p className="text-xs text-content-secondary tabular-nums">
-                        {p.computedStock === 0
-                          ? 'Sin stock'
-                          : `${p.computedStock} ${p.computedStock === 1 ? 'par' : 'pares'}`}
-                      </p>
-                    </Link>
-
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        disabled={restockingId === id}
-                        onClick={() => handleQuickRestock(p, 5)}
-                        className="min-h-[36px] px-2.5 rounded-[8px] border border-border-strong bg-surface hover:border-content text-xs font-medium text-content transition-colors"
-                      >
-                        {restockingId === id ? '…' : '+5'}
-                      </button>
                       <Link
                         to={`/admin/productos?edit=${id}`}
-                        className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[8px] text-content-secondary hover:text-content hover:bg-surface-hover transition-colors"
-                        aria-label={`Editar ${p.name}`}
+                        className="min-w-0 flex-1 hover:text-brand-deep transition-colors"
                       >
-                        <FiEdit2 size={14} />
+                        <p className="font-medium text-content truncate">{p.name}</p>
+                        <p className="text-xs text-content-secondary tabular-nums">
+                          {p.computedStock === 0
+                            ? 'Sin stock'
+                            : `${p.computedStock} ${p.computedStock === 1 ? 'par' : 'pares'}`}
+                        </p>
                       </Link>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={restockingId === id}
+                          onClick={() => handleQuickRestock(p, 5)}
+                          className="min-h-[36px] px-2.5 rounded-[8px] border border-border-strong bg-surface hover:border-content text-xs font-medium text-content transition-colors"
+                        >
+                          {restockingId === id ? '…' : '+5'}
+                        </button>
+                        <Link
+                          to={`/admin/productos?edit=${id}`}
+                          className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[8px] text-content-secondary hover:text-content hover:bg-surface-hover transition-colors"
+                          aria-label={`Editar ${p.name}`}
+                        >
+                          <FiEdit2 size={14} />
+                        </Link>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="bg-surface rounded-[12px] border border-border p-5 space-y-3">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="text-base font-semibold text-content">Más vendidos</h2>
+              <Link
+                to="/admin/productos"
+                className="text-xs font-medium text-content underline underline-offset-4 hover:text-brand-deep whitespace-nowrap shrink-0"
+              >
+                Ver catálogo
+              </Link>
+            </div>
+
+            {topSellingProducts.length === 0 ? (
+              <p className="py-4 text-center text-xs text-content-secondary">
+                Todavía no hay ventas registradas.
+              </p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {topSellingProducts.map((p) => {
+                  const id = p.id || p._id;
+                  const units = Number(p.soldCount || 0);
+                  return (
+                    <li
+                      key={id}
+                      className="py-2.5 flex items-center justify-between gap-3 text-sm"
+                    >
+                      <Link
+                        to={`/admin/productos?edit=${id}`}
+                        className="min-w-0 flex-1 font-medium text-content truncate hover:text-brand-deep transition-colors"
+                        title={p.name}
+                      >
+                        {p.name}
+                      </Link>
+                      <span className="text-xs text-content-secondary tabular-nums whitespace-nowrap shrink-0">
+                        {units} {units === 1 ? 'par' : 'pares'}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
 
       {/* Modal rápido de pedido */}
@@ -393,8 +445,11 @@ const DashboardPage = () => {
           <div className="space-y-4">
             <div className="flex justify-between items-center pb-3 border-b border-border">
               <div>
-                <p className="text-xs text-content-secondary font-mono">
-                  #{String(selectedOrder.id || selectedOrder._id).slice(0, 8)}
+                <p className="text-sm font-semibold text-content font-mono">
+                  {formatOrderLabel(selectedOrder)}
+                </p>
+                <p className="text-[11px] text-content-secondary font-mono">
+                  ID interno: {selectedOrder.id || selectedOrder._id}
                 </p>
                 <p className="text-xs text-content-secondary">
                   {new Date(selectedOrder.createdAt).toLocaleString('es-AR')}

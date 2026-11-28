@@ -1,11 +1,14 @@
 {
-  "generatedAt": "2026-11-28T20:24:34.902Z",
+  "generatedAt": "2026-11-28T21:25:03.115Z",
   "settings": {
     "shippingCost": 4500,
+    "shippingCostConfirmed": false,
     "freeShippingThreshold": 45000,
+    "freeShippingThresholdConfirmed": false,
     "freePickupEnabled": true,
     "transferDiscountPercent": 10,
     "transferDiscountEnabled": true,
+    "transferDiscountConfirmed": false,
     "priceHistoryDays": 30,
     "generalTermsText": "Venta de calzado por mayor y por menor desde Córdoba. Consultá [COSTOS Y PLAZOS DE ENVÍO] y [MÍNIMO DE COMPRA MAYORISTA] por WhatsApp.",
     "shippingNoticeText": "Consultá envíos en [ZONA DE ENVÍO] y retiro en [DIRECCIÓN DEL LOCAL].",
@@ -559,8 +562,8 @@
       "categoryId": "sub_mujer-sandalias",
       "active": true,
       "soldCount": 28,
-      "createdAt": "2026-11-26T20:24:34.899Z",
-      "updatedAt": "2026-11-26T20:24:34.899Z",
+      "createdAt": "2026-11-26T21:25:03.114Z",
+      "updatedAt": "2026-11-26T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-sandalias",
         "name": "Sandalias",
@@ -921,8 +924,8 @@
       "categoryId": "sub_mujer-sandalias",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-11-23T20:24:34.899Z",
-      "updatedAt": "2026-11-23T20:24:34.899Z",
+      "createdAt": "2026-11-23T21:25:03.114Z",
+      "updatedAt": "2026-11-23T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-sandalias",
         "name": "Sandalias",
@@ -1085,8 +1088,8 @@
       "categoryId": "sub_mujer-sandalias",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-11-19T20:24:34.899Z",
-      "updatedAt": "2026-11-19T20:24:34.899Z",
+      "createdAt": "2026-11-19T21:25:03.114Z",
+      "updatedAt": "2026-11-19T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-sandalias",
         "name": "Sandalias",
@@ -1249,8 +1252,8 @@
       "categoryId": "sub_mujer-ojotas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-11-14T20:24:34.899Z",
-      "updatedAt": "2026-11-14T20:24:34.899Z",
+      "createdAt": "2026-11-14T21:25:03.114Z",
+      "updatedAt": "2026-11-14T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-ojotas",
         "name": "Ojotas",
@@ -1413,8 +1416,8 @@
       "categoryId": "sub_mujer-zapatillas",
       "active": true,
       "soldCount": 24,
-      "createdAt": "2026-11-09T20:24:34.899Z",
-      "updatedAt": "2026-11-09T20:24:34.899Z",
+      "createdAt": "2026-11-09T21:25:03.114Z",
+      "updatedAt": "2026-11-09T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-zapatillas",
         "name": "Zapatillas",
@@ -1621,8 +1624,8 @@
       "categoryId": "sub_mujer-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-11-03T20:24:34.899Z",
-      "updatedAt": "2026-11-03T20:24:34.899Z",
+      "createdAt": "2026-11-03T21:25:03.114Z",
+      "updatedAt": "2026-11-03T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-zapatillas",
         "name": "Zapatillas",
@@ -1785,8 +1788,8 @@
       "categoryId": "sub_mujer-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-10-14T20:24:34.899Z",
-      "updatedAt": "2026-10-14T20:24:34.899Z",
+      "createdAt": "2026-10-14T21:25:03.114Z",
+      "updatedAt": "2026-10-14T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-zapatillas",
         "name": "Zapatillas",
@@ -1949,8 +1952,8 @@
       "categoryId": "sub_mujer-botas-y-borcegos",
       "active": true,
       "soldCount": 21,
-      "createdAt": "2026-10-09T20:24:34.899Z",
-      "updatedAt": "2026-10-09T20:24:34.899Z",
+      "createdAt": "2026-10-09T21:25:03.114Z",
+      "updatedAt": "2026-10-09T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-botas-y-borcegos",
         "name": "Botas y borcegos",
@@ -2091,8 +2094,8 @@
       "categoryId": "sub_mujer-botas-y-borcegos",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-10-04T20:24:34.899Z",
-      "updatedAt": "2026-10-04T20:24:34.899Z",
+      "createdAt": "2026-10-04T21:25:03.114Z",
+      "updatedAt": "2026-10-04T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-botas-y-borcegos",
         "name": "Botas y borcegos",
@@ -2255,8 +2258,8 @@
       "categoryId": "sub_mujer-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-09-29T20:24:34.899Z",
-      "updatedAt": "2026-09-29T20:24:34.899Z",
+      "createdAt": "2026-09-29T21:25:03.114Z",
+      "updatedAt": "2026-09-29T21:25:03.114Z",
       "category": {
         "id": "sub_mujer-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -2419,8 +2422,8 @@
       "categoryId": "sub_hombre-zapatillas",
       "active": true,
       "soldCount": 18,
-      "createdAt": "2026-09-24T20:24:34.899Z",
-      "updatedAt": "2026-09-24T20:24:34.899Z",
+      "createdAt": "2026-09-24T21:25:03.114Z",
+      "updatedAt": "2026-09-24T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-zapatillas",
         "name": "Zapatillas",
@@ -2682,8 +2685,8 @@
       "categoryId": "sub_hombre-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-09-19T20:24:34.899Z",
-      "updatedAt": "2026-09-19T20:24:34.899Z",
+      "createdAt": "2026-09-19T21:25:03.114Z",
+      "updatedAt": "2026-09-19T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-zapatillas",
         "name": "Zapatillas",
@@ -2890,8 +2893,8 @@
       "categoryId": "sub_hombre-ojotas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-09-14T20:24:34.899Z",
-      "updatedAt": "2026-09-14T20:24:34.899Z",
+      "createdAt": "2026-09-14T21:25:03.114Z",
+      "updatedAt": "2026-09-14T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-ojotas",
         "name": "Ojotas",
@@ -3098,8 +3101,8 @@
       "categoryId": "sub_hombre-sandalias",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-09-09T20:24:34.899Z",
-      "updatedAt": "2026-09-09T20:24:34.899Z",
+      "createdAt": "2026-09-09T21:25:03.114Z",
+      "updatedAt": "2026-09-09T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-sandalias",
         "name": "Sandalias",
@@ -3306,8 +3309,8 @@
       "categoryId": "sub_hombre-botas-y-borcegos",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-09-04T20:24:34.899Z",
-      "updatedAt": "2026-09-04T20:24:34.899Z",
+      "createdAt": "2026-09-04T21:25:03.114Z",
+      "updatedAt": "2026-09-04T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-botas-y-borcegos",
         "name": "Botas y borcegos",
@@ -3492,8 +3495,8 @@
       "categoryId": "sub_hombre-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-08-30T20:24:34.899Z",
-      "updatedAt": "2026-08-30T20:24:34.899Z",
+      "createdAt": "2026-08-30T21:25:03.114Z",
+      "updatedAt": "2026-08-30T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -3612,8 +3615,8 @@
       "categoryId": "sub_hombre-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-08-25T20:24:34.899Z",
-      "updatedAt": "2026-08-25T20:24:34.899Z",
+      "createdAt": "2026-08-25T21:25:03.114Z",
+      "updatedAt": "2026-08-25T21:25:03.114Z",
       "category": {
         "id": "sub_hombre-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -3820,8 +3823,8 @@
       "categoryId": "sub_ninos-zapatillas",
       "active": true,
       "soldCount": 11,
-      "createdAt": "2026-08-20T20:24:34.899Z",
-      "updatedAt": "2026-08-20T20:24:34.899Z",
+      "createdAt": "2026-08-20T21:25:03.114Z",
+      "updatedAt": "2026-08-20T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-zapatillas",
         "name": "Zapatillas",
@@ -3962,8 +3965,8 @@
       "categoryId": "sub_ninos-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-08-15T20:24:34.899Z",
-      "updatedAt": "2026-08-15T20:24:34.899Z",
+      "createdAt": "2026-08-15T21:25:03.114Z",
+      "updatedAt": "2026-08-15T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-zapatillas",
         "name": "Zapatillas",
@@ -4214,8 +4217,8 @@
       "categoryId": "sub_ninos-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-08-10T20:24:34.899Z",
-      "updatedAt": "2026-08-10T20:24:34.899Z",
+      "createdAt": "2026-08-10T21:25:03.114Z",
+      "updatedAt": "2026-08-10T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -4356,8 +4359,8 @@
       "categoryId": "sub_ninos-sandalias",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-08-05T20:24:34.899Z",
-      "updatedAt": "2026-08-05T20:24:34.899Z",
+      "createdAt": "2026-08-05T21:25:03.114Z",
+      "updatedAt": "2026-08-05T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-sandalias",
         "name": "Sandalias",
@@ -4608,8 +4611,8 @@
       "categoryId": "sub_ninos-ojotas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-31T20:24:34.899Z",
-      "updatedAt": "2026-07-31T20:24:34.899Z",
+      "createdAt": "2026-07-31T21:25:03.114Z",
+      "updatedAt": "2026-07-31T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-ojotas",
         "name": "Ojotas",
@@ -4860,8 +4863,8 @@
       "categoryId": "sub_ninos-botas-y-borcegos",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-26T20:24:34.899Z",
-      "updatedAt": "2026-07-26T20:24:34.899Z",
+      "createdAt": "2026-07-26T21:25:03.114Z",
+      "updatedAt": "2026-07-26T21:25:03.114Z",
       "category": {
         "id": "sub_ninos-botas-y-borcegos",
         "name": "Botas y borcegos",
@@ -5112,8 +5115,8 @@
       "categoryId": "sub_ninas-sandalias",
       "active": true,
       "soldCount": 8,
-      "createdAt": "2026-07-21T20:24:34.899Z",
-      "updatedAt": "2026-07-21T20:24:34.899Z",
+      "createdAt": "2026-07-21T21:25:03.114Z",
+      "updatedAt": "2026-07-21T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-sandalias",
         "name": "Sandalias",
@@ -5474,8 +5477,8 @@
       "categoryId": "sub_ninas-sandalias",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-16T20:24:34.899Z",
-      "updatedAt": "2026-07-16T20:24:34.899Z",
+      "createdAt": "2026-07-16T21:25:03.114Z",
+      "updatedAt": "2026-07-16T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-sandalias",
         "name": "Sandalias",
@@ -5726,8 +5729,8 @@
       "categoryId": "sub_ninas-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-11T20:24:34.899Z",
-      "updatedAt": "2026-07-11T20:24:34.899Z",
+      "createdAt": "2026-07-11T21:25:03.114Z",
+      "updatedAt": "2026-07-11T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-zapatillas",
         "name": "Zapatillas",
@@ -5978,8 +5981,8 @@
       "categoryId": "sub_ninas-zapatillas",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-06T20:24:34.899Z",
-      "updatedAt": "2026-07-06T20:24:34.899Z",
+      "createdAt": "2026-07-06T21:25:03.114Z",
+      "updatedAt": "2026-07-06T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-zapatillas",
         "name": "Zapatillas",
@@ -6208,8 +6211,8 @@
       "categoryId": "sub_ninas-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-07-01T20:24:34.899Z",
-      "updatedAt": "2026-07-01T20:24:34.899Z",
+      "createdAt": "2026-07-01T21:25:03.114Z",
+      "updatedAt": "2026-07-01T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -6350,8 +6353,8 @@
       "categoryId": "sub_ninas-zapatos-y-mocasines",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-06-26T20:24:34.899Z",
-      "updatedAt": "2026-06-26T20:24:34.899Z",
+      "createdAt": "2026-06-26T21:25:03.114Z",
+      "updatedAt": "2026-06-26T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-zapatos-y-mocasines",
         "name": "Zapatos y mocasines",
@@ -6602,8 +6605,8 @@
       "categoryId": "sub_ninas-botas-y-borcegos",
       "active": true,
       "soldCount": 4,
-      "createdAt": "2026-06-21T20:24:34.899Z",
-      "updatedAt": "2026-06-21T20:24:34.899Z",
+      "createdAt": "2026-06-21T21:25:03.114Z",
+      "updatedAt": "2026-06-21T21:25:03.114Z",
       "category": {
         "id": "sub_ninas-botas-y-borcegos",
         "name": "Botas y borcegos",
@@ -6847,7 +6850,7 @@
       "variantId": null,
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -6857,7 +6860,7 @@
       "variantId": "var_0001",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6867,7 +6870,7 @@
       "variantId": "var_0002",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6877,7 +6880,7 @@
       "variantId": "var_0003",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6887,7 +6890,7 @@
       "variantId": "var_0004",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6897,7 +6900,7 @@
       "variantId": "var_0005",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6907,7 +6910,7 @@
       "variantId": "var_0006",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6917,7 +6920,7 @@
       "variantId": "var_0007",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6927,7 +6930,7 @@
       "variantId": "var_0008",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6937,7 +6940,7 @@
       "variantId": "var_0009",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6947,7 +6950,7 @@
       "variantId": "var_0010",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6957,7 +6960,7 @@
       "variantId": "var_0011",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6967,7 +6970,7 @@
       "variantId": "var_0012",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6977,7 +6980,7 @@
       "variantId": "var_0013",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6987,7 +6990,7 @@
       "variantId": "var_0014",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -6997,7 +7000,7 @@
       "variantId": "var_0015",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7007,7 +7010,7 @@
       "variantId": "var_0016",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7017,7 +7020,7 @@
       "variantId": "var_0017",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7027,7 +7030,7 @@
       "variantId": "var_0018",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7037,7 +7040,7 @@
       "variantId": "var_0019",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7047,7 +7050,7 @@
       "variantId": "var_0020",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7057,7 +7060,7 @@
       "variantId": "var_0021",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7067,7 +7070,7 @@
       "variantId": "var_0022",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7077,7 +7080,7 @@
       "variantId": "var_0023",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7087,7 +7090,7 @@
       "variantId": "var_0024",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7097,7 +7100,7 @@
       "variantId": "var_0025",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7107,7 +7110,7 @@
       "variantId": "var_0026",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7117,7 +7120,7 @@
       "variantId": "var_0027",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7127,7 +7130,7 @@
       "variantId": "var_0028",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7137,7 +7140,7 @@
       "variantId": "var_0029",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7147,7 +7150,7 @@
       "variantId": "var_0030",
       "oldPrice": 19500,
       "newPrice": 19500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7157,7 +7160,7 @@
       "variantId": null,
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7167,7 +7170,7 @@
       "variantId": "var_0031",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7177,7 +7180,7 @@
       "variantId": "var_0032",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7187,7 +7190,7 @@
       "variantId": "var_0033",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7197,7 +7200,7 @@
       "variantId": "var_0034",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7207,7 +7210,7 @@
       "variantId": "var_0035",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7217,7 +7220,7 @@
       "variantId": "var_0036",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7227,7 +7230,7 @@
       "variantId": "var_0037",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7237,7 +7240,7 @@
       "variantId": "var_0038",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7247,7 +7250,7 @@
       "variantId": "var_0039",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7257,7 +7260,7 @@
       "variantId": "var_0040",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7267,7 +7270,7 @@
       "variantId": "var_0041",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7277,7 +7280,7 @@
       "variantId": "var_0042",
       "oldPrice": 29500,
       "newPrice": 29500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7287,7 +7290,7 @@
       "variantId": null,
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7297,7 +7300,7 @@
       "variantId": "var_0043",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7307,7 +7310,7 @@
       "variantId": "var_0044",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7317,7 +7320,7 @@
       "variantId": "var_0045",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7327,7 +7330,7 @@
       "variantId": "var_0046",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7337,7 +7340,7 @@
       "variantId": "var_0047",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7347,7 +7350,7 @@
       "variantId": "var_0048",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7357,7 +7360,7 @@
       "variantId": "var_0049",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7367,7 +7370,7 @@
       "variantId": "var_0050",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7377,7 +7380,7 @@
       "variantId": "var_0051",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7387,7 +7390,7 @@
       "variantId": "var_0052",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7397,7 +7400,7 @@
       "variantId": "var_0053",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7407,7 +7410,7 @@
       "variantId": "var_0054",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7417,7 +7420,7 @@
       "variantId": null,
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7427,7 +7430,7 @@
       "variantId": "var_0055",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7437,7 +7440,7 @@
       "variantId": "var_0056",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7447,7 +7450,7 @@
       "variantId": "var_0057",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7457,7 +7460,7 @@
       "variantId": "var_0058",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7467,7 +7470,7 @@
       "variantId": "var_0059",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7477,7 +7480,7 @@
       "variantId": "var_0060",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7487,7 +7490,7 @@
       "variantId": "var_0061",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7497,7 +7500,7 @@
       "variantId": "var_0062",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7507,7 +7510,7 @@
       "variantId": "var_0063",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7517,7 +7520,7 @@
       "variantId": "var_0064",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7527,7 +7530,7 @@
       "variantId": "var_0065",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7537,7 +7540,7 @@
       "variantId": "var_0066",
       "oldPrice": 12000,
       "newPrice": 12000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7547,7 +7550,7 @@
       "variantId": null,
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7557,7 +7560,7 @@
       "variantId": "var_0067",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7567,7 +7570,7 @@
       "variantId": "var_0068",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7577,7 +7580,7 @@
       "variantId": "var_0069",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7587,7 +7590,7 @@
       "variantId": "var_0070",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7597,7 +7600,7 @@
       "variantId": "var_0071",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7607,7 +7610,7 @@
       "variantId": "var_0072",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7617,7 +7620,7 @@
       "variantId": "var_0073",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7627,7 +7630,7 @@
       "variantId": "var_0074",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7637,7 +7640,7 @@
       "variantId": "var_0075",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7647,7 +7650,7 @@
       "variantId": "var_0076",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7657,7 +7660,7 @@
       "variantId": "var_0077",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7667,7 +7670,7 @@
       "variantId": "var_0078",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7677,7 +7680,7 @@
       "variantId": "var_0079",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7687,7 +7690,7 @@
       "variantId": "var_0080",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7697,7 +7700,7 @@
       "variantId": "var_0081",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7707,7 +7710,7 @@
       "variantId": "var_0082",
       "oldPrice": 32000,
       "newPrice": 32000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7717,7 +7720,7 @@
       "variantId": null,
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7727,7 +7730,7 @@
       "variantId": "var_0083",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7737,7 +7740,7 @@
       "variantId": "var_0084",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7747,7 +7750,7 @@
       "variantId": "var_0085",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7757,7 +7760,7 @@
       "variantId": "var_0086",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7767,7 +7770,7 @@
       "variantId": "var_0087",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7777,7 +7780,7 @@
       "variantId": "var_0088",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7787,7 +7790,7 @@
       "variantId": "var_0089",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7797,7 +7800,7 @@
       "variantId": "var_0090",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7807,7 +7810,7 @@
       "variantId": "var_0091",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7817,7 +7820,7 @@
       "variantId": "var_0092",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7827,7 +7830,7 @@
       "variantId": "var_0093",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7837,7 +7840,7 @@
       "variantId": "var_0094",
       "oldPrice": 34000,
       "newPrice": 34000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7847,7 +7850,7 @@
       "variantId": null,
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7857,7 +7860,7 @@
       "variantId": "var_0095",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7867,7 +7870,7 @@
       "variantId": "var_0096",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7877,7 +7880,7 @@
       "variantId": "var_0097",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7887,7 +7890,7 @@
       "variantId": "var_0098",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7897,7 +7900,7 @@
       "variantId": "var_0099",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7907,7 +7910,7 @@
       "variantId": "var_0100",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7917,7 +7920,7 @@
       "variantId": "var_0101",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7927,7 +7930,7 @@
       "variantId": "var_0102",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7937,7 +7940,7 @@
       "variantId": "var_0103",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7947,7 +7950,7 @@
       "variantId": "var_0104",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7957,7 +7960,7 @@
       "variantId": "var_0105",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7967,7 +7970,7 @@
       "variantId": "var_0106",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7977,7 +7980,7 @@
       "variantId": null,
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -7987,7 +7990,7 @@
       "variantId": "var_0107",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -7997,7 +8000,7 @@
       "variantId": "var_0108",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8007,7 +8010,7 @@
       "variantId": "var_0109",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8017,7 +8020,7 @@
       "variantId": "var_0110",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8027,7 +8030,7 @@
       "variantId": "var_0111",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8037,7 +8040,7 @@
       "variantId": "var_0112",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8047,7 +8050,7 @@
       "variantId": "var_0113",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8057,7 +8060,7 @@
       "variantId": "var_0114",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8067,7 +8070,7 @@
       "variantId": "var_0115",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8077,7 +8080,7 @@
       "variantId": "var_0116",
       "oldPrice": 42000,
       "newPrice": 42000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8087,7 +8090,7 @@
       "variantId": null,
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8097,7 +8100,7 @@
       "variantId": "var_0117",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8107,7 +8110,7 @@
       "variantId": "var_0118",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8117,7 +8120,7 @@
       "variantId": "var_0119",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8127,7 +8130,7 @@
       "variantId": "var_0120",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8137,7 +8140,7 @@
       "variantId": "var_0121",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8147,7 +8150,7 @@
       "variantId": "var_0122",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8157,7 +8160,7 @@
       "variantId": "var_0123",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8167,7 +8170,7 @@
       "variantId": "var_0124",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8177,7 +8180,7 @@
       "variantId": "var_0125",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8187,7 +8190,7 @@
       "variantId": "var_0126",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8197,7 +8200,7 @@
       "variantId": "var_0127",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8207,7 +8210,7 @@
       "variantId": "var_0128",
       "oldPrice": 39000,
       "newPrice": 39000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8217,7 +8220,7 @@
       "variantId": null,
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8227,7 +8230,7 @@
       "variantId": "var_0129",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8237,7 +8240,7 @@
       "variantId": "var_0130",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8247,7 +8250,7 @@
       "variantId": "var_0131",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8257,7 +8260,7 @@
       "variantId": "var_0132",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8267,7 +8270,7 @@
       "variantId": "var_0133",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8277,7 +8280,7 @@
       "variantId": "var_0134",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8287,7 +8290,7 @@
       "variantId": "var_0135",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8297,7 +8300,7 @@
       "variantId": "var_0136",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8307,7 +8310,7 @@
       "variantId": "var_0137",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8317,7 +8320,7 @@
       "variantId": "var_0138",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8327,7 +8330,7 @@
       "variantId": "var_0139",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8337,7 +8340,7 @@
       "variantId": "var_0140",
       "oldPrice": 33500,
       "newPrice": 33500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8347,7 +8350,7 @@
       "variantId": null,
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8357,7 +8360,7 @@
       "variantId": "var_0141",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8367,7 +8370,7 @@
       "variantId": "var_0142",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8377,7 +8380,7 @@
       "variantId": "var_0143",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8387,7 +8390,7 @@
       "variantId": "var_0144",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8397,7 +8400,7 @@
       "variantId": "var_0145",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8407,7 +8410,7 @@
       "variantId": "var_0146",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8417,7 +8420,7 @@
       "variantId": "var_0147",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8427,7 +8430,7 @@
       "variantId": "var_0148",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8437,7 +8440,7 @@
       "variantId": "var_0149",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8447,7 +8450,7 @@
       "variantId": "var_0150",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8457,7 +8460,7 @@
       "variantId": "var_0151",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8467,7 +8470,7 @@
       "variantId": "var_0152",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8477,7 +8480,7 @@
       "variantId": "var_0153",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8487,7 +8490,7 @@
       "variantId": "var_0154",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8497,7 +8500,7 @@
       "variantId": "var_0155",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8507,7 +8510,7 @@
       "variantId": "var_0156",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8517,7 +8520,7 @@
       "variantId": "var_0157",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8527,7 +8530,7 @@
       "variantId": "var_0158",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8537,7 +8540,7 @@
       "variantId": "var_0159",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8547,7 +8550,7 @@
       "variantId": "var_0160",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8557,7 +8560,7 @@
       "variantId": "var_0161",
       "oldPrice": 34500,
       "newPrice": 34500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8567,7 +8570,7 @@
       "variantId": null,
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8577,7 +8580,7 @@
       "variantId": "var_0162",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8587,7 +8590,7 @@
       "variantId": "var_0163",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8597,7 +8600,7 @@
       "variantId": "var_0164",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8607,7 +8610,7 @@
       "variantId": "var_0165",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8617,7 +8620,7 @@
       "variantId": "var_0166",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8627,7 +8630,7 @@
       "variantId": "var_0167",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8637,7 +8640,7 @@
       "variantId": "var_0168",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8647,7 +8650,7 @@
       "variantId": "var_0169",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8657,7 +8660,7 @@
       "variantId": "var_0170",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8667,7 +8670,7 @@
       "variantId": "var_0171",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8677,7 +8680,7 @@
       "variantId": "var_0172",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8687,7 +8690,7 @@
       "variantId": "var_0173",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8697,7 +8700,7 @@
       "variantId": "var_0174",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8707,7 +8710,7 @@
       "variantId": "var_0175",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8717,7 +8720,7 @@
       "variantId": "var_0176",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8727,7 +8730,7 @@
       "variantId": "var_0177",
       "oldPrice": 36500,
       "newPrice": 36500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8737,7 +8740,7 @@
       "variantId": null,
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8747,7 +8750,7 @@
       "variantId": "var_0178",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8757,7 +8760,7 @@
       "variantId": "var_0179",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8767,7 +8770,7 @@
       "variantId": "var_0180",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8777,7 +8780,7 @@
       "variantId": "var_0181",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8787,7 +8790,7 @@
       "variantId": "var_0182",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8797,7 +8800,7 @@
       "variantId": "var_0183",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8807,7 +8810,7 @@
       "variantId": "var_0184",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8817,7 +8820,7 @@
       "variantId": "var_0185",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8827,7 +8830,7 @@
       "variantId": "var_0186",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8837,7 +8840,7 @@
       "variantId": "var_0187",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8847,7 +8850,7 @@
       "variantId": "var_0188",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8857,7 +8860,7 @@
       "variantId": "var_0189",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8867,7 +8870,7 @@
       "variantId": "var_0190",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8877,7 +8880,7 @@
       "variantId": "var_0191",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8887,7 +8890,7 @@
       "variantId": "var_0192",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8897,7 +8900,7 @@
       "variantId": "var_0193",
       "oldPrice": 13500,
       "newPrice": 13500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8907,7 +8910,7 @@
       "variantId": null,
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -8917,7 +8920,7 @@
       "variantId": "var_0194",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8927,7 +8930,7 @@
       "variantId": "var_0195",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8937,7 +8940,7 @@
       "variantId": "var_0196",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8947,7 +8950,7 @@
       "variantId": "var_0197",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8957,7 +8960,7 @@
       "variantId": "var_0198",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8967,7 +8970,7 @@
       "variantId": "var_0199",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8977,7 +8980,7 @@
       "variantId": "var_0200",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8987,7 +8990,7 @@
       "variantId": "var_0201",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -8997,7 +9000,7 @@
       "variantId": "var_0202",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9007,7 +9010,7 @@
       "variantId": "var_0203",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9017,7 +9020,7 @@
       "variantId": "var_0204",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9027,7 +9030,7 @@
       "variantId": "var_0205",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9037,7 +9040,7 @@
       "variantId": "var_0206",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9047,7 +9050,7 @@
       "variantId": "var_0207",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9057,7 +9060,7 @@
       "variantId": "var_0208",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9067,7 +9070,7 @@
       "variantId": "var_0209",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9077,7 +9080,7 @@
       "variantId": null,
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9087,7 +9090,7 @@
       "variantId": "var_0210",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9097,7 +9100,7 @@
       "variantId": "var_0211",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9107,7 +9110,7 @@
       "variantId": "var_0212",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9117,7 +9120,7 @@
       "variantId": "var_0213",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9127,7 +9130,7 @@
       "variantId": "var_0214",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9137,7 +9140,7 @@
       "variantId": "var_0215",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9147,7 +9150,7 @@
       "variantId": "var_0216",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9157,7 +9160,7 @@
       "variantId": "var_0217",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9167,7 +9170,7 @@
       "variantId": "var_0218",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9177,7 +9180,7 @@
       "variantId": "var_0219",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9187,7 +9190,7 @@
       "variantId": "var_0220",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9197,7 +9200,7 @@
       "variantId": "var_0221",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9207,7 +9210,7 @@
       "variantId": "var_0222",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9217,7 +9220,7 @@
       "variantId": "var_0223",
       "oldPrice": 44500,
       "newPrice": 44500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9227,7 +9230,7 @@
       "variantId": null,
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9237,7 +9240,7 @@
       "variantId": "var_0224",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9247,7 +9250,7 @@
       "variantId": "var_0225",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9257,7 +9260,7 @@
       "variantId": "var_0226",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9267,7 +9270,7 @@
       "variantId": "var_0227",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9277,7 +9280,7 @@
       "variantId": "var_0228",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9287,7 +9290,7 @@
       "variantId": "var_0229",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9297,7 +9300,7 @@
       "variantId": "var_0230",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9307,7 +9310,7 @@
       "variantId": "var_0231",
       "oldPrice": 31500,
       "newPrice": 31500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9317,7 +9320,7 @@
       "variantId": null,
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9327,7 +9330,7 @@
       "variantId": "var_0232",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9337,7 +9340,7 @@
       "variantId": "var_0233",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9347,7 +9350,7 @@
       "variantId": "var_0234",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9357,7 +9360,7 @@
       "variantId": "var_0235",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9367,7 +9370,7 @@
       "variantId": "var_0236",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9377,7 +9380,7 @@
       "variantId": "var_0237",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9387,7 +9390,7 @@
       "variantId": "var_0238",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9397,7 +9400,7 @@
       "variantId": "var_0239",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9407,7 +9410,7 @@
       "variantId": "var_0240",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9417,7 +9420,7 @@
       "variantId": "var_0241",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9427,7 +9430,7 @@
       "variantId": "var_0242",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9437,7 +9440,7 @@
       "variantId": "var_0243",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9447,7 +9450,7 @@
       "variantId": "var_0244",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9457,7 +9460,7 @@
       "variantId": "var_0245",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9467,7 +9470,7 @@
       "variantId": "var_0246",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9477,7 +9480,7 @@
       "variantId": "var_0247",
       "oldPrice": 32500,
       "newPrice": 32500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9487,7 +9490,7 @@
       "variantId": null,
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9497,7 +9500,7 @@
       "variantId": "var_0248",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9507,7 +9510,7 @@
       "variantId": "var_0249",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9517,7 +9520,7 @@
       "variantId": "var_0250",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9527,7 +9530,7 @@
       "variantId": "var_0251",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9537,7 +9540,7 @@
       "variantId": "var_0252",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9547,7 +9550,7 @@
       "variantId": "var_0253",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9557,7 +9560,7 @@
       "variantId": "var_0254",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9567,7 +9570,7 @@
       "variantId": "var_0255",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9577,7 +9580,7 @@
       "variantId": "var_0256",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9587,7 +9590,7 @@
       "variantId": "var_0257",
       "oldPrice": 23500,
       "newPrice": 23500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9597,7 +9600,7 @@
       "variantId": null,
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9607,7 +9610,7 @@
       "variantId": "var_0258",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9617,7 +9620,7 @@
       "variantId": "var_0259",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9627,7 +9630,7 @@
       "variantId": "var_0260",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9637,7 +9640,7 @@
       "variantId": "var_0261",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9647,7 +9650,7 @@
       "variantId": "var_0262",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9657,7 +9660,7 @@
       "variantId": "var_0263",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9667,7 +9670,7 @@
       "variantId": "var_0264",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9677,7 +9680,7 @@
       "variantId": "var_0265",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9687,7 +9690,7 @@
       "variantId": "var_0266",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9697,7 +9700,7 @@
       "variantId": "var_0267",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9707,7 +9710,7 @@
       "variantId": "var_0268",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9717,7 +9720,7 @@
       "variantId": "var_0269",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9727,7 +9730,7 @@
       "variantId": "var_0270",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9737,7 +9740,7 @@
       "variantId": "var_0271",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9747,7 +9750,7 @@
       "variantId": "var_0272",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9757,7 +9760,7 @@
       "variantId": "var_0273",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9767,7 +9770,7 @@
       "variantId": "var_0274",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9777,7 +9780,7 @@
       "variantId": "var_0275",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9787,7 +9790,7 @@
       "variantId": "var_0276",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9797,7 +9800,7 @@
       "variantId": "var_0277",
       "oldPrice": 25500,
       "newPrice": 25500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9807,7 +9810,7 @@
       "variantId": null,
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9817,7 +9820,7 @@
       "variantId": "var_0278",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9827,7 +9830,7 @@
       "variantId": "var_0279",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9837,7 +9840,7 @@
       "variantId": "var_0280",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9847,7 +9850,7 @@
       "variantId": "var_0281",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9857,7 +9860,7 @@
       "variantId": "var_0282",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9867,7 +9870,7 @@
       "variantId": "var_0283",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9877,7 +9880,7 @@
       "variantId": "var_0284",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9887,7 +9890,7 @@
       "variantId": "var_0285",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9897,7 +9900,7 @@
       "variantId": "var_0286",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9907,7 +9910,7 @@
       "variantId": "var_0287",
       "oldPrice": 22000,
       "newPrice": 22000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9917,7 +9920,7 @@
       "variantId": null,
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -9927,7 +9930,7 @@
       "variantId": "var_0288",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9937,7 +9940,7 @@
       "variantId": "var_0289",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9947,7 +9950,7 @@
       "variantId": "var_0290",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9957,7 +9960,7 @@
       "variantId": "var_0291",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9967,7 +9970,7 @@
       "variantId": "var_0292",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9977,7 +9980,7 @@
       "variantId": "var_0293",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9987,7 +9990,7 @@
       "variantId": "var_0294",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -9997,7 +10000,7 @@
       "variantId": "var_0295",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10007,7 +10010,7 @@
       "variantId": "var_0296",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10017,7 +10020,7 @@
       "variantId": "var_0297",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10027,7 +10030,7 @@
       "variantId": "var_0298",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10037,7 +10040,7 @@
       "variantId": "var_0299",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10047,7 +10050,7 @@
       "variantId": "var_0300",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10057,7 +10060,7 @@
       "variantId": "var_0301",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10067,7 +10070,7 @@
       "variantId": "var_0302",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10077,7 +10080,7 @@
       "variantId": "var_0303",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10087,7 +10090,7 @@
       "variantId": "var_0304",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10097,7 +10100,7 @@
       "variantId": "var_0305",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10107,7 +10110,7 @@
       "variantId": "var_0306",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10117,7 +10120,7 @@
       "variantId": "var_0307",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10127,7 +10130,7 @@
       "variantId": null,
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -10137,7 +10140,7 @@
       "variantId": "var_0308",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10147,7 +10150,7 @@
       "variantId": "var_0309",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10157,7 +10160,7 @@
       "variantId": "var_0310",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10167,7 +10170,7 @@
       "variantId": "var_0311",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10177,7 +10180,7 @@
       "variantId": "var_0312",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10187,7 +10190,7 @@
       "variantId": "var_0313",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10197,7 +10200,7 @@
       "variantId": "var_0314",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10207,7 +10210,7 @@
       "variantId": "var_0315",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10217,7 +10220,7 @@
       "variantId": "var_0316",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10227,7 +10230,7 @@
       "variantId": "var_0317",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10237,7 +10240,7 @@
       "variantId": "var_0318",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10247,7 +10250,7 @@
       "variantId": "var_0319",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10257,7 +10260,7 @@
       "variantId": "var_0320",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10267,7 +10270,7 @@
       "variantId": "var_0321",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10277,7 +10280,7 @@
       "variantId": "var_0322",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10287,7 +10290,7 @@
       "variantId": "var_0323",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10297,7 +10300,7 @@
       "variantId": "var_0324",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10307,7 +10310,7 @@
       "variantId": "var_0325",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10317,7 +10320,7 @@
       "variantId": "var_0326",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10327,7 +10330,7 @@
       "variantId": "var_0327",
       "oldPrice": 10500,
       "newPrice": 10500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10337,7 +10340,7 @@
       "variantId": null,
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -10347,7 +10350,7 @@
       "variantId": "var_0328",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10357,7 +10360,7 @@
       "variantId": "var_0329",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10367,7 +10370,7 @@
       "variantId": "var_0330",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10377,7 +10380,7 @@
       "variantId": "var_0331",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10387,7 +10390,7 @@
       "variantId": "var_0332",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10397,7 +10400,7 @@
       "variantId": "var_0333",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10407,7 +10410,7 @@
       "variantId": "var_0334",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10417,7 +10420,7 @@
       "variantId": "var_0335",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10427,7 +10430,7 @@
       "variantId": "var_0336",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10437,7 +10440,7 @@
       "variantId": "var_0337",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10447,7 +10450,7 @@
       "variantId": "var_0338",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10457,7 +10460,7 @@
       "variantId": "var_0339",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10467,7 +10470,7 @@
       "variantId": "var_0340",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10477,7 +10480,7 @@
       "variantId": "var_0341",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10487,7 +10490,7 @@
       "variantId": "var_0342",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10497,7 +10500,7 @@
       "variantId": "var_0343",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10507,7 +10510,7 @@
       "variantId": "var_0344",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10517,7 +10520,7 @@
       "variantId": "var_0345",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10527,7 +10530,7 @@
       "variantId": "var_0346",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10537,7 +10540,7 @@
       "variantId": "var_0347",
       "oldPrice": 29000,
       "newPrice": 29000,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10547,7 +10550,7 @@
       "variantId": null,
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -10557,7 +10560,7 @@
       "variantId": "var_0348",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10567,7 +10570,7 @@
       "variantId": "var_0349",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10577,7 +10580,7 @@
       "variantId": "var_0350",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10587,7 +10590,7 @@
       "variantId": "var_0351",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10597,7 +10600,7 @@
       "variantId": "var_0352",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10607,7 +10610,7 @@
       "variantId": "var_0353",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10617,7 +10620,7 @@
       "variantId": "var_0354",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10627,7 +10630,7 @@
       "variantId": "var_0355",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10637,7 +10640,7 @@
       "variantId": "var_0356",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10647,7 +10650,7 @@
       "variantId": "var_0357",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10657,7 +10660,7 @@
       "variantId": "var_0358",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10667,7 +10670,7 @@
       "variantId": "var_0359",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10677,7 +10680,7 @@
       "variantId": "var_0360",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10687,7 +10690,7 @@
       "variantId": "var_0361",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10697,7 +10700,7 @@
       "variantId": "var_0362",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10707,7 +10710,7 @@
       "variantId": "var_0363",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10717,7 +10720,7 @@
       "variantId": "var_0364",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10727,7 +10730,7 @@
       "variantId": "var_0365",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10737,7 +10740,7 @@
       "variantId": "var_0366",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10747,7 +10750,7 @@
       "variantId": "var_0367",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10757,7 +10760,7 @@
       "variantId": "var_0368",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10767,7 +10770,7 @@
       "variantId": "var_0369",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10777,7 +10780,7 @@
       "variantId": "var_0370",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10787,7 +10790,7 @@
       "variantId": "var_0371",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10797,7 +10800,7 @@
       "variantId": "var_0372",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10807,7 +10810,7 @@
       "variantId": "var_0373",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10817,7 +10820,7 @@
       "variantId": "var_0374",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10827,7 +10830,7 @@
       "variantId": "var_0375",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10837,7 +10840,7 @@
       "variantId": "var_0376",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10847,7 +10850,7 @@
       "variantId": "var_0377",
       "oldPrice": 18500,
       "newPrice": 18500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10857,7 +10860,7 @@
       "variantId": null,
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -10867,7 +10870,7 @@
       "variantId": "var_0378",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10877,7 +10880,7 @@
       "variantId": "var_0379",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10887,7 +10890,7 @@
       "variantId": "var_0380",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10897,7 +10900,7 @@
       "variantId": "var_0381",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10907,7 +10910,7 @@
       "variantId": "var_0382",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10917,7 +10920,7 @@
       "variantId": "var_0383",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10927,7 +10930,7 @@
       "variantId": "var_0384",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10937,7 +10940,7 @@
       "variantId": "var_0385",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10947,7 +10950,7 @@
       "variantId": "var_0386",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10957,7 +10960,7 @@
       "variantId": "var_0387",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10967,7 +10970,7 @@
       "variantId": "var_0388",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10977,7 +10980,7 @@
       "variantId": "var_0389",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10987,7 +10990,7 @@
       "variantId": "var_0390",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -10997,7 +11000,7 @@
       "variantId": "var_0391",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11007,7 +11010,7 @@
       "variantId": "var_0392",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11017,7 +11020,7 @@
       "variantId": "var_0393",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11027,7 +11030,7 @@
       "variantId": "var_0394",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11037,7 +11040,7 @@
       "variantId": "var_0395",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11047,7 +11050,7 @@
       "variantId": "var_0396",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11057,7 +11060,7 @@
       "variantId": "var_0397",
       "oldPrice": 17900,
       "newPrice": 17900,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11067,7 +11070,7 @@
       "variantId": null,
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -11077,7 +11080,7 @@
       "variantId": "var_0398",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11087,7 +11090,7 @@
       "variantId": "var_0399",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11097,7 +11100,7 @@
       "variantId": "var_0400",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11107,7 +11110,7 @@
       "variantId": "var_0401",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11117,7 +11120,7 @@
       "variantId": "var_0402",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11127,7 +11130,7 @@
       "variantId": "var_0403",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11137,7 +11140,7 @@
       "variantId": "var_0404",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11147,7 +11150,7 @@
       "variantId": "var_0405",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11157,7 +11160,7 @@
       "variantId": "var_0406",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11167,7 +11170,7 @@
       "variantId": "var_0407",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11177,7 +11180,7 @@
       "variantId": "var_0408",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11187,7 +11190,7 @@
       "variantId": "var_0409",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11197,7 +11200,7 @@
       "variantId": "var_0410",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11207,7 +11210,7 @@
       "variantId": "var_0411",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11217,7 +11220,7 @@
       "variantId": "var_0412",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11227,7 +11230,7 @@
       "variantId": "var_0413",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11237,7 +11240,7 @@
       "variantId": "var_0414",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11247,7 +11250,7 @@
       "variantId": "var_0415",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11257,7 +11260,7 @@
       "variantId": "var_0416",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11267,7 +11270,7 @@
       "variantId": "var_0417",
       "oldPrice": 26500,
       "newPrice": 26500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11277,7 +11280,7 @@
       "variantId": null,
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -11287,7 +11290,7 @@
       "variantId": "var_0418",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11297,7 +11300,7 @@
       "variantId": "var_0419",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11307,7 +11310,7 @@
       "variantId": "var_0420",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11317,7 +11320,7 @@
       "variantId": "var_0421",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11327,7 +11330,7 @@
       "variantId": "var_0422",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11337,7 +11340,7 @@
       "variantId": "var_0423",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11347,7 +11350,7 @@
       "variantId": "var_0424",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11357,7 +11360,7 @@
       "variantId": "var_0425",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11367,7 +11370,7 @@
       "variantId": "var_0426",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11377,7 +11380,7 @@
       "variantId": "var_0427",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11387,7 +11390,7 @@
       "variantId": "var_0428",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11397,7 +11400,7 @@
       "variantId": "var_0429",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11407,7 +11410,7 @@
       "variantId": "var_0430",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11417,7 +11420,7 @@
       "variantId": "var_0431",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11427,7 +11430,7 @@
       "variantId": "var_0432",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11437,7 +11440,7 @@
       "variantId": "var_0433",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11447,7 +11450,7 @@
       "variantId": "var_0434",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11457,7 +11460,7 @@
       "variantId": "var_0435",
       "oldPrice": 24500,
       "newPrice": 24500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11467,7 +11470,7 @@
       "variantId": null,
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -11477,7 +11480,7 @@
       "variantId": "var_0436",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11487,7 +11490,7 @@
       "variantId": "var_0437",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11497,7 +11500,7 @@
       "variantId": "var_0438",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11507,7 +11510,7 @@
       "variantId": "var_0439",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11517,7 +11520,7 @@
       "variantId": "var_0440",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11527,7 +11530,7 @@
       "variantId": "var_0441",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11537,7 +11540,7 @@
       "variantId": "var_0442",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11547,7 +11550,7 @@
       "variantId": "var_0443",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11557,7 +11560,7 @@
       "variantId": "var_0444",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11567,7 +11570,7 @@
       "variantId": "var_0445",
       "oldPrice": 21500,
       "newPrice": 21500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11577,7 +11580,7 @@
       "variantId": null,
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -11587,7 +11590,7 @@
       "variantId": "var_0446",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11597,7 +11600,7 @@
       "variantId": "var_0447",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11607,7 +11610,7 @@
       "variantId": "var_0448",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11617,7 +11620,7 @@
       "variantId": "var_0449",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11627,7 +11630,7 @@
       "variantId": "var_0450",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11637,7 +11640,7 @@
       "variantId": "var_0451",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11647,7 +11650,7 @@
       "variantId": "var_0452",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11657,7 +11660,7 @@
       "variantId": "var_0453",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11667,7 +11670,7 @@
       "variantId": "var_0454",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11677,7 +11680,7 @@
       "variantId": "var_0455",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11687,7 +11690,7 @@
       "variantId": "var_0456",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11697,7 +11700,7 @@
       "variantId": "var_0457",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11707,7 +11710,7 @@
       "variantId": "var_0458",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11717,7 +11720,7 @@
       "variantId": "var_0459",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11727,7 +11730,7 @@
       "variantId": "var_0460",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11737,7 +11740,7 @@
       "variantId": "var_0461",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11747,7 +11750,7 @@
       "variantId": "var_0462",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11757,7 +11760,7 @@
       "variantId": "var_0463",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11767,7 +11770,7 @@
       "variantId": "var_0464",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11777,7 +11780,7 @@
       "variantId": "var_0465",
       "oldPrice": 22500,
       "newPrice": 22500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11787,7 +11790,7 @@
       "variantId": null,
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_CATALOGO"
     },
@@ -11797,7 +11800,7 @@
       "variantId": "var_0466",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11807,7 +11810,7 @@
       "variantId": "var_0467",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11817,7 +11820,7 @@
       "variantId": "var_0468",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11827,7 +11830,7 @@
       "variantId": "var_0469",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11837,7 +11840,7 @@
       "variantId": "var_0470",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11847,7 +11850,7 @@
       "variantId": "var_0471",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11857,7 +11860,7 @@
       "variantId": "var_0472",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11867,7 +11870,7 @@
       "variantId": "var_0473",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11877,7 +11880,7 @@
       "variantId": "var_0474",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11887,7 +11890,7 @@
       "variantId": "var_0475",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11897,7 +11900,7 @@
       "variantId": "var_0476",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11907,7 +11910,7 @@
       "variantId": "var_0477",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11917,7 +11920,7 @@
       "variantId": "var_0478",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11927,7 +11930,7 @@
       "variantId": "var_0479",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11937,7 +11940,7 @@
       "variantId": "var_0480",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11947,7 +11950,7 @@
       "variantId": "var_0481",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11957,7 +11960,7 @@
       "variantId": "var_0482",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11967,7 +11970,7 @@
       "variantId": "var_0483",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11977,7 +11980,7 @@
       "variantId": "var_0484",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     },
@@ -11987,42 +11990,42 @@
       "variantId": "var_0485",
       "oldPrice": 27500,
       "newPrice": 27500,
-      "changedAt": "2026-10-14T20:24:34.900Z",
+      "changedAt": "2026-10-14T21:25:03.114Z",
       "changedBy": "DEMO_SEED",
       "reason": "PRECIO_INICIAL_VARIANTE"
     }
   ],
   "campaigns": [
     {
-      "id": "demo_camp_blackfriday",
-      "name": "Black Friday",
-      "slug": "black-friday",
+      "id": "demo_camp_nueva_temporada",
+      "name": "Nueva temporada",
+      "slug": "nueva-temporada",
       "status": "ACTIVE",
-      "startsAt": "2026-11-27T20:24:34.900Z",
-      "endsAt": "2026-12-05T20:24:34.900Z",
+      "startsAt": "2026-11-27T21:25:03.115Z",
+      "endsAt": "2026-12-12T21:25:03.115Z",
       "priority": 20,
       "active": true,
-      "headline": "Black Friday en Paola Calzados",
-      "subheadline": "Ofertas de temporada por mayor y por menor en zapatillas, sandalias y botas desde Córdoba.",
-      "description": "Campaña activa de Black Friday con promociones de temporada y combos de ejemplo.",
-      "theme": "black-friday",
-      "announcementText": "⚡ Black Friday Paola Calzados: Ofertas por mayor y menor en modelos seleccionados",
-      "announcementLink": "/campanas/black-friday",
-      "conditionsText": "Válido durante el período de Black Friday o hasta agotar stock disponible. Descuentos no acumulables con otros cupones. [ZONA DE ENVÍO].",
+      "headline": "Nueva temporada en Paola Calzados",
+      "subheadline": "Descubrí los ingresos de temporada en zapatillas, sandalias y urbanos por mayor y por menor desde Córdoba.",
+      "description": "Campaña activa de Nueva temporada con ingresos y promociones seleccionadas de calzado.",
+      "theme": "neutro",
+      "announcementText": "Nueva temporada en Paola Calzados: ingresos y ofertas por mayor y menor",
+      "announcementLink": "/campanas/nueva-temporada",
+      "conditionsText": "Válido durante la campaña de Nueva temporada o hasta agotar stock disponible. Descuentos no acumulables con otros cupones.",
       "showCountdown": true,
       "landingEnabled": true,
-      "seoTitle": "Black Friday | Paola Calzados Córdoba",
-      "seoDescription": "Aprovechá las promociones de calzado por mayor y por menor en Paola Calzados.",
-      "createdAt": "2026-11-28T20:24:34.900Z",
-      "updatedAt": "2026-11-28T20:24:34.900Z"
+      "seoTitle": "Nueva temporada | Paola Calzados Córdoba",
+      "seoDescription": "Descubrí los ingresos y promociones de Nueva temporada en calzado por mayor y por menor en Paola Calzados.",
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     },
     {
       "id": "demo_camp_cyberweek",
       "name": "Cyber Week",
       "slug": "cyber-week",
       "status": "SCHEDULED",
-      "startsAt": "2026-12-13T20:24:34.900Z",
-      "endsAt": "2026-12-20T20:24:34.900Z",
+      "startsAt": "2026-12-13T21:25:03.115Z",
+      "endsAt": "2026-12-20T21:25:03.115Z",
       "priority": 15,
       "active": true,
       "headline": "Cyber Week: Anticipo de Promociones Online",
@@ -12036,8 +12039,8 @@
       "landingEnabled": true,
       "seoTitle": "Cyber Week en Paola Calzados | Próximamente",
       "seoDescription": "Anticipate a las ofertas de Cyber Week en Paola Calzados Córdoba.",
-      "createdAt": "2026-11-28T20:24:34.900Z",
-      "updatedAt": "2026-11-28T20:24:34.900Z"
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     },
     {
       "id": "demo_camp_navidad",
@@ -12059,16 +12062,16 @@
       "landingEnabled": true,
       "seoTitle": "Navidad en Paola Calzados | Córdoba",
       "seoDescription": "Encontrá zapatillas, sandalias y botas para regalar estas fiestas en Paola Calzados.",
-      "createdAt": "2026-11-28T20:24:34.900Z",
-      "updatedAt": "2026-11-28T20:24:34.900Z"
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     },
     {
       "id": "demo_camp_madre",
       "name": "Día de la Madre",
       "slug": "dia-de-la-madre",
       "status": "ENDED",
-      "startsAt": "2026-11-08T20:24:34.901Z",
-      "endsAt": "2026-11-18T20:24:34.901Z",
+      "startsAt": "2026-11-08T21:25:03.115Z",
+      "endsAt": "2026-11-18T21:25:03.115Z",
       "priority": 0,
       "active": false,
       "headline": "Especial Día de la Madre",
@@ -12082,14 +12085,14 @@
       "landingEnabled": false,
       "seoTitle": "Especial Día de la Madre | Paola Calzados",
       "seoDescription": "Campaña de archivo.",
-      "createdAt": "2026-11-03T20:24:34.901Z",
-      "updatedAt": "2026-11-18T20:24:34.901Z"
+      "createdAt": "2026-11-03T21:25:03.115Z",
+      "updatedAt": "2026-11-18T21:25:03.115Z"
     }
   ],
   "promotions": [
     {
-      "id": "demo_promo_bf_zapatillas",
-      "campaignId": "demo_camp_blackfriday",
+      "id": "demo_promo_temp_zapatillas",
+      "campaignId": "demo_camp_nueva_temporada",
       "name": "20% OFF en Zapatillas (Demo)",
       "kind": "PERCENT",
       "value": 20,
@@ -12123,7 +12126,7 @@
     },
     {
       "id": "demo_promo_2x1_sandalias",
-      "campaignId": "demo_camp_blackfriday",
+      "campaignId": "demo_camp_nueva_temporada",
       "name": "2x1 en Sandalias seleccionadas (Demo)",
       "kind": "BUY_X_PAY_Y",
       "buyQuantity": 2,
@@ -12158,7 +12161,7 @@
     },
     {
       "id": "demo_promo_combo_calzado",
-      "campaignId": "demo_camp_blackfriday",
+      "campaignId": "demo_camp_nueva_temporada",
       "name": "Combo Verano Demo: Zapatilla + Sandalia a $39.000",
       "kind": "BUNDLE_PRICE",
       "bundleSkus": "[\"MUJ05\",\"MUJ01\"]",
@@ -12181,7 +12184,7 @@
     },
     {
       "id": "demo_promo_tiered",
-      "campaignId": "demo_camp_blackfriday",
+      "campaignId": "demo_camp_nueva_temporada",
       "name": "Descuento Escalonado por Cantidad",
       "kind": "TIERED",
       "stackable": true,
@@ -12204,8 +12207,8 @@
       "value": 10,
       "minOrderAmount": 20000,
       "maxDiscountAmount": 10000,
-      "startsAt": "2026-10-29T20:24:34.901Z",
-      "endsAt": "2027-01-27T20:24:34.901Z",
+      "startsAt": "2026-10-29T21:25:03.115Z",
+      "endsAt": "2027-01-27T21:25:03.115Z",
       "usageLimitTotal": 100,
       "usageLimitPerCustomer": 1,
       "usedCount": 3,
@@ -12213,8 +12216,8 @@
       "stackableWithPromotions": true,
       "campaignId": "demo_camp_madre",
       "appliesTo": "ALL",
-      "createdAt": "2026-11-28T20:24:34.901Z",
-      "updatedAt": "2026-11-28T20:24:34.901Z"
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     },
     {
       "id": "demo_coupon_enviogratis",
@@ -12222,8 +12225,8 @@
       "kind": "FREE_SHIPPING",
       "value": 0,
       "minOrderAmount": 15000,
-      "startsAt": "2026-11-13T20:24:34.901Z",
-      "endsAt": "2027-01-12T20:24:34.901Z",
+      "startsAt": "2026-11-13T21:25:03.115Z",
+      "endsAt": "2027-01-12T21:25:03.115Z",
       "usageLimitTotal": 200,
       "usageLimitPerCustomer": 2,
       "usedCount": 1,
@@ -12231,8 +12234,8 @@
       "stackableWithPromotions": true,
       "campaignId": null,
       "appliesTo": "ALL",
-      "createdAt": "2026-11-28T20:24:34.901Z",
-      "updatedAt": "2026-11-28T20:24:34.901Z"
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     },
     {
       "id": "demo_coupon_vip5000",
@@ -12241,8 +12244,8 @@
       "value": 5000,
       "minOrderAmount": 40000,
       "maxDiscountAmount": 5000,
-      "startsAt": "2026-11-23T20:24:34.901Z",
-      "endsAt": "2026-12-18T20:24:34.901Z",
+      "startsAt": "2026-11-23T21:25:03.115Z",
+      "endsAt": "2026-12-18T21:25:03.115Z",
       "usageLimitTotal": 30,
       "usageLimitPerCustomer": 1,
       "usedCount": 0,
@@ -12250,8 +12253,8 @@
       "stackableWithPromotions": true,
       "campaignId": "demo_camp_madre",
       "appliesTo": "ALL",
-      "createdAt": "2026-11-28T20:24:34.901Z",
-      "updatedAt": "2026-11-28T20:24:34.901Z"
+      "createdAt": "2026-11-28T21:25:03.115Z",
+      "updatedAt": "2026-11-28T21:25:03.115Z"
     }
   ],
   "tags": [
@@ -12437,46 +12440,46 @@
       }
     },
     {
-      "id": "sec_bf_01",
-      "campaignId": "demo_camp_blackfriday",
+      "id": "sec_temp_01",
+      "campaignId": "demo_camp_nueva_temporada",
       "type": "HERO",
       "order": 0,
       "enabled": true,
       "config": {
-        "headline": "BLACK FRIDAY PAOLA CALZADOS",
-        "subheadline": "Promociones de temporada en zapatillas, sandalias y botas por mayor y menor.",
-        "ctaText": "Aprovechar Ofertas",
-        "ctaLink": "/campanas/black-friday"
+        "headline": "Nueva temporada en Paola Calzados",
+        "subheadline": "Ingresos y promociones en zapatillas, sandalias y urbanos por mayor y por menor.",
+        "ctaText": "Ver novedades",
+        "ctaLink": "/campanas/nueva-temporada"
       }
     },
     {
-      "id": "sec_bf_02",
-      "campaignId": "demo_camp_blackfriday",
+      "id": "sec_temp_02",
+      "campaignId": "demo_camp_nueva_temporada",
       "type": "COUNTDOWN",
       "order": 1,
       "enabled": true,
       "config": {
-        "title": "La campaña de Black Friday finaliza en:",
+        "title": "La campaña de Nueva temporada finaliza en:",
         "message": "Promociones válidas por tiempo limitado o hasta agotar stock físico.",
-        "targetDate": "2026-12-05T20:24:34.901Z"
+        "targetDate": "2026-12-12T21:25:03.115Z"
       }
     },
     {
-      "id": "sec_bf_03",
-      "campaignId": "demo_camp_blackfriday",
+      "id": "sec_temp_03",
+      "campaignId": "demo_camp_nueva_temporada",
       "type": "PRODUCT_GRID",
       "order": 2,
       "enabled": true,
       "config": {
-        "title": "Ofertas Destacadas de Black Friday",
+        "title": "Modelos destacados de la temporada",
         "subtitle": "Promociones en modelos seleccionados",
         "filter": "campaign",
         "limit": 8
       }
     },
     {
-      "id": "sec_bf_04",
-      "campaignId": "demo_camp_blackfriday",
+      "id": "sec_temp_04",
+      "campaignId": "demo_camp_nueva_temporada",
       "type": "BENEFITS",
       "order": 3,
       "enabled": true,

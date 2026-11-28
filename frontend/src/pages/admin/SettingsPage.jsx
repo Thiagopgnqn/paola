@@ -11,10 +11,13 @@ import {
 
 const DEFAULT_SETTINGS = {
   shippingCost: 4500,
+  shippingCostConfirmed: false,
   freeShippingThreshold: 45000,
+  freeShippingThresholdConfirmed: false,
   freePickupEnabled: true,
   transferDiscountPercent: 10,
   transferDiscountEnabled: true,
+  transferDiscountConfirmed: false,
   priceHistoryDays: 30,
   generalTermsText: 'Venta de calzado por mayor y por menor en Córdoba. Consultá disponibilidad de talles y mínimos mayoristas.',
   shippingNoticeText: 'Envíos en [ZONA DE ENVÍO] — [COSTOS Y PLAZOS DE ENVÍO].',
@@ -73,13 +76,16 @@ const SettingsPage = () => {
     try {
       const payload = {
         shippingCost: Math.max(0, Math.round(Number(settings.shippingCost) || 0)),
+        shippingCostConfirmed: Boolean(settings.shippingCostConfirmed),
         freeShippingThreshold: Math.max(0, Math.round(Number(settings.freeShippingThreshold) || 0)),
+        freeShippingThresholdConfirmed: Boolean(settings.freeShippingThresholdConfirmed),
         freePickupEnabled: Boolean(settings.freePickupEnabled),
         transferDiscountPercent: Math.max(
           0,
           Math.min(100, Math.round(Number(settings.transferDiscountPercent) || 0))
         ),
         transferDiscountEnabled: Boolean(settings.transferDiscountEnabled),
+        transferDiscountConfirmed: Boolean(settings.transferDiscountConfirmed),
         priceHistoryDays: Math.max(1, Math.round(Number(settings.priceHistoryDays) || 30)),
         generalTermsText: settings.generalTermsText || '',
         shippingNoticeText: settings.shippingNoticeText || '',
@@ -215,12 +221,19 @@ const SettingsPage = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div>
-              <label
-                htmlFor="settings-shipping-cost"
-                className="block text-sm font-medium text-content mb-1.5"
-              >
-                Costo base de envío ($)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                <label
+                  htmlFor="settings-shipping-cost"
+                  className="text-sm font-medium text-content"
+                >
+                  Costo base de envío ($)
+                </label>
+                {!settings.shippingCostConfirmed && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-warning-bg text-status-warning border border-status-warning-border">
+                    Valor de ejemplo — confirmar con Paola
+                  </span>
+                )}
+              </div>
               <input
                 id="settings-shipping-cost"
                 type="number"
@@ -231,18 +244,34 @@ const SettingsPage = () => {
                 className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
                 required
               />
-              <p className="text-xs text-content-secondary mt-1.5">
-                Se aplica cuando el pedido no alcanza el monto bonificado.
+              <label className="mt-2 inline-flex items-center gap-2 min-h-[36px] text-xs text-content cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.shippingCostConfirmed)}
+                  onChange={(e) => handleChange('shippingCostConfirmed', e.target.checked)}
+                  className="rounded border-border-strong text-brand focus:ring-brand"
+                />
+                <span>Confirmado con Paola</span>
+              </label>
+              <p className="text-xs text-content-secondary mt-1">
+                Sin confirmar en producción muestra &ldquo;Envío: a coordinar&rdquo;. En Demo se mantiene activo.
               </p>
             </div>
 
             <div>
-              <label
-                htmlFor="settings-free-threshold"
-                className="block text-sm font-medium text-content mb-1.5"
-              >
-                Mínimo para envío bonificado ($)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                <label
+                  htmlFor="settings-free-threshold"
+                  className="text-sm font-medium text-content"
+                >
+                  Mínimo para envío bonificado ($)
+                </label>
+                {!settings.freeShippingThresholdConfirmed && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-warning-bg text-status-warning border border-status-warning-border">
+                    Valor de ejemplo — confirmar con Paola
+                  </span>
+                )}
+              </div>
               <input
                 id="settings-free-threshold"
                 type="number"
@@ -253,8 +282,17 @@ const SettingsPage = () => {
                 className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
                 required
               />
-              <p className="text-xs text-content-secondary mt-1.5">
-                En 0 oculta la barra de envío gratis en el carrito.
+              <label className="mt-2 inline-flex items-center gap-2 min-h-[36px] text-xs text-content cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.freeShippingThresholdConfirmed)}
+                  onChange={(e) => handleChange('freeShippingThresholdConfirmed', e.target.checked)}
+                  className="rounded border-border-strong text-brand focus:ring-brand"
+                />
+                <span>Confirmado con Paola</span>
+              </label>
+              <p className="text-xs text-content-secondary mt-1">
+                En 0 o sin confirmar en producción oculta la barra de envío gratis.
               </p>
             </div>
 
@@ -327,12 +365,19 @@ const SettingsPage = () => {
             </div>
 
             <div>
-              <label
-                htmlFor="settings-transfer-percent"
-                className="block text-sm font-medium text-content mb-1.5"
-              >
-                Porcentaje de bonificación (%)
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                <label
+                  htmlFor="settings-transfer-percent"
+                  className="text-sm font-medium text-content"
+                >
+                  Porcentaje de bonificación (%)
+                </label>
+                {!settings.transferDiscountConfirmed && (
+                  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-warning-bg text-status-warning border border-status-warning-border">
+                    Valor de ejemplo — confirmar con Paola
+                  </span>
+                )}
+              </div>
               <input
                 id="settings-transfer-percent"
                 type="number"
@@ -344,8 +389,17 @@ const SettingsPage = () => {
                 className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand disabled:opacity-50"
                 required
               />
-              <p className="text-xs text-content-secondary mt-1.5">
-                Se aplica únicamente sobre el subtotal de productos.
+              <label className="mt-2 inline-flex items-center gap-2 min-h-[36px] text-xs text-content cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.transferDiscountConfirmed)}
+                  onChange={(e) => handleChange('transferDiscountConfirmed', e.target.checked)}
+                  className="rounded border-border-strong text-brand focus:ring-brand"
+                />
+                <span>Confirmado con Paola</span>
+              </label>
+              <p className="text-xs text-content-secondary mt-1">
+                Sin confirmar en producción no aplica descuento ni muestra la opción en el checkout.
               </p>
             </div>
           </div>

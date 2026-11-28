@@ -7,7 +7,7 @@ import BrandLogo from '../ui/BrandLogo';
 import NewsletterForm from '../newsletter/NewsletterForm';
 import { cleanPublicText } from '../../utils/placeholders';
 
-const Footer = ({ hideNewsletter = false }) => {
+const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
   const whatsappUrl = buildWhatsAppUrl(themeConfig.contact.whatsappDefaultMessage);
   const publicPhone = cleanPublicText(themeConfig.contact.phone);
   const publicAddress = cleanPublicText(themeConfig.contact.address);
@@ -16,7 +16,14 @@ const Footer = ({ hideNewsletter = false }) => {
   const publicLegalEntity = cleanPublicText(themeConfig.contact.legalEntity);
 
   return (
-    <footer className="bg-surface border-t border-border text-content-secondary">
+    <footer
+      style={
+        hasFloatingFabs
+          ? { paddingBottom: 'calc(4.5rem + var(--sticky-bar-offset, 0px))' }
+          : undefined
+      }
+      className="bg-surface border-t border-border text-content-secondary"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Franja compacta de Newsletter */}
         {!hideNewsletter && (
