@@ -51,6 +51,26 @@ export function resolveEffectiveStoreSettings(
       ? rawTransferPercent
       : 0;
 
+  const defaultWholesale = themeConfig?.store?.wholesale || {};
+  const rawWholesale = rawSettings?.wholesale || {};
+  const rawMinPairs = Number(rawWholesale.minPairs ?? defaultWholesale.minPairs ?? 6);
+  const wholesale = {
+    minPairs:
+      Number.isFinite(rawMinPairs) && rawMinPairs >= 1
+        ? Math.max(1, Math.round(rawMinPairs))
+        : 6,
+    stackWithPromos: Boolean(
+      rawWholesale.stackWithPromos ?? defaultWholesale.stackWithPromos ?? false
+    ),
+    stackWithCoupons: Boolean(
+      rawWholesale.stackWithCoupons ?? defaultWholesale.stackWithCoupons ?? false
+    ),
+    stackWithPaymentDiscount: Boolean(
+      rawWholesale.stackWithPaymentDiscount ?? defaultWholesale.stackWithPaymentDiscount ?? false
+    ),
+    confirmed: Boolean(rawWholesale.confirmed ?? defaultWholesale.confirmed ?? false),
+  };
+
   return {
     shippingCostConfirmed: Boolean(shippingCostConfirmed),
     freeShippingThresholdConfirmed: Boolean(freeShippingThresholdConfirmed),
@@ -62,5 +82,6 @@ export function resolveEffectiveStoreSettings(
     effectiveFreeShippingThreshold,
     effectiveTransferDiscountPercent,
     effectiveTransferDiscountEnabled: effectiveTransferDiscountPercent > 0,
+    wholesale,
   };
 }

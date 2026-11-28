@@ -6,6 +6,11 @@ import Button from '../../components/ui/Button';
 import themeConfig from '../../config/theme';
 import { formatOrderNumber, formatOrderLabel } from '../../utils/orderNumber';
 import {
+  isOrderWholesale,
+  isOrderItemWholesale,
+  getOrderTotalPairs,
+} from '../../utils/wholesale';
+import {
   FiSearch,
   FiDownload,
   FiPlus,
@@ -640,10 +645,15 @@ const OrdersPage = () => {
             {/* Top Bar: ID, Date, Print Button & Status Switch */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-brand-border/15 gap-3">
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <p className="text-sm text-content font-mono font-semibold">
                     {formatOrderLabel(selectedOrder)}
                   </p>
+                  {isOrderWholesale(selectedOrder) && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-surface-elevated border border-border-strong text-content tabular-nums">
+                      Mayorista ({getOrderTotalPairs(selectedOrder)} pares)
+                    </span>
+                  )}
                   <button
                     type="button"
                     onClick={() => handlePrintPackingSlip(selectedOrder)}
@@ -791,7 +801,8 @@ const OrdersPage = () => {
                   const origPrice = Number(item.originalUnitPrice || item.price || item.product?.price || 0);
                   const effectivePrice = Number(item.unitPrice || item.price || item.product?.price || 0);
                   const discountPerUnit = Number(item.discountAmount || 0);
-                  const hasDiscount = discountPerUnit > 0 || origPrice > effectivePrice;
+                  const wholesaleItem = isOrderItemWholesale(item);
+                  const hasDiscount = discountPerUnit > 0 || (!wholesaleItem && origPrice > effectivePrice);
 
                   return (
                     <div key={idx} className="p-3 flex items-center justify-between text-xs">
@@ -812,6 +823,22 @@ const OrdersPage = () => {
                           )}
                           <span className="text-content-muted">x {item.quantity} un.</span>
                         </div>
+
+                        {wholesaleItem && (
+                          <p className="text-[11px] text-content-secondary mt-0.5 tabular-nums">
+                            <span className="font-medium text-content">
+                              Mayorista {themeConfig.brand.currencySymbol}
+                              {effectivePrice.toLocaleString('es-AR')} c/u
+                            </span>
+                            {origPrice > effectivePrice && (
+                              <span>
+                                {' '}
+                                · Minorista {themeConfig.brand.currencySymbol}
+                                {origPrice.toLocaleString('es-AR')}
+                              </span>
+                            )}
+                          </p>
+                        )}
 
                         {/* Etiquetas de promoción o campaña asociada */}
                         {(item.promotion || item.campaign || item.promotionId) && (

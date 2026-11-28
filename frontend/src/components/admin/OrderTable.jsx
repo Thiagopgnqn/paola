@@ -7,6 +7,7 @@ import {
   FiMapPin,
 } from 'react-icons/fi';
 import { formatOrderShort, formatOrderLabel } from '../../utils/orderNumber';
+import { isOrderWholesale } from '../../utils/wholesale';
 
 const cleanPhoneForWhatsApp = (rawPhone) => {
   const digits = String(rawPhone || '').replace(/\D/g, '');
@@ -130,6 +131,7 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
             const statusKey = (order.status || 'PENDING').toUpperCase();
             const statusMeta = STATUS_META[statusKey] || STATUS_META.PENDING;
             const isMenuOpen = openMenuId === orderId;
+            const wholesaleOrder = isOrderWholesale(order);
 
             return (
               <tr
@@ -141,8 +143,15 @@ const OrderTable = ({ orders, onViewDetails, onStatusChange, compact = false }) 
                   title={`ID interno: ${orderId}`}
                   className={`sticky left-0 z-10 bg-surface group-hover:bg-surface-hover/50 ${cellPad} py-2 whitespace-nowrap transition-colors`}
                 >
-                  <div className="font-mono text-xs font-semibold text-content">
-                    {orderShort}
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono text-xs font-semibold text-content">
+                      {orderShort}
+                    </span>
+                    {wholesaleOrder && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-surface-elevated border border-border-strong text-content">
+                        Mayorista
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-content-secondary tabular-nums">
                     {new Date(order.createdAt).toLocaleDateString('es-AR')}

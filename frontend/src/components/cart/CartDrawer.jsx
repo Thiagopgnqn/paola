@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useCart from '../../hooks/useCart';
 import CartItem from './CartItem';
+import WholesaleNotice from './WholesaleNotice';
 import Button from '../ui/Button';
 import themeConfig from '../../config/theme';
 import { FiX, FiTag, FiAlertCircle } from 'react-icons/fi';
@@ -27,8 +28,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
   const [inputCode, setInputCode] = useState(couponCode || '');
 
   useEffect(() => {
-    if (couponCode) setCouponExpanded(true);
-  }, [couponCode]);
+    if (couponCode || couponError) setCouponExpanded(true);
+  }, [couponCode, couponError]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -134,6 +135,8 @@ const CartDrawer = ({ isOpen, onClose }) => {
       {/* Pie fijo */}
       {items.length > 0 && (
         <div className="border-t border-border p-5 bg-surface space-y-3.5 shrink-0">
+          <WholesaleNotice items={items} quote={quote} compact />
+
           {/* Cupón colapsado */}
           <div>
             {quote?.coupon ? (

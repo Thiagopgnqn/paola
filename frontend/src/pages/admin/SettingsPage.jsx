@@ -19,6 +19,13 @@ const DEFAULT_SETTINGS = {
   transferDiscountEnabled: true,
   transferDiscountConfirmed: false,
   priceHistoryDays: 30,
+  wholesale: {
+    minPairs: 6,
+    stackWithPromos: false,
+    stackWithCoupons: false,
+    stackWithPaymentDiscount: false,
+    confirmed: false,
+  },
   generalTermsText: 'Venta de calzado por mayor y por menor en Formosa. Mayorista a partir de 6 pares, surtidos o iguales.',
   shippingNoticeText: 'Envíos a todo el país y al interior de Formosa — [COSTOS Y PLAZOS DE ENVÍO].',
   bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
@@ -38,7 +45,14 @@ const SettingsPage = () => {
     try {
       const res = await client.get('/settings');
       if (res.data) {
-        const merged = { ...DEFAULT_SETTINGS, ...res.data };
+        const merged = {
+          ...DEFAULT_SETTINGS,
+          ...res.data,
+          wholesale: {
+            ...DEFAULT_SETTINGS.wholesale,
+            ...(res.data.wholesale || {}),
+          },
+        };
         setSettings(merged);
         setSavedSnapshot(JSON.stringify(merged));
       }
@@ -67,6 +81,18 @@ const SettingsPage = () => {
     setSuccessMessage('');
   };
 
+  const handleWholesaleChange = (field, value) => {
+    setSettings((prev) => ({
+      ...prev,
+      wholesale: {
+        ...DEFAULT_SETTINGS.wholesale,
+        ...(prev.wholesale || {}),
+        [field]: value,
+      },
+    }));
+    setSuccessMessage('');
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
@@ -87,15 +113,35 @@ const SettingsPage = () => {
         transferDiscountEnabled: Boolean(settings.transferDiscountEnabled),
         transferDiscountConfirmed: Boolean(settings.transferDiscountConfirmed),
         priceHistoryDays: Math.max(1, Math.round(Number(settings.priceHistoryDays) || 30)),
+        wholesale: {
+          minPairs: Math.max(1, Math.round(Number(settings.wholesale?.minPairs) || 6)),
+          stackWithPromos: Boolean(settings.wholesale?.stackWithPromos),
+          stackWithCoupons: Boolean(settings.wholesale?.stackWithCoupons),
+          stackWithPaymentDiscount: Boolean(settings.wholesale?.stackWithPaymentDiscount),
+          confirmed: Boolean(settings.wholesale?.confirmed),
+        },
         generalTermsText: settings.generalTermsText || '',
         shippingNoticeText: settings.shippingNoticeText || '',
         bankTransferInstructions: settings.bankTransferInstructions || '',
       };
 
       const res = await client.put('/settings', payload);
-      const next = res.data ? { ...settings, ...res.data } : { ...settings, ...payload };
+      const next = res.data
+        ? {
+            ...settings,
+            ...res.data,
+            wholesale: {
+              ...DEFAULT_SETTINGS.wholesale,
+              ...payload.wholesale,
+              ...(res.data.wholesale || {}),
+            },
+          }
+        : { ...settings, ...payload };
       setSettings(next);
       setSavedSnapshot(JSON.stringify(next));
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('paola:settings-updated', { detail: next }));
+      }
       setSuccessMessage('Configuración guardada.');
       setTimeout(() => setSuccessMessage(''), 4000);
     } catch (err) {
@@ -401,6 +447,102 @@ const SettingsPage = () => {
               <p className="text-xs text-content-secondary mt-1">
                 Sin confirmar en producción no aplica descuento ni muestra la opción en el checkout.
               </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-6 rounded-[12px] bg-surface border border-border space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
+            <h2 className="text-base font-semibold text-content">
+              Venta mayorista
+            </h2>
+            {!settings.wholesale?.confirmed && (
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-warning-bg text-status-warning border border-status-warning-border">
+                Valor de ejemplo — confirmar con Paola
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label
+                htmlFor="settings-wholesale-min-pairs"
+                className="block text-sm font-medium text-content mb-1.5"
+              >
+                Mínimo de pares
+              </label>
+              <input
+                id="settings-wholesale-min-pairs"
+                type="number"
+                min="1"
+                step="1"
+                value={settings.wholesale?.minPairs ?? 6}
+                onChange={(e) => handleWholesaleChange('minPairs', e.target.value)}
+                className="w-full min-h-[44px] bg-surface border border-border-strong rounded-[10px] px-3 py-2 text-sm text-content tabular-nums focus:outline-none focus:border-brand"
+                required
+              />
+              <label className="mt-2 inline-flex items-center gap-2 min-h-[44px] text-xs text-content cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(settings.wholesale?.confirmed)}
+                  onChange={(e) => handleWholesaleChange('confirmed', e.target.checked)}
+                  className="rounded border-border-strong text-brand focus:ring-brand"
+                />
+                <span>Confirmado con Paola</span>
+              </label>
+              <p className="text-xs text-content-secondary">
+                Aplica cuando la suma total de pares del carrito alcanza este mínimo (surtidos o iguales).
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {[
+                {
+                  key: 'stackWithPromos',
+                  label: 'Acumular con promociones',
+                  help: 'Permite sumar promos de producto o carrito sobre el precio mayorista.',
+                },
+                {
+                  key: 'stackWithCoupons',
+                  label: 'Acumular con cupones',
+                  help: 'Si está activo, los cupones aplican solo sobre las líneas no mayoristas.',
+                },
+                {
+                  key: 'stackWithPaymentDiscount',
+                  label: 'Acumular con descuento por transferencia',
+                  help: 'Habilita la bonificación por transferencia sobre ítems mayoristas.',
+                },
+              ].map((sw) => {
+                const checked = Boolean(settings.wholesale?.[sw.key]);
+                return (
+                  <div key={sw.key} className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-sm font-medium text-content">{sw.label}</span>
+                      <p className="text-xs text-content-secondary">{sw.help}</p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={checked}
+                      aria-label={sw.label}
+                      onClick={() => handleWholesaleChange(sw.key, !checked)}
+                      className={`min-h-[44px] min-w-[44px] inline-flex items-center justify-end shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded-[10px]`}
+                    >
+                      <span
+                        className={`relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors ${
+                          checked ? 'bg-brand' : 'bg-border-strong'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${
+                            checked ? 'translate-x-5 ml-0.5' : 'translate-x-0.5'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

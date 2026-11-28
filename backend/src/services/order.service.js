@@ -169,6 +169,7 @@ export const createOrder = async (data, userId, options = {}) => {
         freeShippingThreshold: settings.freeShippingThreshold,
         baseShippingCost: settings.shippingCost,
         transferDiscountPercent: settings.transferDiscountEnabled ? settings.transferDiscountPercent : 0,
+        wholesale: settings.wholesale || {},
       }
     );
 
@@ -346,7 +347,8 @@ export const createOrder = async (data, userId, options = {}) => {
         customerCity: data.customerCity,
         customerPostalCode: data.customerPostalCode,
       },
-      orderWithNumber.items
+      orderWithNumber.items,
+      quote
     );
 
     return { order: orderWithNumber, whatsappLink, quote };

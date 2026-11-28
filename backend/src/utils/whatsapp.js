@@ -10,12 +10,43 @@ export const resolveWhatsAppDigits = (rawPhone) => {
   return digits.length >= 8 ? digits : null;
 };
 
-export const generateWhatsAppLink = (order, items) => {
+const isWhatsAppItemWholesale = (item, quoteItems = []) => {
+  if (!item) return false;
+  if (item.pricingSource === 'WHOLESALE') return true;
+  const matchedQuoted = quoteItems.find(
+    (qi) =>
+      String(qi.productId) === String(item.productId || item.product?.id) &&
+      (item.variantId ? String(qi.variantId) === String(item.variantId) : !qi.variantId)
+  );
+  if (matchedQuoted?.pricingSource === 'WHOLESALE') return true;
+  if (item.originalUnitPrice != null) {
+    const orig = Math.round(Number(item.originalUnitPrice));
+    const unit = Math.round(Number(item.unitPrice ?? item.price ?? 0));
+    const disc = Math.round(Number(item.discountAmount || 0));
+    return orig > unit + disc;
+  }
+  return false;
+};
+
+export const generateWhatsAppLink = (order, items, quote = null) => {
   const isPickup = order.deliveryMethod === 'PICKUP';
   const orderNumberFormatted = formatOrderNumber(order);
+  const quoteItems = Array.isArray(quote?.items) ? quote.items : [];
+  const totalPairs = (items || []).reduce(
+    (sum, it) => sum + Math.max(1, Number(it.quantity || 1)),
+    0
+  );
+  const isWholesaleOrder = Boolean(
+    quote?.wholesale?.applied ||
+      order?.wholesale?.applied ||
+      (items || []).some((it) => isWhatsAppItemWholesale(it, quoteItems))
+  );
 
   let message = `Hola Paola Calzados, quiero hacer este pedido:\n\n`;
   message += `*Pedido N° ${orderNumberFormatted}*\n`;
+  if (isWholesaleOrder) {
+    message += `Compra mayorista (${totalPairs} ${totalPairs === 1 ? 'par' : 'pares'})\n`;
+  }
   message += `*Datos de contacto:*\n`;
   message += `• Nombre: ${order.customerName}\n`;
   message += `• Teléfono: ${order.customerPhone}\n`;
@@ -82,7 +113,8 @@ export const generateWhatsAppLink = (order, items) => {
         item.subtotal != null ? item.subtotal : Number(item.unitPrice || item.price || 0) * qty
       ).toLocaleString('es-AR');
       const detail = variantDesc ? ` · ${variantDesc}` : '';
-      message += `  - ${qty} ${pairWord}${detail} — $${unitPriceFormatted} c/u ($${subtotalFormatted})\n`;
+      const wholesalePrefix = isWhatsAppItemWholesale(item, quoteItems) ? 'Mayorista ' : '';
+      message += `  - ${qty} ${pairWord}${detail} — ${wholesalePrefix}$${unitPriceFormatted} c/u ($${subtotalFormatted})\n`;
     }
   }
 

@@ -66,6 +66,25 @@ export const CartProvider = ({ children }) => {
       .catch((err) => {
         console.warn('No se pudo cargar settings en CartContext:', err.message);
       });
+
+    const handleSettingsUpdated = (event) => {
+      if (event?.detail) {
+        setStoreSettings(event.detail);
+      } else {
+        client
+          .get('/settings')
+          .then((res) => {
+            if (res.data) setStoreSettings(res.data);
+          })
+          .catch(() => {});
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('paola:settings-updated', handleSettingsUpdated);
+      return () => window.removeEventListener('paola:settings-updated', handleSettingsUpdated);
+    }
+    return undefined;
   }, []);
 
   useEffect(() => {
@@ -300,6 +319,14 @@ export const CartProvider = ({ children }) => {
   const clearCart = () => {
     setItems([]);
     setQuote(null);
+    setCouponCode('');
+    setCouponError(null);
+    setCouponSuccess(null);
+    try {
+      localStorage.removeItem('paola_coupon');
+    } catch {
+      // ignore
+    }
   };
 
   // Detecta discrepancias de stock respecto a cada ítem

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import useCart from '../../hooks/useCart';
 import Button from '../ui/Button';
+import WholesaleNotice from './WholesaleNotice';
 import {
   FiTruck,
   FiTag,
@@ -13,6 +14,7 @@ import themeConfig from '../../config/theme';
 
 const CartSummary = () => {
   const {
+    items,
     cartCount,
     cartTotal,
     cartSubtotal,
@@ -35,15 +37,16 @@ const CartSummary = () => {
     isShippingCoordinated,
     transferDiscountPercent,
     transferDiscountEnabled,
+    effectiveStoreSettings,
     hasStockIssues,
   } = useCart();
 
   const [inputCode, setInputCode] = useState(couponCode || '');
-  const [couponExpanded, setCouponExpanded] = useState(Boolean(couponCode));
+  const [couponExpanded, setCouponExpanded] = useState(Boolean(couponCode || couponError));
 
   useEffect(() => {
-    if (couponCode) setCouponExpanded(true);
-  }, [couponCode]);
+    if (couponCode || couponError) setCouponExpanded(true);
+  }, [couponCode, couponError]);
 
   const handleApplyCoupon = (e) => {
     e.preventDefault();
@@ -61,6 +64,8 @@ const CartSummary = () => {
       <h2 className="text-lg font-semibold text-content pb-3 border-b border-border">
         Resumen del pedido
       </h2>
+
+      <WholesaleNotice items={items} quote={quote} />
 
       {/* Barra de envío gratis SOLO si existe un umbral configurado > 0 */}
       {freeShippingThreshold > 0 && (
@@ -125,6 +130,14 @@ const CartSummary = () => {
               <span className="font-medium text-content block">Otro medio</span>
             </button>
           </div>
+          {paymentMethod === 'TRANSFER' &&
+            quote?.wholesale?.applied &&
+            quote?.paymentMethodDiscount === 0 &&
+            !effectiveStoreSettings?.wholesale?.stackWithPaymentDiscount && (
+              <p className="text-xs text-content-secondary">
+                La bonificación por transferencia no aplica sobre ítems mayoristas.
+              </p>
+            )}
         </div>
       )}
 

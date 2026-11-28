@@ -6,6 +6,11 @@ import Button from '../components/ui/Button';
 import themeConfig from '../config/theme';
 import useSEO from '../hooks/useSEO';
 import { formatOrderLabel } from '../utils/orderNumber';
+import {
+  isOrderWholesale,
+  isOrderItemWholesale,
+  getOrderTotalPairs,
+} from '../utils/wholesale';
 
 const OrderConfirmationPage = () => {
   const location = useLocation();
@@ -61,32 +66,49 @@ const OrderConfirmationPage = () => {
           {/* Resumen del pedido */}
           {order && Array.isArray(order.items) && order.items.length > 0 && (
             <div className="text-left border-t border-b border-border py-4 space-y-3">
-              <h2 className="text-sm font-semibold text-content">Resumen del pedido</h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold text-content">Resumen del pedido</h2>
+                {isOrderWholesale(order) && (
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-elevated border border-border text-content tabular-nums">
+                    Compra mayorista ({getOrderTotalPairs(order)}{' '}
+                    {getOrderTotalPairs(order) === 1 ? 'par' : 'pares'})
+                  </span>
+                )}
+              </div>
               <ul className="space-y-2 text-sm">
-                {order.items.map((item, idx) => (
-                  <li
-                    key={item.id || idx}
-                    className="flex items-start justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <p className="text-content font-medium truncate">
-                        {item.quantity}× {item.product?.name || item.name || 'Calzado'}
-                      </p>
-                      {item.variantDescription && (
-                        <p className="text-xs text-content-secondary">
-                          {item.variantDescription}
+                {order.items.map((item, idx) => {
+                  const wholesaleItem = isOrderItemWholesale(item);
+                  const unitVal = Number(item.unitPrice ?? item.price ?? 0);
+                  return (
+                    <li
+                      key={item.id || idx}
+                      className="flex items-start justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-content font-medium truncate">
+                          {item.quantity}× {item.product?.name || item.name || 'Calzado'}
                         </p>
-                      )}
-                    </div>
-                    <span className="font-semibold text-content tabular-nums shrink-0">
-                      {themeConfig.brand.currencySymbol}
-                      {Number(
-                        item.subtotal ??
-                          Number(item.unitPrice ?? item.price ?? 0) * Number(item.quantity || 1)
-                      ).toLocaleString('es-AR')}
-                    </span>
-                  </li>
-                ))}
+                        {item.variantDescription && (
+                          <p className="text-xs text-content-secondary">
+                            {item.variantDescription}
+                          </p>
+                        )}
+                        {wholesaleItem && (
+                          <p className="text-xs text-content-secondary tabular-nums">
+                            Mayorista {themeConfig.brand.currencySymbol}
+                            {unitVal.toLocaleString('es-AR')} c/u
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-semibold text-content tabular-nums shrink-0">
+                        {themeConfig.brand.currencySymbol}
+                        {Number(
+                          item.subtotal ?? unitVal * Number(item.quantity || 1)
+                        ).toLocaleString('es-AR')}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
 
               <div className="pt-2 border-t border-border flex items-baseline justify-between">

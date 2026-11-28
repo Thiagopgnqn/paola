@@ -74,6 +74,11 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
 
   // Confirmaciones operativas cargadas desde WhatsApp de la tienda
   const storeSource = themeConfig?.store?.sourceNote || 'Fuente: WhatsApp de la tienda — confirmar con Paola';
+  const isWholesaleConfirmed =
+    settings && typeof settings === 'object' && settings.wholesale?.confirmed !== undefined
+      ? Boolean(settings.wholesale.confirmed)
+      : Boolean(themeConfig?.store?.wholesale?.confirmed);
+
   const confirmationItems = [
     {
       token: 'Confirmar con Paola · WhatsApp pedidos',
@@ -81,12 +86,16 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
       source: storeSource,
       currentValue: themeConfig?.store?.whatsappLines?.[themeConfig?.store?.orderRecipientIndex ?? 0]?.label || '',
     },
-    {
-      token: 'Confirmar con Paola · Mayorista',
-      label: 'Condiciones mayoristas (descuento, mínimo, combinaciones)',
-      source: storeSource,
-      currentValue: themeConfig?.store?.wholesale?.text || '',
-    },
+    ...(isWholesaleConfirmed
+      ? []
+      : [
+          {
+            token: 'Confirmar con Paola · Mayorista',
+            label: 'Condiciones mayoristas (descuento, mínimo, combinaciones)',
+            source: storeSource,
+            currentValue: themeConfig?.store?.wholesale?.text || '',
+          },
+        ]),
   ];
 
   for (const item of confirmationItems) {

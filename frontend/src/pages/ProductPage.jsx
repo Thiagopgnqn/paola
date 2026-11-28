@@ -27,6 +27,7 @@ import {
 import { FaWhatsapp } from 'react-icons/fa';
 import themeConfig, { buildWhatsAppUrl } from '../config/theme';
 import { cleanPublicText } from '../utils/placeholders';
+import { resolveWholesaleUnitPrice } from '../pricing-engine/index.js';
 
 const ProductPage = () => {
   const { id } = useParams();
@@ -44,7 +45,7 @@ const ProductPage = () => {
   const [showStickyMobileBar, setShowStickyMobileBar] = useState(false);
   const [slideAnnouncement, setSlideAnnouncement] = useState('');
 
-  const { addToCart, transferDiscountEnabled } = useCart();
+  const { addToCart, transferDiscountEnabled, effectiveStoreSettings } = useCart();
   const mainAddBtnRef = useRef(null);
   const sizeSectionRef = useRef(null);
   const firstAvailableSizeBtnRef = useRef(null);
@@ -219,6 +220,12 @@ const ProductPage = () => {
     product?.transferPrice != null && Number(product.transferPrice) > 0
       ? Number(product.transferPrice)
       : null;
+
+  const wholesaleMinPairs =
+    effectiveStoreSettings?.wholesale?.minPairs ||
+    themeConfig.store?.wholesale?.minPairs ||
+    6;
+  const activeWholesalePrice = resolveWholesaleUnitPrice(product, referenceVariantForPrice);
 
   useEffect(() => {
     if (product) {
@@ -475,7 +482,11 @@ const ProductPage = () => {
   // Micro-info confirmada (ocultar ítems con placeholder)
   const confirmedExchangeWindow = cleanPublicText(themeConfig.policies.exchangeWindow);
   const wholesaleInfoText =
-    themeConfig.store?.wholesale?.text || 'Mayorista a partir de 6 pares, surtidos o iguales';
+    wholesaleMinPairs === 6
+      ? themeConfig.store?.wholesale?.text || 'Mayorista a partir de 6 pares, surtidos o iguales'
+      : `Mayorista a partir de ${wholesaleMinPairs} ${
+          wholesaleMinPairs === 1 ? 'par' : 'pares'
+        }, surtidos o iguales`;
   const shippingInfoText =
     themeConfig.store?.shippingText || 'Envíos a todo el país y al interior de Formosa';
 
@@ -685,6 +696,17 @@ const ProductPage = () => {
                   )
                 )}
               </div>
+
+              {activeWholesalePrice != null && (
+                <p className="text-sm text-content-secondary tabular-nums">
+                  Mayorista desde {wholesaleMinPairs}{' '}
+                  {wholesaleMinPairs === 1 ? 'par' : 'pares'}:{' '}
+                  <span className="font-medium text-content">
+                    {themeConfig.brand.currencySymbol}
+                    {activeWholesalePrice.toLocaleString('es-AR')} c/u
+                  </span>
+                </p>
+              )}
 
               {transferDiscountEnabled && explicitTransferPrice && (
                 <p className="text-sm text-content-secondary tabular-nums">

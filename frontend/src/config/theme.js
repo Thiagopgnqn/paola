@@ -27,6 +27,10 @@ const STORE_CONFIG = {
   orderRecipientIndex: 0, // Fuente: WhatsApp de la tienda — confirmar con Paola
   wholesale: {
     minPairs: 6,
+    stackWithPromos: false,
+    stackWithCoupons: false,
+    stackWithPaymentDiscount: false,
+    confirmed: false,
     text: 'Mayorista a partir de 6 pares, surtidos o iguales',
   },
   shippingText: 'Envíos a todo el país y al interior de Formosa',

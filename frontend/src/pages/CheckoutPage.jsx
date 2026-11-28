@@ -3,9 +3,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import useCart from '../hooks/useCart';
 import CheckoutForm from '../components/checkout/CheckoutForm';
 import ProductPlaceholder from '../components/ui/ProductPlaceholder';
+import WholesaleNotice from '../components/cart/WholesaleNotice';
 import { trackInitiateCheckout } from '../utils/metaPixel';
 import { resolveProductImage } from '../utils/productImages';
-import { FiChevronDown, FiLock } from 'react-icons/fi';
+import { FiChevronDown, FiLock, FiAlertCircle } from 'react-icons/fi';
 import themeConfig from '../config/theme';
 import useSEO from '../hooks/useSEO';
 
@@ -15,6 +16,7 @@ const OrderSummaryContent = ({
   cartSubtotal,
   cartTotal,
   quote,
+  couponError,
   totalSavings,
   transferDiscountPercent,
   deliveryMethod,
@@ -25,12 +27,24 @@ const OrderSummaryContent = ({
 
   return (
     <div className="space-y-4">
+      <WholesaleNotice items={items} quote={quote} />
+
       <ul className="divide-y divide-border max-h-72 overflow-y-auto pr-1">
         {items.map((item) => {
-          const unitPrice =
+          const prodId = item.product.id || item.product._id;
+          const varId = item.variant?.id || null;
+          const quotedItem = (quote?.items || []).find((qi) => {
+            const pMatch = String(qi.productId) === String(prodId);
+            const vMatch = varId ? String(qi.variantId) === String(varId) : !qi.variantId;
+            return pMatch && vMatch;
+          });
+          const baseUnitPrice =
             item.variant?.price != null
               ? Number(item.variant.price)
               : Number(item.product.price || 0);
+          const effectiveUnitPrice = quotedItem ? Number(quotedItem.unitPrice) : baseUnitPrice;
+          const listUnitPrice = quotedItem?.listUnitPrice ?? quotedItem?.originalUnitPrice ?? baseUnitPrice;
+          const isWholesale = quotedItem?.pricingSource === 'WHOLESALE';
           const colorSizeText = item.variant
             ? [
                 item.variant.color,
@@ -74,15 +88,37 @@ const OrderSummaryContent = ({
                     .filter(Boolean)
                     .join(' · ')}
                 </p>
+                {isWholesale && (
+                  <p className="text-[11px] text-content-secondary tabular-nums truncate">
+                    <span className="font-medium text-content">
+                      Mayorista {themeConfig.brand.currencySymbol}
+                      {effectiveUnitPrice.toLocaleString('es-AR')} c/u
+                    </span>
+                    {listUnitPrice > effectiveUnitPrice && (
+                      <span>
+                        {' '}
+                        · Minorista {themeConfig.brand.currencySymbol}
+                        {Number(listUnitPrice).toLocaleString('es-AR')}
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
               <p className="text-sm font-semibold text-content tabular-nums shrink-0">
                 {themeConfig.brand.currencySymbol}
-                {(unitPrice * item.quantity).toLocaleString('es-AR')}
+                {(effectiveUnitPrice * item.quantity).toLocaleString('es-AR')}
               </p>
             </li>
           );
         })}
       </ul>
+
+      {couponError && (
+        <div className="flex items-center gap-1.5 text-xs text-status-error">
+          <FiAlertCircle size={13} className="shrink-0" />
+          <span>{couponError}</span>
+        </div>
+      )}
 
       <dl className="pt-4 border-t border-border space-y-2 text-sm">
         <div className="flex justify-between text-content-secondary">
@@ -177,6 +213,7 @@ const CheckoutPage = () => {
     cartSubtotal,
     cartCount,
     quote,
+    couponError,
     totalSavings,
     transferDiscountPercent,
     deliveryMethod,
@@ -261,6 +298,7 @@ const CheckoutPage = () => {
                 cartSubtotal={cartSubtotal}
                 cartTotal={cartTotal}
                 quote={quote}
+                couponError={couponError}
                 totalSavings={totalSavings}
                 transferDiscountPercent={transferDiscountPercent}
                 deliveryMethod={deliveryMethod}
@@ -297,6 +335,7 @@ const CheckoutPage = () => {
                 cartSubtotal={cartSubtotal}
                 cartTotal={cartTotal}
                 quote={quote}
+                couponError={couponError}
                 totalSavings={totalSavings}
                 transferDiscountPercent={transferDiscountPercent}
                 deliveryMethod={deliveryMethod}

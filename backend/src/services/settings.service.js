@@ -3,6 +3,14 @@ import { isDbDown } from './dbState.js';
 
 const prisma = new PrismaClient();
 
+export const DEFAULT_WHOLESALE_SETTINGS = {
+  minPairs: 6,
+  stackWithPromos: false,
+  stackWithCoupons: false,
+  stackWithPaymentDiscount: false,
+  confirmed: false,
+};
+
 const DEFAULT_SETTINGS = {
   id: 'default',
   shippingCost: 4500,
@@ -14,12 +22,16 @@ const DEFAULT_SETTINGS = {
   generalTermsText: 'Venta de calzado por mayor y por menor en Formosa. Mayorista a partir de 6 pares, surtidos o iguales.',
   shippingNoticeText: 'Envíos a todo el país y al interior de Formosa — [COSTOS Y PLAZOS DE ENVÍO].',
   bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
+  wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
 };
 
 export const getStoreSettings = async () => {
   if (isDbDown()) {
     console.warn('[SETTINGS] DB marcada como caída, retornando configuración por defecto');
-    return DEFAULT_SETTINGS;
+    return {
+      ...DEFAULT_SETTINGS,
+      wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
+    };
   }
 
   try {
@@ -27,12 +39,21 @@ export const getStoreSettings = async () => {
       where: { id: 'default' },
     });
     if (!settings) {
-      return DEFAULT_SETTINGS;
+      return {
+        ...DEFAULT_SETTINGS,
+        wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
+      };
     }
-    return settings;
+    return {
+      ...settings,
+      wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
+    };
   } catch (err) {
     console.warn('[SETTINGS] Error al consultar base de datos, usando defaults:', err.message);
-    return DEFAULT_SETTINGS;
+    return {
+      ...DEFAULT_SETTINGS,
+      wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
+    };
   }
 };
 
@@ -55,17 +76,22 @@ export const updateStoreSettings = async (data) => {
     if (data.shippingNoticeText !== undefined) updateData.shippingNoticeText = data.shippingNoticeText;
     if (data.bankTransferInstructions !== undefined) updateData.bankTransferInstructions = data.bankTransferInstructions;
 
+    const { wholesale: _ignoredWholesale, ...prismaDefaults } = DEFAULT_SETTINGS;
+
     const saved = await prisma.storeSettings.upsert({
       where: { id: 'default' },
       update: updateData,
       create: {
         id: 'default',
-        ...DEFAULT_SETTINGS,
+        ...prismaDefaults,
         ...updateData,
       },
     });
 
-    return saved;
+    return {
+      ...saved,
+      wholesale: { ...DEFAULT_WHOLESALE_SETTINGS },
+    };
   } catch (err) {
     console.error('[SETTINGS] Error al guardar configuración en DB:', err);
     const dbErr = new Error('Base de datos no disponible para guardar la configuración.');

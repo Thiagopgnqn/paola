@@ -43,6 +43,9 @@ const CartItem = ({ item, onNavigate }) => {
     variant?.price != null ? Number(variant.price) : Number(product.price || 0);
   const effectiveUnitPrice = quotedItem ? quotedItem.unitPrice : baseUnitPrice;
   const originalUnitPrice = quotedItem ? quotedItem.originalUnitPrice : baseUnitPrice;
+  const listUnitPrice = quotedItem?.listUnitPrice ?? originalUnitPrice;
+  const pricingSource = quotedItem?.pricingSource || 'LIST';
+  const isWholesale = pricingSource === 'WHOLESALE';
   const discountPerUnit = quotedItem
     ? quotedItem.discountAmount
     : Math.max(0, originalUnitPrice - effectiveUnitPrice);
@@ -113,11 +116,27 @@ const CartItem = ({ item, onNavigate }) => {
                   {colorSizeText}
                 </p>
               )}
+              {isWholesale && (
+                <p className="text-xs mt-0.5 tabular-nums flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-medium text-content">
+                    Mayorista {themeConfig.brand.currencySymbol}
+                    {Number(effectiveUnitPrice).toLocaleString('es-AR')} c/u
+                  </span>
+                  {listUnitPrice > effectiveUnitPrice && (
+                    <span className="text-content-secondary">
+                      Minorista {themeConfig.brand.currencySymbol}
+                      {Number(listUnitPrice).toLocaleString('es-AR')}
+                    </span>
+                  )}
+                </p>
+              )}
               {totalItemSavings > 0 && (
                 <p className="text-xs text-status-success font-medium mt-0.5 truncate tabular-nums">
                   Ahorrás {themeConfig.brand.currencySymbol}
                   {totalItemSavings.toLocaleString('es-AR')}
-                  {quotedItem?.promotionName ? ` · ${quotedItem.promotionName}` : ''}
+                  {quotedItem?.promotionLabel || quotedItem?.promotionName
+                    ? ` · ${quotedItem.promotionLabel || quotedItem.promotionName}`
+                    : ''}
                 </p>
               )}
             </div>

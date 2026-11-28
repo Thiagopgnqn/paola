@@ -11,6 +11,52 @@ export const DEFAULT_PRICE_HISTORY_DAYS = 30;
 export const DEFAULT_SHIPPING_COST = 4500;
 export const DEFAULT_FREE_SHIPPING_THRESHOLD = 50000;
 export const DEFAULT_TRANSFER_DISCOUNT_PERCENT = 10;
+export const DEFAULT_WHOLESALE_MIN_PAIRS = 6;
+export const DEFAULT_WHOLESALE_CONFIG = {
+  minPairs: DEFAULT_WHOLESALE_MIN_PAIRS,
+  stackWithPromos: false,
+  stackWithCoupons: false,
+  stackWithPaymentDiscount: false,
+};
+
+/**
+ * Resuelve el precio unitario mayorista vigente para un producto/variante.
+ * Prioriza variante.wholesalePrice si es positivo, luego product.wholesalePrice.
+ */
+export const resolveWholesaleUnitPrice = (product, variant = null) => {
+  const rawVariantWholesale = variant?.wholesalePrice;
+  if (rawVariantWholesale !== null && rawVariantWholesale !== undefined && rawVariantWholesale !== '') {
+    const num = Number(rawVariantWholesale);
+    if (Number.isFinite(num) && num > 0) {
+      return roundARS(num);
+    }
+  }
+
+  const rawProductWholesale = product?.wholesalePrice;
+  if (rawProductWholesale !== null && rawProductWholesale !== undefined && rawProductWholesale !== '') {
+    const num = Number(rawProductWholesale);
+    if (Number.isFinite(num) && num > 0) {
+      return roundARS(num);
+    }
+  }
+
+  return null;
+};
+
+const normalizeWholesaleOptions = (wholesaleOpt = {}) => {
+  const rawMin = Number(wholesaleOpt?.minPairs);
+  const minPairs =
+    Number.isFinite(rawMin) && rawMin >= 1
+      ? Math.max(1, Math.round(rawMin))
+      : DEFAULT_WHOLESALE_MIN_PAIRS;
+
+  return {
+    minPairs,
+    stackWithPromos: Boolean(wholesaleOpt?.stackWithPromos),
+    stackWithCoupons: Boolean(wholesaleOpt?.stackWithCoupons),
+    stackWithPaymentDiscount: Boolean(wholesaleOpt?.stackWithPaymentDiscount),
+  };
+};
 
 /**
  * Redondeo reglamentario a pesos enteros argentinos no negativos.
@@ -224,12 +270,103 @@ export const isPromotionApplicableToItem = (promotion, item) => {
   return inclusionTargets.some((t) => matchesTarget(t, item));
 };
 
+const computePromotionsForBasePrice = (basePrice, eligiblePromotions, campaignMap) => {
+  if (!eligiblePromotions.length || basePrice <= 0) {
+    return { finalPrice: basePrice, appliedPromo: null };
+  }
+
+  // Ordenar por prioridad de campaña (desc) y prioridad de promoción (desc)
+  const sorted = [...eligiblePromotions].sort((a, b) => {
+    const campPriorityA = a.campaignId ? campaignMap.get(a.campaignId)?.priority || 0 : 0;
+    const campPriorityB = b.campaignId ? campaignMap.get(b.campaignId)?.priority || 0 : 0;
+    if (campPriorityB !== campPriorityA) return campPriorityB - campPriorityA;
+    return (b.priority || 0) - (a.priority || 0);
+  });
+
+  // Evaluar promociones: separar en acumulables y no acumulables
+  const nonStackable = sorted.filter((p) => !p.stackable);
+  const stackable = sorted.filter((p) => p.stackable);
+
+  // Calcular el mejor descuento entre las no acumulables
+  let bestNonStackable = null;
+  let bestDiscountAmount = 0;
+
+  for (const promo of nonStackable) {
+    let unitDiscount = 0;
+    const rawVal = Number(promo.value || 0);
+
+    if (promo.kind === 'PERCENT') {
+      unitDiscount = (basePrice * rawVal) / 100;
+    } else if (promo.kind === 'FIXED_AMOUNT') {
+      unitDiscount = Math.min(basePrice, rawVal);
+    } else if (promo.kind === 'FIXED_PRICE') {
+      unitDiscount = Math.max(0, basePrice - rawVal);
+    }
+
+    if (promo.maxDiscountAmount != null) {
+      unitDiscount = Math.min(unitDiscount, Number(promo.maxDiscountAmount));
+    }
+
+    unitDiscount = roundARS(unitDiscount);
+
+    if (unitDiscount > bestDiscountAmount) {
+      bestDiscountAmount = unitDiscount;
+      bestNonStackable = promo;
+    }
+  }
+
+  let finalPrice = basePrice;
+  let appliedPromo = null;
+
+  if (stackable.length > 0) {
+    // Si hay acumulables, aplicar secuencialmente
+    let currentPrice = basePrice;
+
+    for (const promo of stackable) {
+      const rawVal = Number(promo.value || 0);
+      let disc = 0;
+      if (promo.kind === 'PERCENT') {
+        disc = (currentPrice * rawVal) / 100;
+      } else if (promo.kind === 'FIXED_AMOUNT') {
+        disc = Math.min(currentPrice, rawVal);
+      } else if (promo.kind === 'FIXED_PRICE') {
+        disc = Math.max(0, currentPrice - rawVal);
+      }
+
+      if (promo.maxDiscountAmount != null) {
+        disc = Math.min(disc, Number(promo.maxDiscountAmount));
+      }
+
+      disc = roundARS(disc);
+      currentPrice = Math.max(0, currentPrice - disc);
+    }
+
+    const stackableDiscount = basePrice - currentPrice;
+    if (bestDiscountAmount > stackableDiscount) {
+      finalPrice = Math.max(0, basePrice - bestDiscountAmount);
+      appliedPromo = bestNonStackable;
+    } else {
+      finalPrice = currentPrice;
+      appliedPromo = stackable[0];
+    }
+  } else if (bestNonStackable) {
+    finalPrice = Math.max(0, basePrice - bestDiscountAmount);
+    appliedPromo = bestNonStackable;
+  }
+
+  return {
+    finalPrice: roundARS(finalPrice),
+    appliedPromo,
+  };
+};
+
 /**
- * Calcula el precio de un ítem individual considerando promociones automáticas de producto y validando el precio tachado.
+ * Calcula el precio de un ítem individual considerando promociones automáticas de producto,
+ * precio mayorista (cuando corresponde) y validando el precio tachado.
  *
  * @param {Object} item - { product, variant, quantity }
- * @param {Object} context - { promotions, campaigns, priceHistory, now, historyDays }
- * @returns {Object} { finalPrice, listPrice, discountPercent, savingsAmount, promotionLabel, badge, compareAtPrice, promotionId, campaignId }
+ * @param {Object} context - { promotions, campaigns, priceHistory, now, historyDays, wholesaleActive, wholesaleStackWithPromos }
+ * @returns {Object} { finalPrice, listPrice, listUnitPrice, effectiveBasePrice, pricingSource, discountPercent, savingsAmount, promotionLabel, badge, compareAtPrice, promotionId, campaignId }
  */
 export const getItemPricing = (item, context = {}) => {
   const {
@@ -238,6 +375,8 @@ export const getItemPricing = (item, context = {}) => {
     priceHistory = [],
     now = new Date(),
     historyDays = DEFAULT_PRICE_HISTORY_DAYS,
+    wholesaleActive = false,
+    wholesaleStackWithPromos = false,
   } = context;
 
   const product = item.product || item;
@@ -249,6 +388,9 @@ export const getItemPricing = (item, context = {}) => {
     return {
       finalPrice: 0,
       listPrice: 0,
+      listUnitPrice: 0,
+      effectiveBasePrice: 0,
+      pricingSource: 'LIST',
       discountPercent: 0,
       savingsAmount: 0,
       promotionLabel: null,
@@ -258,6 +400,14 @@ export const getItemPricing = (item, context = {}) => {
       campaignId: null,
     };
   }
+
+  const wholesaleUnitPrice = resolveWholesaleUnitPrice(product, variant);
+  const hasValidWholesale = Boolean(
+    wholesaleActive &&
+      wholesaleUnitPrice != null &&
+      wholesaleUnitPrice > 0 &&
+      wholesaleUnitPrice < listPrice
+  );
 
   const campaignMap = new Map((campaigns || []).map((c) => [c.id, c]));
 
@@ -291,10 +441,46 @@ export const getItemPricing = (item, context = {}) => {
     return isPromotionApplicableToItem(promo, item);
   });
 
-  if (eligiblePromotions.length === 0) {
+  if (hasValidWholesale && wholesaleStackWithPromos) {
+    const { finalPrice, appliedPromo } = computePromotionsForBasePrice(
+      wholesaleUnitPrice,
+      eligiblePromotions,
+      campaignMap
+    );
+    const savingsAmount = Math.max(0, wholesaleUnitPrice - finalPrice);
+    const discountPercent =
+      wholesaleUnitPrice > 0 ? Math.round((savingsAmount / wholesaleUnitPrice) * 100) : 0;
+
     return {
-      finalPrice: listPrice,
+      finalPrice,
       listPrice,
+      listUnitPrice: listPrice,
+      effectiveBasePrice: wholesaleUnitPrice,
+      pricingSource: 'WHOLESALE',
+      discountPercent,
+      savingsAmount,
+      promotionLabel: appliedPromo ? appliedPromo.name : null,
+      badge: appliedPromo ? appliedPromo.name : product.badge || null,
+      compareAtPrice: null,
+      promotionId: appliedPromo ? appliedPromo.id : null,
+      campaignId: appliedPromo ? appliedPromo.campaignId || null : null,
+    };
+  }
+
+  const { finalPrice: promoFinalPrice, appliedPromo } = computePromotionsForBasePrice(
+    listPrice,
+    eligiblePromotions,
+    campaignMap
+  );
+
+  // En no acumulable compiten la mejor promo de ítem y el precio mayorista: gana el menor precio unitario
+  if (hasValidWholesale && (!appliedPromo || wholesaleUnitPrice <= promoFinalPrice)) {
+    return {
+      finalPrice: wholesaleUnitPrice,
+      listPrice,
+      listUnitPrice: listPrice,
+      effectiveBasePrice: wholesaleUnitPrice,
+      pricingSource: 'WHOLESALE',
       discountPercent: 0,
       savingsAmount: 0,
       promotionLabel: null,
@@ -305,89 +491,7 @@ export const getItemPricing = (item, context = {}) => {
     };
   }
 
-  // Ordenar por prioridad de campaña (desc) y prioridad de promoción (desc)
-  const sorted = [...eligiblePromotions].sort((a, b) => {
-    const campPriorityA = a.campaignId ? campaignMap.get(a.campaignId)?.priority || 0 : 0;
-    const campPriorityB = b.campaignId ? campaignMap.get(b.campaignId)?.priority || 0 : 0;
-    if (campPriorityB !== campPriorityA) return campPriorityB - campPriorityA;
-    return (b.priority || 0) - (a.priority || 0);
-  });
-
-  // Evaluar promociones: separar en acumulables y no acumulables
-  const nonStackable = sorted.filter((p) => !p.stackable);
-  const stackable = sorted.filter((p) => p.stackable);
-
-  // Calcular el mejor descuento entre las no acumulables
-  let bestNonStackable = null;
-  let bestDiscountAmount = 0;
-
-  for (const promo of nonStackable) {
-    let unitDiscount = 0;
-    const rawVal = Number(promo.value || 0);
-
-    if (promo.kind === 'PERCENT') {
-      unitDiscount = (listPrice * rawVal) / 100;
-    } else if (promo.kind === 'FIXED_AMOUNT') {
-      unitDiscount = Math.min(listPrice, rawVal);
-    } else if (promo.kind === 'FIXED_PRICE') {
-      unitDiscount = Math.max(0, listPrice - rawVal);
-    }
-
-    if (promo.maxDiscountAmount != null) {
-      unitDiscount = Math.min(unitDiscount, Number(promo.maxDiscountAmount));
-    }
-
-    unitDiscount = roundARS(unitDiscount);
-
-    if (unitDiscount > bestDiscountAmount) {
-      bestDiscountAmount = unitDiscount;
-      bestNonStackable = promo;
-    }
-  }
-
-  let finalPrice = listPrice;
-  let appliedPromo = null;
-
-  if (stackable.length > 0) {
-    // Si hay acumulables, aplicar secuencialmente
-    let currentPrice = listPrice;
-    let promoLabels = [];
-
-    // Si además la mejor no acumulable da un buen piso, comparamos o incluimos
-    for (const promo of stackable) {
-      const rawVal = Number(promo.value || 0);
-      let disc = 0;
-      if (promo.kind === 'PERCENT') {
-        disc = (currentPrice * rawVal) / 100;
-      } else if (promo.kind === 'FIXED_AMOUNT') {
-        disc = Math.min(currentPrice, rawVal);
-      } else if (promo.kind === 'FIXED_PRICE') {
-        disc = Math.max(0, currentPrice - rawVal);
-      }
-
-      if (promo.maxDiscountAmount != null) {
-        disc = Math.min(disc, Number(promo.maxDiscountAmount));
-      }
-
-      disc = roundARS(disc);
-      currentPrice = Math.max(0, currentPrice - disc);
-      promoLabels.push(promo.name);
-    }
-
-    const stackableDiscount = listPrice - currentPrice;
-    if (bestDiscountAmount > stackableDiscount) {
-      finalPrice = Math.max(0, listPrice - bestDiscountAmount);
-      appliedPromo = bestNonStackable;
-    } else {
-      finalPrice = currentPrice;
-      appliedPromo = stackable[0];
-    }
-  } else if (bestNonStackable) {
-    finalPrice = Math.max(0, listPrice - bestDiscountAmount);
-    appliedPromo = bestNonStackable;
-  }
-
-  finalPrice = roundARS(finalPrice);
+  const finalPrice = promoFinalPrice;
   const savingsAmount = Math.max(0, listPrice - finalPrice);
   const discountPercent = listPrice > 0 ? Math.round((savingsAmount / listPrice) * 100) : 0;
 
@@ -407,6 +511,9 @@ export const getItemPricing = (item, context = {}) => {
   return {
     finalPrice,
     listPrice,
+    listUnitPrice: listPrice,
+    effectiveBasePrice: listPrice,
+    pricingSource: savingsAmount > 0 ? 'PROMO' : 'LIST',
     discountPercent,
     savingsAmount,
     promotionLabel: appliedPromo ? appliedPromo.name : null,
@@ -419,11 +526,11 @@ export const getItemPricing = (item, context = {}) => {
 
 /**
  * Cotiza el carrito completo siguiendo estrictamente el orden de aplicación:
- * 1. Base unit price (variante o producto)
- * 2. Item-level promotions (mejor automática por ítem o acumulable)
- * 3. Cart-level promotions (BUY_X_PAY_Y, BUNDLE_PRICE, TIERED)
- * 4. Cupones (PERCENT, FIXED_AMOUNT, FREE_SHIPPING) con validación de límites y acumulabilidad
- * 5. Descuento por método de pago (ej. Transferencia bancaria)
+ * 1. Base unit price (variante o producto) y umbral mayorista por total de pares
+ * 2. Item-level promotions (compitiendo con mayorista si no es acumulable)
+ * 3. Cart-level promotions (BUY_X_PAY_Y, BUNDLE_PRICE, TIERED; excluye líneas mayoristas salvo stackWithPromos)
+ * 4. Cupones (PERCENT, FIXED_AMOUNT, FREE_SHIPPING) con validación de límites y acumulabilidad mayorista
+ * 5. Descuento por método de pago (ej. Transferencia bancaria, respetando stackWithPaymentDiscount)
  * 6. Costo de envío (con validación de envío gratis por monto o beneficio de cupón/promo)
  */
 export const quoteCart = (cart = { items: [] }, options = {}) => {
@@ -443,12 +550,21 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
     freeShippingThreshold = DEFAULT_FREE_SHIPPING_THRESHOLD,
     baseShippingCost = DEFAULT_SHIPPING_COST,
     transferDiscountPercent = DEFAULT_TRANSFER_DISCOUNT_PERCENT,
+    wholesale = {},
   } = options;
 
+  const wholesaleCfg = normalizeWholesaleOptions(wholesale);
   const rawItems = Array.isArray(cart.items) ? cart.items : [];
   const campaignMap = new Map((campaigns || []).map((c) => [c.id, c]));
 
-  // 1 & 2. Cotización y promociones a nivel ítem
+  const totalPairs = rawItems.reduce(
+    (sum, rawItem) => sum + Math.max(1, Number(rawItem.quantity || 1)),
+    0
+  );
+  const wholesaleThresholdMet = totalPairs >= wholesaleCfg.minPairs;
+  const pairsMissing = Math.max(0, wholesaleCfg.minPairs - totalPairs);
+
+  // 1 & 2. Cotización, mayorista y promociones a nivel ítem
   let subtotal = 0;
   let subtotalAfterItemDiscounts = 0;
   let totalItemSavings = 0;
@@ -461,14 +577,24 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
 
     const itemPricing = getItemPricing(
       { product, variant, quantity },
-      { promotions, campaigns, priceHistory, now, historyDays }
+      {
+        promotions,
+        campaigns,
+        priceHistory,
+        now,
+        historyDays,
+        wholesaleActive: wholesaleThresholdMet,
+        wholesaleStackWithPromos: wholesaleCfg.stackWithPromos,
+      }
     );
 
     const itemSubtotal = roundARS(itemPricing.finalPrice * quantity);
-    const itemListSubtotal = roundARS(itemPricing.listPrice * quantity);
+    const itemBaseSubtotal = roundARS(
+      (itemPricing.effectiveBasePrice ?? itemPricing.listPrice) * quantity
+    );
     const itemTotalDiscount = roundARS(itemPricing.savingsAmount * quantity);
 
-    subtotal += itemListSubtotal;
+    subtotal += itemBaseSubtotal;
     subtotalAfterItemDiscounts += itemSubtotal;
     totalItemSavings += itemTotalDiscount;
 
@@ -482,7 +608,9 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
       sku: variant?.sku || product.sku || null,
       quantity,
       originalUnitPrice: itemPricing.listPrice,
+      listUnitPrice: itemPricing.listPrice,
       unitPrice: itemPricing.finalPrice,
+      pricingSource: itemPricing.pricingSource,
       discountAmount: itemPricing.savingsAmount,
       subtotal: itemSubtotal,
       promotionId: itemPricing.promotionId,
@@ -493,7 +621,17 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
     });
   }
 
+  const hasWholesaleItemsApplied = quotedItems.some((it) => it.pricingSource === 'WHOLESALE');
+  const wholesaleLinesSubtotal = quotedItems
+    .filter((it) => it.pricingSource === 'WHOLESALE')
+    .reduce((sum, it) => sum + it.subtotal, 0);
+
   // 3. Promociones de Carrito (BUY_X_PAY_Y, BUNDLE_PRICE, TIERED)
+  // Las líneas que terminan en precio mayorista quedan excluidas salvo stackWithPromos === true
+  const cartPromoEligibleItems = wholesaleCfg.stackWithPromos
+    ? quotedItems
+    : quotedItems.filter((it) => it.pricingSource !== 'WHOLESALE');
+
   let cartDiscountsTotal = 0;
   const appliedPromotions = [];
 
@@ -527,9 +665,9 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
       const pay = Number(promo.payQuantity || 1);
 
       if (buy > pay && buy > 0) {
-        // Encontrar ítems aplicables a esta promo
+        // Encontrar ítems aplicables a esta promo (excluyendo mayoristas si corresponde)
         const eligibleUnits = [];
-        for (const it of quotedItems) {
+        for (const it of cartPromoEligibleItems) {
           if (isPromotionApplicableToItem(promo, it)) {
             for (let i = 0; i < it.quantity; i++) {
               eligibleUnits.push(it.unitPrice);
@@ -566,7 +704,7 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
         }
       }
     } else if (promo.kind === 'BUNDLE_PRICE') {
-      // Combo de productos: verifica si todos los bundleSkus o targets están presentes
+      // Combo de productos: verifica si todos los bundleSkus o targets están presentes en líneas elegibles
       let bundleSkus = [];
       try {
         bundleSkus = Array.isArray(promo.bundleSkus)
@@ -581,14 +719,14 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
 
       if (bundleSkus.length > 0) {
         const hasAllSkus = bundleSkus.every((sku) =>
-          quotedItems.some((it) => it.sku === sku || it.productId === sku)
+          cartPromoEligibleItems.some((it) => it.sku === sku || it.productId === sku)
         );
 
         if (hasAllSkus) {
           // Sumar precio actual de los componentes del bundle
           let regularBundleTotal = 0;
           for (const sku of bundleSkus) {
-            const found = quotedItems.find((it) => it.sku === sku || it.productId === sku);
+            const found = cartPromoEligibleItems.find((it) => it.sku === sku || it.productId === sku);
             if (found) regularBundleTotal += found.unitPrice;
           }
 
@@ -610,7 +748,7 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
         }
       }
     } else if (promo.kind === 'TIERED') {
-      // Escalonado por cantidad
+      // Escalonado por cantidad sobre líneas elegibles
       let tiers = [];
       try {
         tiers = Array.isArray(promo.tiers) ? promo.tiers : JSON.parse(promo.tiers || '[]');
@@ -620,7 +758,7 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
 
       if (tiers.length > 0) {
         // Cantidad total de ítems aplicables
-        const matchingItems = quotedItems.filter((it) => isPromotionApplicableToItem(promo, it));
+        const matchingItems = cartPromoEligibleItems.filter((it) => isPromotionApplicableToItem(promo, it));
         const totalQty = matchingItems.reduce((acc, it) => acc + it.quantity, 0);
 
         // Ordenar escalones por cantidad mínima descendente
@@ -677,6 +815,8 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
       couponError = 'El cupón ha vencido o todavía no está vigente.';
     } else if (matchedCoupon.usageLimitTotal != null && matchedCoupon.usedCount >= matchedCoupon.usageLimitTotal) {
       couponError = 'El cupón alcanzó su límite de usos disponibles.';
+    } else if (hasWholesaleItemsApplied && !wholesaleCfg.stackWithCoupons) {
+      couponError = 'Los cupones no se acumulan con precios mayoristas';
     } else if (matchedCoupon.minOrderAmount != null && subtotalAfterCartDiscounts < Number(matchedCoupon.minOrderAmount)) {
       couponError = `El monto mínimo para aplicar este cupón es de $${roundARS(matchedCoupon.minOrderAmount).toLocaleString('es-AR')}.`;
     } else if (!matchedCoupon.stackableWithPromotions && hasAnyPromotionApplied) {
@@ -698,28 +838,39 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
       }
 
       if (!customerLimitExceeded) {
+        const couponEligibleBase = hasWholesaleItemsApplied
+          ? Math.max(0, subtotalAfterCartDiscounts - wholesaleLinesSubtotal)
+          : subtotalAfterCartDiscounts;
         const couponVal = Number(matchedCoupon.value || 0);
         const k = String(matchedCoupon.kind || matchedCoupon.type || '').toUpperCase();
 
-        if (k === 'PERCENT' || k === 'PERCENTAGE') {
-          let disc = (subtotalAfterCartDiscounts * couponVal) / 100;
-          if (matchedCoupon.maxDiscountAmount != null) {
-            disc = Math.min(disc, Number(matchedCoupon.maxDiscountAmount));
+        if (
+          (k === 'PERCENT' || k === 'PERCENTAGE' || k === 'FIXED' || k === 'FIXED_AMOUNT') &&
+          hasWholesaleItemsApplied &&
+          couponEligibleBase <= 0
+        ) {
+          couponError = 'Los cupones no se acumulan con precios mayoristas';
+        } else {
+          if (k === 'PERCENT' || k === 'PERCENTAGE') {
+            let disc = (couponEligibleBase * couponVal) / 100;
+            if (matchedCoupon.maxDiscountAmount != null) {
+              disc = Math.min(disc, Number(matchedCoupon.maxDiscountAmount));
+            }
+            couponDiscount = roundARS(disc);
+          } else if (k === 'FIXED' || k === 'FIXED_AMOUNT') {
+            couponDiscount = roundARS(Math.min(couponEligibleBase, couponVal));
+          } else if (k === 'FREE_SHIPPING') {
+            isFreeShippingFromCoupon = true;
           }
-          couponDiscount = roundARS(disc);
-        } else if (k === 'FIXED' || k === 'FIXED_AMOUNT') {
-          couponDiscount = roundARS(Math.min(subtotalAfterCartDiscounts, couponVal));
-        } else if (k === 'FREE_SHIPPING') {
-          isFreeShippingFromCoupon = true;
-        }
 
-        appliedCoupon = {
-          id: matchedCoupon.id,
-          code: matchedCoupon.code,
-          kind: matchedCoupon.kind,
-          value: matchedCoupon.value,
-          discount: couponDiscount,
-        };
+          appliedCoupon = {
+            id: matchedCoupon.id,
+            code: matchedCoupon.code,
+            kind: matchedCoupon.kind,
+            value: matchedCoupon.value,
+            discount: couponDiscount,
+          };
+        }
       }
     }
   }
@@ -733,7 +884,11 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
     String(paymentMethod || '').toLowerCase().includes('transfer');
 
   if (isTransfer && transferDiscountPercent > 0) {
-    paymentMethodDiscount = roundARS((subtotalAfterCoupon * transferDiscountPercent) / 100);
+    const paymentEligibleBase =
+      hasWholesaleItemsApplied && !wholesaleCfg.stackWithPaymentDiscount
+        ? Math.max(0, subtotalAfterCoupon - wholesaleLinesSubtotal)
+        : subtotalAfterCoupon;
+    paymentMethodDiscount = roundARS((paymentEligibleBase * transferDiscountPercent) / 100);
   }
 
   const subtotalAfterPayment = Math.max(0, subtotalAfterCoupon - paymentMethodDiscount);
@@ -787,6 +942,12 @@ export const quoteCart = (cart = { items: [] }, options = {}) => {
       finalCost: finalShippingCost,
       isFree: !isPickup && finalShippingCost === 0,
       freeShippingThreshold: freeShippingThreshold || null,
+    },
+    wholesale: {
+      applied: hasWholesaleItemsApplied,
+      minPairs: wholesaleCfg.minPairs,
+      totalPairs,
+      pairsMissing,
     },
     totalSavings,
     total,

@@ -513,6 +513,13 @@ function buildDemoData() {
     transferDiscountEnabled: true,
     transferDiscountConfirmed: false,
     priceHistoryDays: 30,
+    wholesale: {
+      minPairs: 6,
+      stackWithPromos: false,
+      stackWithCoupons: false,
+      stackWithPaymentDiscount: false,
+      confirmed: false,
+    },
     generalTermsText: 'Venta de calzado por mayor y por menor desde Formosa. Mayorista a partir de 6 pares, surtidos o iguales. Consultá [COSTOS Y PLAZOS DE ENVÍO] por WhatsApp.',
     shippingNoticeText: 'Envíos a todo el país y al interior de Formosa. Retiro en Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa.',
     bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',

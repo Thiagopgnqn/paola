@@ -1,6 +1,11 @@
 import demoSeedData from './demo-data.json';
 import { computeContextualFacets } from '../../utils/catalogFacets';
 import { formatOrderNumber } from '../../utils/orderNumber';
+import {
+  isOrderItemWholesale,
+  isOrderWholesale,
+  getOrderTotalPairs,
+} from '../../utils/wholesale';
 import { normalizeColorImagesMap } from '../../utils/productImages';
 import {
   quoteCart,
@@ -19,6 +24,13 @@ import {
 
 export const DEMO_STATE_KEY = 'paola-demo-state';
 export const CURRENT_DEMO_VERSION = 11;
+const DEFAULT_DEMO_WHOLESALE = {
+  minPairs: 6,
+  stackWithPromos: false,
+  stackWithCoupons: false,
+  stackWithPaymentDiscount: false,
+  confirmed: false,
+};
 export const DEMO_ADMIN_EMAIL = 'admin@paolacalzados.demo';
 export const DEMO_ADMIN_PASSWORD = 'demo1234';
 export const DEMO_STORAGE_QUOTA_ERROR =
@@ -248,6 +260,7 @@ const createInitialState = () => {
       transferDiscountEnabled: true,
       transferDiscountConfirmed: false,
       priceHistoryDays: 30,
+      wholesale: { ...DEFAULT_DEMO_WHOLESALE },
       generalTermsText: 'Venta de calzado por mayor y por menor desde Formosa. Mayorista a partir de 6 pares, surtidos o iguales. Consultá [COSTOS Y PLAZOS DE ENVÍO] por WhatsApp.',
       shippingNoticeText: 'Envíos a todo el país y al interior de Formosa. Retiro en Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa.',
       bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
@@ -310,6 +323,9 @@ export const loadDemoState = () => {
 
     if (!parsed.settings || typeof parsed.settings !== 'object') {
       parsed.settings = clone(demoSeedData.settings || null);
+      needsSave = true;
+    } else if (!parsed.settings.wholesale || typeof parsed.settings.wholesale !== 'object') {
+      parsed.settings.wholesale = { ...DEFAULT_DEMO_WHOLESALE };
       needsSave = true;
     }
 
@@ -427,14 +443,21 @@ export const resetDemoState = () => {
   }
 };
 
-const buildDemoWhatsAppLink = (order) => {
+const buildDemoWhatsAppLink = (order, quote = null) => {
   const phone = getDemoWhatsappPhone();
   if (!phone) return null;
   const orderNumberFormatted = formatOrderNumber(order);
+  const quoteItems = Array.isArray(quote?.items) ? quote.items : [];
+  const totalPairs = getOrderTotalPairs(order);
+  const wholesaleOrder = Boolean(quote?.wholesale?.applied || isOrderWholesale(order));
+
   const lines = [
     'Hola Paola Calzados, quiero hacer este pedido:',
     '',
     `*Pedido N° ${orderNumberFormatted}*`,
+    ...(wholesaleOrder
+      ? [`Compra mayorista (${totalPairs} ${totalPairs === 1 ? 'par' : 'pares'})`]
+      : []),
     `*Cliente:* ${order.customerName}`,
     `*Teléfono:* ${order.customerPhone}`,
     `*Modalidad:* ${
@@ -486,7 +509,16 @@ const buildDemoWhatsAppLink = (order) => {
         item.subtotal != null ? item.subtotal : Number(item.unitPrice || item.price || 0) * qty
       ).toLocaleString('es-AR');
       const detail = variantDesc ? ` · ${variantDesc}` : '';
-      lines.push(`  - ${qty} ${pairWord}${detail} — $${unitPriceFormatted} c/u ($${subtotalFormatted})`);
+      const matchedQuoted = quoteItems.find(
+        (qi) =>
+          String(qi.productId) === String(item.productId || item.product?.id) &&
+          (item.variantId ? String(qi.variantId) === String(item.variantId) : !qi.variantId)
+      );
+      const wholesalePrefix =
+        matchedQuoted?.pricingSource === 'WHOLESALE' || isOrderItemWholesale(item)
+          ? 'Mayorista '
+          : '';
+      lines.push(`  - ${qty} ${pairWord}${detail} — ${wholesalePrefix}$${unitPriceFormatted} c/u ($${subtotalFormatted})`);
     }
   }
 
@@ -1410,6 +1442,7 @@ export const demoAxiosAdapter = async (config) => {
         freeShippingThreshold: state.settings?.freeShippingThreshold ?? 45000,
         baseShippingCost: state.settings?.shippingCost ?? 4500,
         transferDiscountPercent: state.settings?.transferDiscountEnabled !== false ? (state.settings?.transferDiscountPercent ?? 10) : 0,
+        wholesale: state.settings?.wholesale || DEFAULT_DEMO_WHOLESALE,
       }
     );
 
@@ -1529,6 +1562,7 @@ export const demoAxiosAdapter = async (config) => {
         freeShippingThreshold: state.settings?.freeShippingThreshold ?? 45000,
         baseShippingCost: state.settings?.shippingCost ?? 4500,
         transferDiscountPercent: state.settings?.transferDiscountEnabled !== false ? (state.settings?.transferDiscountPercent ?? 10) : 0,
+        wholesale: state.settings?.wholesale || DEFAULT_DEMO_WHOLESALE,
       }
     );
 
@@ -1566,6 +1600,8 @@ export const demoAxiosAdapter = async (config) => {
         variantDescription: it.variantDescription || matchedPrepared?.variantDescription || null,
         quantity: it.quantity,
         originalUnitPrice: it.originalUnitPrice,
+        listUnitPrice: it.listUnitPrice ?? it.originalUnitPrice,
+        pricingSource: it.pricingSource || 'LIST',
         discountAmount: it.discountAmount,
         unitPrice: it.unitPrice,
         price: it.unitPrice, // retrocompatibilidad
@@ -1617,6 +1653,7 @@ export const demoAxiosAdapter = async (config) => {
       shippingDiscount: quote.shipping.discount,
       shippingTotal: quote.shipping.finalCost,
       total: quote.total,
+      wholesale: quote.wholesale || null,
       utm_source: body.utm_source || null,
       utm_medium: body.utm_medium || null,
       utm_campaign: body.utm_campaign || null,
@@ -1641,7 +1678,7 @@ export const demoAxiosAdapter = async (config) => {
       }
     }
 
-    const whatsappLink = buildDemoWhatsAppLink(newOrder);
+    const whatsappLink = buildDemoWhatsAppLink(newOrder, quote);
     newOrder.whatsappLink = whatsappLink;
 
     state.orders.unshift(newOrder);
@@ -2782,6 +2819,7 @@ export const demoAxiosAdapter = async (config) => {
       transferDiscountEnabled: true,
       transferDiscountConfirmed: false,
       priceHistoryDays: 30,
+      wholesale: { ...DEFAULT_DEMO_WHOLESALE },
       generalTermsText: 'Venta de calzado por mayor y por menor desde Formosa. Mayorista a partir de 6 pares, surtidos o iguales. Consultá [COSTOS Y PLAZOS DE ENVÍO] por WhatsApp.',
       shippingNoticeText: 'Envíos a todo el país y al interior de Formosa. Retiro en Barrio Los Inmigrantes, Mz 35, Cs 25 (Circuito 5), Formosa.',
       bankTransferInstructions: 'Transferencia bancaria. Te enviaremos los datos de CBU y Alias al confirmar el pedido por WhatsApp.',
@@ -2791,9 +2829,27 @@ export const demoAxiosAdapter = async (config) => {
   }
 
   if (pathname === '/settings' && method === 'put') {
+    const prevWholesale = state.settings?.wholesale || DEFAULT_DEMO_WHOLESALE;
+    const nextWholesale =
+      body?.wholesale && typeof body.wholesale === 'object'
+        ? {
+            ...prevWholesale,
+            ...body.wholesale,
+            minPairs: Math.max(
+              1,
+              Math.round(Number(body.wholesale.minPairs ?? prevWholesale.minPairs ?? 6)) || 6
+            ),
+            stackWithPromos: Boolean(body.wholesale.stackWithPromos),
+            stackWithCoupons: Boolean(body.wholesale.stackWithCoupons),
+            stackWithPaymentDiscount: Boolean(body.wholesale.stackWithPaymentDiscount),
+            confirmed: Boolean(body.wholesale.confirmed),
+          }
+        : prevWholesale;
+
     state.settings = {
       ...(state.settings || {}),
       ...(body || {}),
+      wholesale: nextWholesale,
       updatedAt: new Date().toISOString(),
     };
     saveDemoState(state);

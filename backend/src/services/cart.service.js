@@ -132,6 +132,7 @@ export const getCartQuote = async ({
       freeShippingThreshold: settings.freeShippingThreshold,
       baseShippingCost: settings.shippingCost,
       transferDiscountPercent: settings.transferDiscountEnabled ? settings.transferDiscountPercent : 0,
+      wholesale: settings.wholesale || {},
     }
   );
 };
