@@ -56,7 +56,7 @@ const DemoBanner = () => {
     <div
       ref={containerRef}
       style={{ bottom: 'calc(1rem + var(--sticky-bar-offset, 0px))' }}
-      className="fixed left-4 z-40 transition-[bottom] duration-200"
+      className="hidden md:block fixed left-4 z-40 transition-[bottom] duration-200"
     >
       {open && (
         <div

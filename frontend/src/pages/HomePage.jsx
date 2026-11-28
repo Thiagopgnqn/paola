@@ -11,6 +11,7 @@ import DynamicSection, {
 } from '../components/home/DynamicSection';
 import ProductGrid from '../components/catalog/ProductGrid';
 import { getCampaignTheme, getSuggestedHomeSectionsTemplate } from '../pricing-engine/index.js';
+import { prioritizeProductsWithPhotos } from '../utils/productImages';
 import { FiEye, FiX } from 'react-icons/fi';
 
 const HomePage = () => {
@@ -34,7 +35,7 @@ const HomePage = () => {
   });
 
   useEffect(() => {
-    fetchProducts({ limit: 24, sort: 'newest' });
+    fetchProducts({ limit: 50, sort: 'newest' });
   }, [fetchProducts]);
 
   useEffect(() => {
@@ -76,18 +77,20 @@ const HomePage = () => {
     };
   }, [previewParam]);
 
-  // "Lo nuevo": primeros 8 productos
-  const latestProducts = useMemo(() => products.slice(0, 8), [products]);
+  // "Lo nuevo": primeros 8 productos (en Modo Demo prioriza productos con foto real)
+  const latestProducts = useMemo(
+    () => prioritizeProductsWithPhotos(products).slice(0, 8),
+    [products]
+  );
 
   // "Ofertas": hasta 4 productos con promoción o descuento real comprobado
   const offerProducts = useMemo(() => {
-    return products
-      .filter(
-        (p) =>
-          Number(p.pricing?.discountPercent || 0) > 0 ||
-          (Array.isArray(p.activePromotions) && p.activePromotions.length > 0)
-      )
-      .slice(0, 4);
+    const filtered = products.filter(
+      (p) =>
+        Number(p.pricing?.discountPercent || 0) > 0 ||
+        (Array.isArray(p.activePromotions) && p.activePromotions.length > 0)
+    );
+    return prioritizeProductsWithPhotos(filtered).slice(0, 4);
   }, [products]);
 
   const heroSectionConfig = useMemo(() => {
@@ -158,7 +161,7 @@ const HomePage = () => {
       />
 
       {/* 2. Categorías (4 mosaicos grandes: Mujer, Hombre, Niñas, Niños) */}
-      <CategoryTilesSection title="Categorías" />
+      <CategoryTilesSection title="Categorías" products={products} />
 
       {/* 3. Lo nuevo (8 productos — sin etiqueta redundante "Nuevo") */}
       <section className="py-12 sm:py-16 bg-canvas border-t border-border">

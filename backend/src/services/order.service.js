@@ -325,17 +325,31 @@ export const createOrder = async (data, userId, options = {}) => {
       },
     });
 
+    const orderCount =
+      typeof tx.order?.count === 'function'
+        ? await tx.order.count({
+            where: {
+              createdAt: { lte: order.createdAt || now },
+            },
+          })
+        : null;
+
+    const orderWithNumber =
+      orderCount && Number.isInteger(orderCount)
+        ? { ...order, orderNumber: orderCount }
+        : order;
+
     const whatsappLink = generateWhatsAppLink(
       {
-        ...order,
+        ...orderWithNumber,
         customerProvince: data.customerProvince,
         customerCity: data.customerCity,
         customerPostalCode: data.customerPostalCode,
       },
-      order.items
+      orderWithNumber.items
     );
 
-    return { order, whatsappLink, quote };
+    return { order: orderWithNumber, whatsappLink, quote };
   });
 
   sendMetaPurchaseEvent(result.order, result.order.items);
@@ -370,7 +384,29 @@ export const getOrders = async (filters) => {
     prisma.order.count({ where }),
   ]);
 
-  return { orders, total, page: parseInt(page, 10), limit: parseInt(limit, 10) };
+  let enrichedOrders = orders;
+  if (!status) {
+    enrichedOrders = orders.map((o, idx) => ({
+      ...o,
+      orderNumber: Math.max(1, total - (skip + idx)),
+    }));
+  } else if (orders.length > 0 && typeof prisma.order?.count === 'function') {
+    enrichedOrders = await Promise.all(
+      orders.map(async (o) => {
+        const seq = await prisma.order.count({
+          where: { createdAt: { lte: o.createdAt } },
+        });
+        return { ...o, orderNumber: seq };
+      })
+    );
+  }
+
+  return {
+    orders: enrichedOrders,
+    total,
+    page: parseInt(page, 10),
+    limit: parseInt(limit, 10),
+  };
 };
 
 export const getOrderById = async (id) => {
@@ -389,7 +425,13 @@ export const getOrderById = async (id) => {
     },
   });
   if (!order) throw new Error('Order not found');
-  return order;
+  const orderNumber =
+    typeof prisma.order?.count === 'function'
+      ? await prisma.order.count({
+          where: { createdAt: { lte: order.createdAt } },
+        })
+      : null;
+  return orderNumber ? { ...order, orderNumber } : order;
 };
 
 export const updateOrderStatus = async (id, status) => {

@@ -6,8 +6,12 @@ import themeConfig, { buildWhatsAppUrl } from '../../config/theme';
 import BrandLogo from '../ui/BrandLogo';
 import NewsletterForm from '../newsletter/NewsletterForm';
 import { cleanPublicText } from '../../utils/placeholders';
+import { isDemoMode, resetDemoState } from '../../api/demo/demoAdapter';
+import useAuth from '../../hooks/useAuth';
 
 const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
+  const { isAdmin } = useAuth();
+  const demoActive = isDemoMode();
   const whatsappUrl = buildWhatsAppUrl(themeConfig.contact.whatsappDefaultMessage);
   const publicPhone = cleanPublicText(themeConfig.contact.phone);
   const publicAddress = cleanPublicText(themeConfig.contact.address);
@@ -19,7 +23,10 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
     <footer
       style={
         hasFloatingFabs
-          ? { paddingBottom: 'calc(4.5rem + var(--sticky-bar-offset, 0px))' }
+          ? {
+              paddingBottom:
+                'calc(4.5rem + env(safe-area-inset-bottom, 0px) + var(--sticky-bar-offset, 0px))',
+            }
           : undefined
       }
       className="bg-surface border-t border-border text-content-secondary"
@@ -207,6 +214,28 @@ const Footer = ({ hideNewsletter = false, hasFloatingFabs = true }) => {
             )}
           </div>
         </div>
+
+        {/* Accesos demo discretos solo en mobile (<768px) */}
+        {demoActive && (
+          <div className="md:hidden py-2 border-t border-border flex flex-wrap items-center justify-center gap-x-2 text-xs text-content-secondary">
+            <span>Modo demostración</span>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={resetDemoState}
+              className="min-h-[44px] inline-flex items-center font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
+            >
+              Restablecer demo
+            </button>
+            <span aria-hidden="true">·</span>
+            <Link
+              to={isAdmin ? '/admin' : '/login'}
+              className="min-h-[44px] inline-flex items-center font-medium text-content underline underline-offset-4 hover:text-brand-deep transition-colors"
+            >
+              Acceso admin
+            </Link>
+          </div>
+        )}
 
         {/* Pie legal mínimo */}
         <div className="py-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-content-secondary">

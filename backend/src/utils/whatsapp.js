@@ -1,4 +1,5 @@
 import { env } from '../config/env.js';
+import { formatOrderNumber } from './orderNumber.js';
 
 export const resolveWhatsAppDigits = (rawPhone) => {
   const value = String(rawPhone || '').trim();
@@ -11,10 +12,10 @@ export const resolveWhatsAppDigits = (rawPhone) => {
 
 export const generateWhatsAppLink = (order, items) => {
   const isPickup = order.deliveryMethod === 'PICKUP';
-  const shortId = String(order.id || '').slice(0, 8).toUpperCase();
+  const orderNumberFormatted = formatOrderNumber(order);
 
   let message = `Hola Paola Calzados, quiero hacer este pedido:\n\n`;
-  message += `*Pedido #${shortId}*\n`;
+  message += `*Pedido N° ${orderNumberFormatted}*\n`;
   message += `*Datos de contacto:*\n`;
   message += `• Nombre: ${order.customerName}\n`;
   message += `• Teléfono: ${order.customerPhone}\n`;

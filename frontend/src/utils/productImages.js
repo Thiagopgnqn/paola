@@ -157,3 +157,96 @@ export function getBrandImage(key = 'about') {
   if (typeof entry === 'string') return entry;
   return entry.main || entry.thumb || null;
 }
+
+/**
+ * Indica si el producto tiene al menos una imagen real registrada en images-manifest.json
+ * (por SKU base, por variante o por {sku_base}-{colorslug}).
+ */
+export function hasManifestProductPhoto(product, manifestOverride = null) {
+  if (!product) return false;
+  if (findManifestEntryByKey(product.sku, manifestOverride)) {
+    return true;
+  }
+  const activeVars = Array.isArray(product.variants)
+    ? product.variants.filter((v) => v.active !== false)
+    : [];
+  for (const v of activeVars) {
+    if (v.sku && findManifestEntryByKey(v.sku, manifestOverride)) {
+      return true;
+    }
+    const cKey = resolveColorKey(product, v, { color: v.color });
+    if (cKey && findManifestEntryByKey(cKey, manifestOverride)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Partición estable para Modo Demo: prioriza productos con foto en images-manifest.json
+ * manteniendo su orden relativo original. Los sin foto aparecen después.
+ */
+export function prioritizeProductsWithPhotos(
+  products = [],
+  { enabled = isDemoMode(), manifestOverride = null } = {}
+) {
+  if (!enabled || !Array.isArray(products) || products.length <= 1) {
+    return products;
+  }
+  const withPhoto = [];
+  const withoutPhoto = [];
+  for (const product of products) {
+    if (hasManifestProductPhoto(product, manifestOverride)) {
+      withPhoto.push(product);
+    } else {
+      withoutPhoto.push(product);
+    }
+  }
+  return [...withPhoto, ...withoutPhoto];
+}
+
+/**
+ * Devuelve la imagen de mosaico para una categoría:
+ * 1. Imagen de marca (`category-{slug}`) si existe en images-manifest.json.
+ * 2. Sino, foto del producto destacado o más vendido con imagen real dentro de esa categoría.
+ * 3. Sino, null (se mantiene el bloque con ícono).
+ */
+export function getCategoryTileImage(
+  categorySlug,
+  products = [],
+  manifestOverride = null
+) {
+  if (!categorySlug) return null;
+  const targetSlug = String(categorySlug).trim().toLowerCase();
+  const brandImg = getBrandImage(`category-${targetSlug}`);
+  if (brandImg) return brandImg;
+
+  if (!Array.isArray(products) || products.length === 0) return null;
+
+  const candidates = [];
+  products.forEach((p, idx) => {
+    const pSlug = p?.category?.slug?.toLowerCase();
+    const pParentSlug = p?.category?.parent?.slug?.toLowerCase();
+    if (pSlug !== targetSlug && pParentSlug !== targetSlug) return;
+
+    const resolved = resolveProductImage(p, null, { manifestOverride });
+    if (!resolved?.main) return;
+
+    candidates.push({
+      url: resolved.main,
+      isFeatured: Boolean(p.featured || p.badge === 'Destacado'),
+      soldCount: Number(p.soldCount || 0),
+      idx,
+    });
+  });
+
+  if (candidates.length === 0) return null;
+
+  candidates.sort((a, b) => {
+    if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+    if (b.soldCount !== a.soldCount) return b.soldCount - a.soldCount;
+    return a.idx - b.idx;
+  });
+
+  return candidates[0].url;
+}

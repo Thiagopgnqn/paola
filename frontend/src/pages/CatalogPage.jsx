@@ -9,6 +9,8 @@ import Button from '../components/ui/Button';
 import useSEO from '../hooks/useSEO';
 import { FiSliders, FiX, FiArrowDown, FiCheck } from 'react-icons/fi';
 import themeConfig from '../config/theme';
+import { isDemoMode } from '../api/demo/demoAdapter';
+import { prioritizeProductsWithPhotos } from '../utils/productImages';
 
 const PAGE_LIMIT = 12;
 
@@ -128,6 +130,8 @@ const CatalogPage = () => {
     (filters.color ? 1 : 0) +
     (filters.minPrice || filters.maxPrice ? 1 : 0);
 
+  const isDemoDefaultSort = isDemoMode() && !filters.sort;
+
   useEffect(() => {
     const urlParams = { ...filters };
     delete urlParams.page;
@@ -142,18 +146,28 @@ const CatalogPage = () => {
     }
     isFirstRender.current = false;
 
-    const apiParams = {
-      ...urlParams,
-      page: filters.page || 1,
-      limit: PAGE_LIMIT,
-    };
+    const apiParams = isDemoDefaultSort
+      ? {
+          ...urlParams,
+          page: 1,
+          limit: 100,
+        }
+      : {
+          ...urlParams,
+          page: filters.page || 1,
+          limit: PAGE_LIMIT,
+        };
     fetchProducts(apiParams);
-  }, [filters, fetchProducts, setSearchParams]);
+  }, [filters, fetchProducts, setSearchParams, isDemoDefaultSort]);
 
   // Acumulación progresiva de productos al pulsar "Ver más"
   useEffect(() => {
     if (loading) return;
-    if ((pagination.page || 1) <= 1) {
+    if (isDemoDefaultSort) {
+      const prioritized = prioritizeProductsWithPhotos(products);
+      const visibleLimit = (filters.page || 1) * PAGE_LIMIT;
+      setDisplayedProducts(prioritized.slice(0, visibleLimit));
+    } else if ((pagination.page || 1) <= 1) {
       setDisplayedProducts(products);
     } else {
       setDisplayedProducts((prev) => {
@@ -170,7 +184,7 @@ const CatalogPage = () => {
       });
     }
     setHasLoadedOnce(true);
-  }, [products, loading, pagination.page]);
+  }, [products, loading, pagination.page, isDemoDefaultSort, filters.page]);
 
   const handleSearch = (query) => {
     setFilters((prev) => ({ ...prev, search: query || undefined, page: 1 }));
@@ -193,7 +207,9 @@ const CatalogPage = () => {
     setFilters((prev) => ({ ...prev, page: nextPage }));
   };
 
-  const totalCount = pagination.total || displayedProducts.length;
+  const totalCount = isDemoDefaultSort
+    ? products.length
+    : pagination.total || displayedProducts.length;
   const hasMore = displayedProducts.length < totalCount;
   const isInitialLoading = !hasLoadedOnce || (loading && (filters.page || 1) <= 1);
   const isLoadingMore = loading && (filters.page || 1) > 1;

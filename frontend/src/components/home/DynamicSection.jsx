@@ -15,7 +15,7 @@ import ProductGrid from '../catalog/ProductGrid';
 import CountdownTimer from '../campaign/CountdownTimer';
 import NewsletterForm from '../newsletter/NewsletterForm';
 import themeConfig, { buildWhatsAppUrl } from '../../config/theme';
-import { getBrandImage } from '../../utils/productImages';
+import { getBrandImage, getCategoryTileImage } from '../../utils/productImages';
 import { cleanPublicText } from '../../utils/placeholders';
 
 const FOUR_CATEGORY_TILES = [
@@ -74,7 +74,7 @@ export const CategoryLineIcon = ({ id, className = 'w-12 h-12' }) => {
   }
 };
 
-export const CategoryTilesSection = ({ title = 'Categorías' }) => {
+export const CategoryTilesSection = ({ title = 'Categorías', products = [] }) => {
   return (
     <section className="py-12 sm:py-16 bg-canvas">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -90,7 +90,7 @@ export const CategoryTilesSection = ({ title = 'Categorías' }) => {
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
           {FOUR_CATEGORY_TILES.map((cat) => {
-            const catImg = getBrandImage(`category-${cat.slug}`);
+            const catImg = getCategoryTileImage(cat.slug, products);
             return (
               <Link
                 key={cat.id}
@@ -105,7 +105,7 @@ export const CategoryTilesSection = ({ title = 'Categorías' }) => {
                     decoding="async"
                     width="800"
                     height="1000"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-200 ease-out motion-safe:lg:group-hover:scale-[1.03]"
+                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-200 ease-out motion-safe:lg:group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="absolute inset-0 bg-gradient-to-b from-surface-elevated to-surface-placeholder flex items-center justify-center">
@@ -119,14 +119,20 @@ export const CategoryTilesSection = ({ title = 'Categorías' }) => {
                 {catImg && (
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-content/65 via-content/10 to-transparent"
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        'linear-gradient(to top, rgba(20,16,20,0.78) 0%, rgba(20,16,20,0.38) 38%, rgba(20,16,20,0) 70%)',
+                    }}
                   />
                 )}
 
                 <div className="relative z-10 p-4 sm:p-5">
                   <span
                     className={`block text-base sm:text-lg font-semibold ${
-                      catImg ? 'text-white' : 'text-content group-hover:text-brand-deep transition-colors'
+                      catImg
+                        ? 'text-white drop-shadow-sm'
+                        : 'text-content group-hover:text-brand-deep transition-colors'
                     }`}
                   >
                     {cat.title}
@@ -262,29 +268,48 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
   const secondaryLabel = activeCampaign?.slug ? 'Ver detalles de campaña' : 'Ver ofertas';
 
   return (
-    <section className="relative min-h-[380px] lg:min-h-[460px] max-h-[70vh] flex items-center overflow-hidden border-b border-border paola-soft-bg">
+    <section
+      className={`relative border-b border-border bg-canvas md:min-h-[420px] lg:min-h-[460px] md:max-h-[70vh] md:flex md:items-center overflow-hidden ${
+        !hasHeroPhoto ? 'paola-soft-bg' : ''
+      }`}
+    >
+      {/* Mobile (<768px): imagen arriba (aspect 4/3, sin texto encima) y copy abajo sobre blanco */}
       {hasHeroPhoto && (
-        <>
-          <picture className="absolute inset-0 w-full h-full">
-            {heroMobileImg && (
-              <source media="(max-width: 767px)" srcSet={heroMobileImg} />
-            )}
-            <img
-              src={heroDesktopImg || heroMobileImg}
-              alt={headline}
-              fetchPriority="high"
-              decoding="async"
-              className="w-full h-full object-cover"
-            />
-          </picture>
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-canvas/90 via-canvas/70 to-transparent"
+        <div className="md:hidden w-full aspect-[4/3] overflow-hidden bg-surface-placeholder">
+          <img
+            src={heroMobileImg || heroDesktopImg}
+            alt={headline}
+            width="900"
+            height="675"
+            fetchpriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
           />
-        </>
+        </div>
       )}
 
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 sm:py-16">
+      {/* Desktop (>=768px): foto de fondo + scrim blanco→transparente de izquierda a derecha con contraste AA */}
+      {hasHeroPhoto && (
+        <div className="hidden md:block absolute inset-0">
+          <img
+            src={heroDesktopImg || heroMobileImg}
+            alt={headline}
+            fetchpriority="high"
+            decoding="async"
+            className="w-full h-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(90deg, rgba(255,255,255,0.98) 0%, rgba(255,255,255,0.92) 48%, rgba(255,255,255,0.45) 72%, rgba(255,255,255,0) 100%)',
+            }}
+          />
+        </div>
+      )}
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-7 md:py-14 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-5 max-w-xl">
             <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-semibold text-content leading-[1.15]">
@@ -438,6 +463,7 @@ const DynamicSection = ({
     return (
       <CategoryTilesSection
         title={toSentenceCaseIfAllCaps(config.title || 'Categorías')}
+        products={products}
       />
     );
   }

@@ -531,7 +531,7 @@ const ProductPage = () => {
                           sizes="100vw"
                           width="800"
                           height="1000"
-                          fetchPriority={idx === 0 ? 'high' : undefined}
+                          fetchpriority={idx === 0 ? 'high' : undefined}
                           loading={idx === 0 ? 'eager' : 'lazy'}
                           decoding="async"
                           alt={`${product.name}${selectedColor ? ` en ${selectedColor}` : ''} vista ${idx + 1}`}
@@ -625,7 +625,7 @@ const ProductPage = () => {
                     sizes="(max-width: 1024px) 100vw, 58vw"
                     width="800"
                     height="1000"
-                    fetchPriority="high"
+                    fetchpriority="high"
                     loading="eager"
                     decoding="async"
                     alt={`${product.name}${

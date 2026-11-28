@@ -2,37 +2,47 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import sharp from 'sharp';
+import {
+  normalizeImageFilename,
+  formatDoubleExtensionWarning,
+} from './imageFilenameUtils.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const rootDir = path.resolve(__dirname, '../..');
-const sourceProductsDir = path.resolve(rootDir, 'images-source/products');
-const sourceBrandDir = path.resolve(rootDir, 'images-source/brand');
-const outputProductsDir = path.resolve(__dirname, '../public/images/products');
-const outputBrandDir = path.resolve(__dirname, '../public/images/brand');
-const manifestPath = path.resolve(__dirname, '../src/api/demo/images-manifest.json');
+const defaultSourceProductsDir = path.resolve(rootDir, 'images-source/products');
+const defaultSourceBrandDir = path.resolve(rootDir, 'images-source/brand');
+const defaultOutputProductsDir = path.resolve(__dirname, '../public/images/products');
+const defaultOutputBrandDir = path.resolve(__dirname, '../public/images/brand');
+const defaultManifestPath = path.resolve(__dirname, '../src/api/demo/images-manifest.json');
 
-const VALID_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.avif']);
+export async function processProductImages({
+  sourceDir = defaultSourceProductsDir,
+  outputDir = defaultOutputProductsDir,
+  logger = console,
+} = {}) {
+  fs.mkdirSync(sourceDir, { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
 
-async function processProductImages() {
-  fs.mkdirSync(sourceProductsDir, { recursive: true });
-  fs.mkdirSync(outputProductsDir, { recursive: true });
+  const entries = [];
+  for (const file of fs.readdirSync(sourceDir)) {
+    const normalized = normalizeImageFilename(file, { isBrand: false });
+    if (!normalized) continue;
+    if (normalized.hadDoubleExtension) {
+      logger.warn(
+        `[images:build] ${formatDoubleExtensionWarning(file, normalized.key)}`
+      );
+    }
+    entries.push({ file, key: normalized.key });
+  }
 
-  const sourceFiles = fs
-    .readdirSync(sourceProductsDir)
-    .filter((f) => VALID_EXTENSIONS.has(path.extname(f).toLowerCase()));
-
-  // Conjunto de nombres base (sin extensión) presentes en images-source/products
-  const rawStems = new Set(sourceFiles.map((f) => path.parse(f).name.trim()));
+  const rawStems = new Set(entries.map((e) => e.key));
   const expectedOutputFiles = new Set();
-
-  // Mapa: sku -> { mainFile, galleryMap: Map<index, file> }
   const skuGroups = new Map();
 
-  for (const file of sourceFiles) {
-    const stem = path.parse(file).name.trim();
-    const galleryMatch = stem.match(/^(.+)-(\d+)$/);
+  for (const { file, key } of entries) {
+    const galleryMatch = key.match(/^(.+)-(\d+)$/);
     const galleryNum = galleryMatch ? Number(galleryMatch[2]) : null;
 
     // Es imagen de galería (-2..-12) solo si existe la imagen principal del SKU/color base.
@@ -44,13 +54,12 @@ async function processProductImages() {
       rawStems.has(galleryMatch[1])
     ) {
       const baseSku = galleryMatch[1];
-      const galleryIdx = galleryNum;
       if (!skuGroups.has(baseSku)) {
         skuGroups.set(baseSku, { mainFile: null, galleryFiles: new Map() });
       }
-      skuGroups.get(baseSku).galleryFiles.set(galleryIdx, file);
+      skuGroups.get(baseSku).galleryFiles.set(galleryNum, file);
     } else {
-      const baseSku = stem;
+      const baseSku = key;
       if (!skuGroups.has(baseSku)) {
         skuGroups.set(baseSku, { mainFile: null, galleryFiles: new Map() });
       }
@@ -64,11 +73,11 @@ async function processProductImages() {
   for (const [sku, group] of skuGroups.entries()) {
     if (!group.mainFile) continue;
 
-    const srcMainPath = path.join(sourceProductsDir, group.mainFile);
+    const srcMainPath = path.join(sourceDir, group.mainFile);
     const outMainName = `${sku}.webp`;
     const outThumbName = `${sku}-thumb.webp`;
-    const outMainPath = path.join(outputProductsDir, outMainName);
-    const outThumbPath = path.join(outputProductsDir, outThumbName);
+    const outMainPath = path.join(outputDir, outMainName);
+    const outThumbPath = path.join(outputDir, outThumbName);
 
     await sharp(srcMainPath)
       .resize(800, 800, {
@@ -100,11 +109,11 @@ async function processProductImages() {
     const sortedIndices = Array.from(group.galleryFiles.keys()).sort((a, b) => a - b);
     for (const idx of sortedIndices) {
       const gFile = group.galleryFiles.get(idx);
-      const srcGPath = path.join(sourceProductsDir, gFile);
+      const srcGPath = path.join(sourceDir, gFile);
       const gMainName = `${sku}-${idx}.webp`;
       const gThumbName = `${sku}-${idx}-thumb.webp`;
-      const gMainPath = path.join(outputProductsDir, gMainName);
-      const gThumbPath = path.join(outputProductsDir, gThumbName);
+      const gMainPath = path.join(outputDir, gMainName);
+      const gThumbPath = path.join(outputDir, gThumbName);
 
       await sharp(srcGPath)
         .resize(800, 800, {
@@ -139,12 +148,12 @@ async function processProductImages() {
     };
   }
 
-  // Limpiar archivos huérfanos en frontend/public/images/products/ que ya no estén en images-source/products/
-  const existingOutputs = fs.readdirSync(outputProductsDir);
+  // Limpiar archivos huérfanos en salida que ya no estén en origen
+  const existingOutputs = fs.readdirSync(outputDir);
   for (const file of existingOutputs) {
     if (file === '.gitkeep') continue;
     if (!expectedOutputFiles.has(file)) {
-      fs.unlinkSync(path.join(outputProductsDir, file));
+      fs.unlinkSync(path.join(outputDir, file));
     }
   }
 
@@ -161,29 +170,35 @@ const BRAND_IMAGE_SPECS = {
   about: { outName: 'about.webp', width: 1200, height: 900 },
 };
 
-async function processBrandImages() {
-  fs.mkdirSync(sourceBrandDir, { recursive: true });
-  fs.mkdirSync(outputBrandDir, { recursive: true });
+export async function processBrandImages({
+  sourceDir = defaultSourceBrandDir,
+  outputDir = defaultOutputBrandDir,
+  logger = console,
+} = {}) {
+  fs.mkdirSync(sourceDir, { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
 
-  const brandSourceFiles = fs
-    .readdirSync(sourceBrandDir)
-    .filter((f) => VALID_EXTENSIONS.has(path.extname(f).toLowerCase()));
-
-  for (const file of brandSourceFiles) {
-    const stem = path.parse(file).name.trim().toLowerCase();
-    const spec = BRAND_IMAGE_SPECS[stem];
+  for (const file of fs.readdirSync(sourceDir)) {
+    const normalized = normalizeImageFilename(file, { isBrand: true });
+    if (!normalized) continue;
+    if (normalized.hadDoubleExtension) {
+      logger.warn(
+        `[images:build] ${formatDoubleExtensionWarning(file, normalized.key)}`
+      );
+    }
+    const spec = BRAND_IMAGE_SPECS[normalized.key];
     if (!spec) continue;
-    const srcPath = path.join(sourceBrandDir, file);
+    const srcPath = path.join(sourceDir, file);
     await sharp(srcPath)
       .resize(spec.width, spec.height, { fit: 'cover' })
       .webp({ quality: 82 })
-      .toFile(path.join(outputBrandDir, spec.outName));
+      .toFile(path.join(outputDir, spec.outName));
   }
 
   const checkBrandFile = (name) =>
-    fs.existsSync(path.join(outputBrandDir, name)) ? `/images/brand/${name}` : null;
+    fs.existsSync(path.join(outputDir, name)) ? `/images/brand/${name}` : null;
 
-  const hasOg = fs.existsSync(path.join(outputBrandDir, 'og-image.png'));
+  const hasOg = fs.existsSync(path.join(outputDir, 'og-image.png'));
 
   return {
     hero: checkBrandFile('hero.webp'),
@@ -197,7 +212,7 @@ async function processBrandImages() {
   };
 }
 
-async function run() {
+export async function run({ manifestPath = defaultManifestPath } = {}) {
   const { productsManifest, processedCount, skuCount } = await processProductImages();
   const brandManifest = await processBrandImages();
 
@@ -215,7 +230,14 @@ async function run() {
   );
 }
 
-run().catch((err) => {
-  console.error('[images:build] Error:', err);
-  process.exit(1);
-});
+const isDirectExecution =
+  typeof process !== 'undefined' &&
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isDirectExecution) {
+  run().catch((err) => {
+    console.error('[images:build] Error:', err);
+    process.exit(1);
+  });
+}

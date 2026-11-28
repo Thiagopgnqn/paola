@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import client from '../../api/client';
 import ProductTable from '../../components/admin/ProductTable';
 import ProductForm from '../../components/admin/ProductForm';
@@ -25,6 +25,7 @@ import {
 } from 'react-icons/fi';
 
 const PAGE_SIZE = 20;
+const SIZE_GUIDE_DISMISS_KEY = 'paola_dismissed_size_guide_notice';
 
 const applyRounding = (val, mode) => {
   const num = Math.max(0, Number(val) || 0);
@@ -57,6 +58,22 @@ const ProductsPage = () => {
   const [duplicateTemplate, setDuplicateTemplate] = useState(null);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
+  const [sizeGuideDismissed, setSizeGuideDismissed] = useState(() => {
+    try {
+      return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(SIZE_GUIDE_DISMISS_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const handleDismissSizeGuideNotice = () => {
+    setSizeGuideDismissed(true);
+    try {
+      sessionStorage.setItem(SIZE_GUIDE_DISMISS_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   // Filters & search
   const [searchQuery, setSearchQuery] = useState('');
@@ -604,17 +621,33 @@ const ProductsPage = () => {
 
   return (
     <div className="space-y-5">
-      {hasPendingSizeGuide && (
-        <div className="p-3.5 rounded-lg bg-status-warning-bg border border-status-warning-border flex items-start gap-2.5 text-xs text-content">
-          <FiAlertTriangle className="text-status-warning shrink-0 mt-0.5" size={16} />
-          <div>
-            <p className="font-semibold">
-              Guía de talles pendiente de confirmación ({sizeGuidePlaceholder})
-            </p>
-            <p className="text-content-secondary mt-0.5">
-              Mientras figure el placeholder en <code className="font-mono">frontend/src/config/theme.js</code>, la página <code className="font-mono">/guia-de-talles</code> oculta las tablas numéricas de equivalencias y muestra solo las instrucciones para medir el pie y el botón de WhatsApp.
-            </p>
+      {hasPendingSizeGuide && !sizeGuideDismissed && (
+        <div
+          role="status"
+          className="px-3.5 py-2 rounded-[10px] bg-status-warning-bg border border-status-warning-border flex items-center justify-between gap-2 text-xs text-content"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <FiAlertTriangle className="text-status-warning shrink-0" size={14} aria-hidden="true" />
+            <span className="truncate">
+              Guía de talles pendiente de confirmación.
+            </span>
+            <Link
+              to="/admin/configuracion"
+              className="font-medium underline underline-offset-4 hover:text-brand-deep shrink-0"
+            >
+              Ver detalle
+            </Link>
           </div>
+
+          <button
+            type="button"
+            onClick={handleDismissSizeGuideNotice}
+            aria-label="Cerrar aviso de guía de talles"
+            title="Cerrar aviso"
+            className="min-w-[44px] min-h-[44px] -my-2 -mr-2 inline-flex items-center justify-center rounded-[8px] text-content-secondary hover:text-content transition-colors shrink-0"
+          >
+            <FiX size={15} />
+          </button>
         </div>
       )}
 

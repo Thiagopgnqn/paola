@@ -58,14 +58,22 @@ Con `VITE_DEMO_MODE=true` la aplicación corre íntegramente en el navegador usa
 - **WhatsApp en Demo**: si no se configura `VITE_DEMO_WHATSAPP`, usa el número ficticio marcado como TEST (`5493510000000`) para que el flujo de checkout pueda probarse de punta a punta sin errores. El mensaje generado inicia con:
   `"Hola Paola Calzados, quiero hacer este pedido:"`
 
-### Deploy del Modo Demo en Vercel
+## Deploy de la demo en Vercel
 
-1. Importar el repositorio en Vercel apuntando al proyecto con `vercel.json` en la raíz (compila `frontend` y sirve `frontend/dist`).
-2. Configurar las variables de entorno en Vercel:
-   - `VITE_DEMO_MODE=true`
-   - `VITE_DEMO_WHATSAPP=5493510000000` *(o el número real confirmado por la clienta)*
-   - `VITE_SITE_URL=https://tu-dominio.vercel.app`
-3. Ejecutar build / deploy (`npm --prefix frontend run build`).
+Para publicar la versión de demostración sin backend ni base de datos:
+
+1. Creá un proyecto nuevo en Vercel conectado al repositorio e indicá exactamente estos parámetros de build:
+   - **Root Directory**: `frontend`
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+2. Configurá las variables de entorno en Vercel:
+   - `VITE_DEMO_MODE=true` (**obligatoria**: `frontend/vite.config.js` prioriza `process.env.VITE_DEMO_MODE` sobre los archivos locales, activa el adaptador client-side y configura el modo no indexable con `<meta name="robots" content="noindex, nofollow" />`, `robots.txt` con `Disallow: /` y exclusión de `sitemap.xml`).
+   - `VITE_DEMO_WHATSAPP=5493510000000` *(opcional; número de prueba por defecto)*.
+   - `VITE_SITE_URL=https://tu-dominio.vercel.app` *(opcional)*.
+3. Desplegá (el archivo [frontend/vercel.json](frontend/vercel.json) ya incluye los rewrites SPA hacia `/index.html`).
+
+> **Importante**: `frontend/.env.local` está pensado solo para desarrollo local y **no debe subirse al repositorio** (ya figura ignorado por `.gitignore` mediante `.env.*`).
 
 ---
 
