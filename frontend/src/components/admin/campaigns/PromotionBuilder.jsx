@@ -338,7 +338,7 @@ const PromotionBuilder = ({
             <label className="block text-xs font-medium text-content-secondary mb-2">
               Tipo de Promoción
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 min-w-0">
               {PROMO_KINDS.map((kind) => {
                 const Icon = kind.icon;
                 const isSelected = currentPromo.kind === kind.id;
@@ -376,7 +376,7 @@ const PromotionBuilder = ({
           </div>
 
           {/* Parámetros dinámicos según el tipo */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 min-w-0">
             {currentPromo.kind === 'PERCENT' && (
               <div>
                 <label className="block text-xs font-medium text-content-secondary mb-1">
@@ -543,7 +543,7 @@ const PromotionBuilder = ({
             <h5 className="text-xs font-semibold text-content mb-2 flex items-center space-x-1.5">
               <span>Alcance de la Promoción (Productos Incluidos)</span>
             </h5>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
               <div>
                 <label className="block text-xs font-medium text-content-secondary mb-1">
                   Aplica a:
@@ -717,7 +717,7 @@ const PromotionBuilder = ({
                 No hay productos en catálogo que coincidan con el alcance seleccionado.
               </p>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 min-w-0">
                 {previewProducts.map(({ product, pricing, isZeroOrLow }) => (
                   <div
                     key={product.id}

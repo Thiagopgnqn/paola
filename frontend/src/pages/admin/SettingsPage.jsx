@@ -7,7 +7,12 @@ import {
   FiCheckCircle,
   FiAlertTriangle,
   FiRefreshCw,
+  FiChevronDown,
+  FiX,
 } from 'react-icons/fi';
+
+const CHECKLIST_DISMISS_KEY = 'paola_settings_checklist_dismissed_v1';
+const CHECKLIST_GROUPS = ['Datos del negocio', 'Políticas', 'Valores de ejemplo'];
 
 const DEFAULT_SETTINGS = {
   shippingCost: 4500,
@@ -38,6 +43,19 @@ const SettingsPage = () => {
   const [saving, setSaving] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [checklistExpanded, setChecklistExpanded] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+  const [checklistDismissed, setChecklistDismissed] = useState(() => {
+    try {
+      return (
+        typeof sessionStorage !== 'undefined' &&
+        sessionStorage.getItem(CHECKLIST_DISMISS_KEY) === '1'
+      );
+    } catch {
+      return false;
+    }
+  });
 
   const fetchSettings = async () => {
     setLoading(true);
@@ -166,6 +184,24 @@ const SettingsPage = () => {
     [settings]
   );
 
+  const groupedChecklist = useMemo(() => {
+    return CHECKLIST_GROUPS.map((groupName) => ({
+      name: groupName,
+      items: pendingPlaceholders.filter(
+        (item) => (item.group || 'Datos del negocio') === groupName
+      ),
+    })).filter((g) => g.items.length > 0);
+  }, [pendingPlaceholders]);
+
+  const handleDismissChecklist = () => {
+    setChecklistDismissed(true);
+    try {
+      sessionStorage?.setItem(CHECKLIST_DISMISS_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
   if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[360px]">
@@ -218,44 +254,79 @@ const SettingsPage = () => {
         </div>
       )}
 
-      {pendingPlaceholders.length > 0 && (
+      {pendingPlaceholders.length > 0 && !checklistDismissed && (
         <section
           aria-labelledby="pending-placeholders-heading"
-          className="p-5 rounded-[12px] bg-status-warning-bg border border-status-warning-border space-y-3"
+          className="p-4 sm:p-5 rounded-[12px] bg-status-warning-bg border border-status-warning-border space-y-3"
         >
-          <div className="flex items-start gap-2.5">
-            <FiAlertTriangle className="w-5 h-5 text-status-warning shrink-0 mt-0.5" />
-            <div>
-              <h2
-                id="pending-placeholders-heading"
-                className="text-base font-semibold text-content"
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-start gap-2.5 min-w-0">
+              <FiAlertTriangle className="w-5 h-5 text-status-warning shrink-0 mt-0.5" />
+              <div className="min-w-0">
+                <h2
+                  id="pending-placeholders-heading"
+                  className="text-base font-semibold text-content"
+                >
+                  Datos pendientes de completar ({pendingPlaceholders.length})
+                </h2>
+                <p className="text-xs text-content-secondary mt-0.5">
+                  {pendingPlaceholders.length} datos por confirmar antes de publicar la tienda.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setChecklistExpanded((prev) => !prev)}
+                aria-expanded={checklistExpanded}
+                className="min-h-[44px] px-3 rounded-[8px] bg-surface border border-border-strong text-xs font-medium text-content inline-flex items-center gap-1.5 hover:border-content transition-colors"
               >
-                Datos pendientes de completar ({pendingPlaceholders.length})
-              </h2>
-              <p className="text-xs text-content-secondary mt-0.5">
-                Los textos entre corchetes se ocultan en la tienda pública hasta que los confirmes con Paola.
-              </p>
+                <span>{checklistExpanded ? 'Ocultar' : 'Ver detalle'}</span>
+                <FiChevronDown
+                  size={14}
+                  aria-hidden="true"
+                  className={`transition-transform ${checklistExpanded ? 'rotate-180' : ''}`}
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={handleDismissChecklist}
+                aria-label="Cerrar recordatorio por esta sesión"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-[8px] text-content-secondary hover:text-content hover:bg-surface/60 transition-colors"
+              >
+                <FiX size={16} aria-hidden="true" />
+              </button>
             </div>
           </div>
 
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-1">
-            {pendingPlaceholders.map((item) => (
-              <li
-                key={item.token}
-                className="flex items-start justify-between gap-2 bg-surface border border-status-warning-border/60 rounded-[10px] px-3 py-2 text-xs"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-content">{item.label}</p>
-                  <p className="font-mono text-[11px] text-content-secondary truncate">
-                    {item.token}
-                  </p>
+          {checklistExpanded && (
+            <div className="space-y-4 pt-1">
+              {groupedChecklist.map((group) => (
+                <div key={group.name} className="space-y-2">
+                  <h3 className="text-xs font-semibold text-content-secondary">
+                    {group.name}
+                  </h3>
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {group.items.map((item) => (
+                      <li
+                        key={item.token}
+                        className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 bg-surface border border-status-warning-border/60 rounded-[10px] px-3 py-2 text-xs min-w-0"
+                      >
+                        <span className="font-medium text-content min-w-0">
+                          {item.label}
+                        </span>
+                        <span className="text-[11px] text-content-secondary shrink-0">
+                          {item.ownerNote || 'Lo definimos juntos'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <span className="text-[11px] text-content-secondary shrink-0">
-                  {item.source}
-                </span>
-              </li>
-            ))}
-          </ul>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

@@ -142,23 +142,24 @@ export default function CampaignShareModal({ campaign, isOpen, onClose }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#141014]/50 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-[#141014]/50 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="bg-surface border border-border rounded-2xl max-w-3xl w-full p-6 shadow-overlay my-8 relative text-content"
+        style={{ width: 'min(calc(100vw - 24px), 768px)', maxHeight: 'calc(100dvh - 24px)' }}
+        className="bg-surface border border-border rounded-2xl p-4 sm:p-6 shadow-overlay relative text-content overflow-y-auto overflow-x-clip"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between pb-4 border-b border-border">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-surface-elevated text-brand-deep flex items-center justify-center border border-border">
+        <div className="flex items-start justify-between gap-2 pb-4 border-b border-border min-w-0">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-xl bg-surface-elevated text-brand-deep flex items-center justify-center border border-border shrink-0">
               <FiShare2 className="w-5 h-5" />
             </div>
-            <div>
-              <h3 className="text-xl font-bold text-content flex items-center gap-2">
+            <div className="min-w-0">
+              <h3 className="text-lg sm:text-xl font-bold text-content flex items-center gap-2">
                 Compartir Campaña y Códigos QR
               </h3>
-              <p className="text-xs text-content-secondary">
+              <p className="text-xs text-content-secondary" style={{ overflowWrap: 'anywhere' }}>
                 Campaña:{' '}
                 <span className="font-semibold text-brand-deep">{campaign.name}</span>{' '}
                 <span className="text-content-secondary font-mono">({campaign.slug})</span>
@@ -166,8 +167,9 @@ export default function CampaignShareModal({ campaign, isOpen, onClose }) {
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 text-content-secondary hover:text-brand-deep rounded-lg hover:bg-surface-elevated transition"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-content-secondary hover:text-brand-deep rounded-lg hover:bg-surface-elevated transition shrink-0"
             aria-label="Cerrar"
           >
             <FiX className="w-5 h-5" />

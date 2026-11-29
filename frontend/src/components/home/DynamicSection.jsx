@@ -275,6 +275,12 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
     'Venta por mayor y por menor desde Formosa, Argentina.';
 
   const campaignChipLabel = activeCampaign?.name || 'Nueva temporada';
+  const mobileHeroChipLabel =
+    headline &&
+    campaignChipLabel &&
+    headline.trim().toLowerCase().startsWith(campaignChipLabel.trim().toLowerCase())
+      ? themeConfig.store?.wholesale?.shortText || 'Mayorista desde 6 pares'
+      : campaignChipLabel;
   const primaryLabel = config.ctaText || (activeCampaign ? 'Ver ofertas' : 'Ver novedades');
   const primaryLink =
     config.ctaLink || (activeCampaign ? '/ofertas' : '/catalogo?sort=newest');
@@ -321,7 +327,7 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
 
             <div className="absolute inset-x-0 bottom-0 z-10 p-5 flex flex-col items-start gap-2">
               <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-content/75 backdrop-blur-[2px] text-[11px] font-medium text-white tracking-wide">
-                {campaignChipLabel}
+                {mobileHeroChipLabel}
               </span>
 
               <h1 className="text-[28px] min-[390px]:text-[32px] font-semibold text-white leading-[1.12] line-clamp-2">
@@ -348,7 +354,7 @@ const HeroSection = ({ config = {}, activeCampaign = null }) => {
         >
           <div
             className="flex items-center gap-2 overflow-x-auto snap-x snap-mandatory px-4 no-scrollbar"
-            style={{ overscrollBehaviorX: 'contain' }}
+            style={{ overscrollBehaviorX: 'contain', scrollPaddingInline: '16px' }}
           >
             {themeConfig.navigation.map((item) => (
               <Link

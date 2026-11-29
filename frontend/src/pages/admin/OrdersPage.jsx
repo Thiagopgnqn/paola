@@ -724,8 +724,8 @@ const OrdersPage = () => {
             </div>
 
             {/* Customer & Delivery Info */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-canvas p-3.5 rounded-md border border-border">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
+              <div className="bg-canvas p-3.5 rounded-md border border-border min-w-0">
                 <h4 className="text-[10px] uppercase font-semibold text-brand-deep tracking-wider mb-1.5">
                   Datos del Cliente
                 </h4>
@@ -986,16 +986,16 @@ const OrdersPage = () => {
       <Modal
         isOpen={isManualModalOpen}
         onClose={() => setIsManualModalOpen(false)}
-        title="Registrar Venta Manual (Instagram / WhatsApp)"
+        title="Registrar venta manual (Instagram / WhatsApp)"
       >
-        <form onSubmit={handleCreateManualOrder} className="space-y-4">
+        <form onSubmit={handleCreateManualOrder} className="space-y-4 min-w-0">
           <p className="text-xs text-content-secondary">
             Cargá una venta cerrada por Instagram o WhatsApp para descontar stock automáticamente y
             dejarla registrada en las métricas.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+            <div className="min-w-0">
               <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                 Nombre del Cliente *
               </label>
@@ -1005,11 +1005,11 @@ const OrdersPage = () => {
                 value={manualCustomerName}
                 onChange={(e) => setManualCustomerName(e.target.value)}
                 placeholder="Ej: Sofía G."
-                className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+                className="w-full min-w-0 min-h-[44px] px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                 Teléfono / WhatsApp *
               </label>
@@ -1019,32 +1019,32 @@ const OrdersPage = () => {
                 value={manualCustomerPhone}
                 onChange={(e) => setManualCustomerPhone(e.target.value)}
                 placeholder="Ej: 370 496-8908"
-                className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+                className="w-full min-w-0 min-h-[44px] px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
               />
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                 Modalidad de Entrega
               </label>
               <select
                 value={manualDeliveryMethod}
                 onChange={(e) => setManualDeliveryMethod(e.target.value)}
-                className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+                className="w-full min-w-0 min-h-[44px] px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
               >
                 <option value="SHIPPING">Envío a domicilio</option>
                 <option value="PICKUP">Retiro acordado</option>
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                 Estado inicial
               </label>
               <select
                 value={manualStatus}
                 onChange={(e) => setManualStatus(e.target.value)}
-                className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+                className="w-full min-w-0 min-h-[44px] px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
               >
                 <option value="CONFIRMED">Confirmado (Pagado)</option>
                 <option value="DELIVERED">Entregado</option>
@@ -1053,7 +1053,7 @@ const OrdersPage = () => {
             </div>
 
             {manualDeliveryMethod === 'SHIPPING' && (
-              <div className="sm:col-span-2">
+              <div className="md:col-span-2 min-w-0">
                 <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                   Dirección / Localidad
                 </label>
@@ -1062,20 +1062,20 @@ const OrdersPage = () => {
                   value={manualAddress}
                   onChange={(e) => setManualAddress(e.target.value)}
                   placeholder="Ej: Av. 25 de Mayo 450, Formosa"
-                  className="w-full px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
+                  className="w-full min-w-0 min-h-[44px] px-3 py-2 bg-canvas border border-brand-border/30 rounded-md text-xs text-content focus:outline-none focus:border-mauve"
                 />
               </div>
             )}
           </div>
 
           {/* Add Products to Manual Order */}
-          <div className="p-3.5 rounded-md bg-canvas border border-border space-y-3">
+          <div className="p-3.5 rounded-md bg-canvas border border-border space-y-3 min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-brand-deep block">
               Agregar Productos a la Orden
             </span>
 
-            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end">
-              <div className="sm:col-span-6">
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end min-w-0">
+              <div className="md:col-span-6 min-w-0">
                 <label className="block text-[10px] text-content-muted mb-1">Producto</label>
                 <select
                   value={selectedProductId}
@@ -1083,7 +1083,7 @@ const OrdersPage = () => {
                     setSelectedProductId(e.target.value);
                     setSelectedVariantId('');
                   }}
-                  className="w-full px-2.5 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content"
+                  className="w-full min-w-0 min-h-[44px] px-2.5 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content"
                 >
                   <option value="">Seleccionar producto...</option>
                   {products.map((p) => (
@@ -1095,7 +1095,7 @@ const OrdersPage = () => {
                 </select>
               </div>
 
-              <div className="sm:col-span-3">
+              <div className="md:col-span-3 min-w-0">
                 <label className="block text-[10px] text-content-muted mb-1">Variante</label>
                 <select
                   value={selectedVariantId}
@@ -1105,7 +1105,7 @@ const OrdersPage = () => {
                     !Array.isArray(currentManualProduct.variants) ||
                     currentManualProduct.variants.length === 0
                   }
-                  className="w-full px-2.5 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content disabled:opacity-40"
+                  className="w-full min-w-0 min-h-[44px] px-2.5 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content disabled:opacity-40"
                 >
                   <option value="">
                     {currentManualProduct?.variants?.length
@@ -1120,22 +1120,22 @@ const OrdersPage = () => {
                 </select>
               </div>
 
-              <div className="sm:col-span-3 flex gap-1.5">
-                <div className="w-16">
+              <div className="md:col-span-3 flex gap-1.5 min-w-0">
+                <div className="w-16 shrink-0">
                   <label className="block text-[10px] text-content-muted mb-1">Cant.</label>
                   <input
                     type="number"
                     min="1"
                     value={selectedQty}
                     onChange={(e) => setSelectedQty(e.target.value)}
-                    className="w-full px-2 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content text-center"
+                    className="w-full min-h-[44px] px-2 py-2 bg-surface border border-brand-border/30 rounded text-xs text-content text-center"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleAddManualItem}
                   disabled={!selectedProductId}
-                  className="flex-1 py-2 px-2.5 bg-brand hover:bg-brand-deep disabled:opacity-40 text-white rounded text-xs font-semibold transition-colors"
+                  className="flex-1 min-w-0 min-h-[44px] py-2 px-2.5 bg-brand hover:bg-brand-deep disabled:opacity-40 text-white rounded text-xs font-semibold transition-colors"
                 >
                   + Agregar
                 </button>
@@ -1181,7 +1181,7 @@ const OrdersPage = () => {
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-brand-border/20">
+          <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-brand-border/20">
             <Button
               type="button"
               variant="outline"

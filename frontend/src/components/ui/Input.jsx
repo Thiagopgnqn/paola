@@ -21,7 +21,7 @@ const Input = forwardRef(
     const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
 
     return (
-      <div className="w-full">
+      <div className="w-full min-w-0 max-w-full">
         {label && (
           <label
             htmlFor={inputId}
@@ -40,7 +40,7 @@ const Input = forwardRef(
             {hint}
           </p>
         )}
-        <div className="relative">
+        <div className="relative min-w-0 max-w-full">
           {Icon && (
             <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-content-secondary">
               <Icon className="h-4 w-4" aria-hidden="true" />
@@ -51,7 +51,7 @@ const Input = forwardRef(
             id={inputId}
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={describedBy}
-            className={`block w-full min-h-[44px] rounded-[10px] bg-surface border text-content placeholder:text-content-secondary/65 text-sm py-2 px-3 transition-colors focus:outline-none focus:ring-2 ${
+            className={`block w-full min-w-0 max-w-full min-h-[44px] rounded-[10px] bg-surface border text-content placeholder:text-content-secondary/65 text-sm py-2 px-3 transition-colors focus:outline-none focus:ring-2 ${
               Icon ? 'pl-9' : 'pl-3'
             } ${
               error

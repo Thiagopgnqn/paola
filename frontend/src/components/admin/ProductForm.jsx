@@ -1,10 +1,11 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Button from '../ui/Button';
 import ProductPhotosSection from './ProductPhotosSection';
 import client from '../../api/client';
 import { normalizeColorImagesMap } from '../../utils/productImages';
+import { saveProductDraft } from '../../utils/productDraft';
 import {
   getColorSwatchBackground,
   isLightSwatch,
@@ -134,6 +135,9 @@ const ProductForm = ({
   onSubmit,
   loading,
   submitError = '',
+  recoveredDraft = null,
+  recoveredFromReload = false,
+  onDiscardDraft,
 }) => {
   const [categories, setCategories] = useState(() =>
     flattenCategoriesList(propCategories)
@@ -169,6 +173,8 @@ const ProductForm = ({
   // Estado de fotos (asociadas a color o al modelo general)
   const [selectedImageTarget, setSelectedImageTarget] = useState('Negro');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [photoDialogsHost, setPhotoDialogsHost] = useState(null);
+  const appliedRecoveryKeyRef = useRef(null);
 
   useEffect(() => {
     client
@@ -195,6 +201,36 @@ const ProductForm = ({
   }, [propCategories]);
 
   useEffect(() => {
+    if (recoveredDraft?.formData) {
+      const recoverySig = String(recoveredDraft.updatedAt || 'recovered');
+      if (appliedRecoveryKeyRef.current !== recoverySig) {
+        appliedRecoveryKeyRef.current = recoverySig;
+        setFormData((prev) => ({
+          ...prev,
+          ...recoveredDraft.formData,
+          colorImages: normalizeColorImagesMap(recoveredDraft.formData.colorImages),
+          variants: Array.isArray(recoveredDraft.formData.variants)
+            ? recoveredDraft.formData.variants
+            : [],
+        }));
+        if (Array.isArray(recoveredDraft.genColors) && recoveredDraft.genColors.length > 0) {
+          setGenColors(recoveredDraft.genColors);
+        }
+        if (typeof recoveredDraft.genSizesSpec === 'string') {
+          setGenSizesSpec(recoveredDraft.genSizesSpec);
+        }
+        if (Array.isArray(recoveredDraft.selectedTagIds)) {
+          setSelectedTagIds(recoveredDraft.selectedTagIds);
+        }
+        if (recoveredDraft.selectedImageTarget) {
+          setSelectedImageTarget(recoveredDraft.selectedImageTarget);
+        }
+        return;
+      }
+      return;
+    }
+    appliedRecoveryKeyRef.current = null;
+
     if (initialData) {
       const { parentCategoryId, subcategoryId } = resolveCategoryIds(
         initialData,
@@ -279,7 +315,7 @@ const ProductForm = ({
       setSelectedImageTarget('Negro');
       setSelectedTagIds([]);
     }
-  }, [initialData]);
+  }, [initialData, recoveredDraft]);
 
   const toggleTag = (tagId) => {
     setSelectedTagIds((prev) =>
@@ -629,9 +665,67 @@ const ProductForm = ({
     }));
   };
 
+  const flushDraft = useCallback(() => {
+    return saveProductDraft({
+      productId: initialData?.id || initialData?._id || null,
+      formData,
+      genColors,
+      genSizesSpec,
+      selectedTagIds,
+      selectedImageTarget,
+    });
+  }, [initialData, formData, genColors, genSizesSpec, selectedTagIds, selectedImageTarget]);
+
+  useEffect(() => {
+    const hasMeaningfulContent = Boolean(
+      initialData ||
+        recoveredDraft ||
+        formData.name ||
+        formData.sku ||
+        formData.price !== '' ||
+        formData.wholesalePrice !== '' ||
+        formData.imageUrl ||
+        Object.keys(formData.colorImages || {}).length > 0 ||
+        formData.variants.length > 0
+    );
+    if (!hasMeaningfulContent) return undefined;
+
+    const timer = setTimeout(() => {
+      flushDraft();
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [initialData, recoveredDraft, formData, genColors, genSizesSpec, selectedTagIds, selectedImageTarget, flushDraft]);
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 max-h-[78vh] overflow-y-auto px-1 pr-2">
-      {/* Sección Fotos arriba del formulario (cámara nativa, galería 4:5 y asociación por color) */}
+    <>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-4 min-w-0 max-w-full"
+      style={{ overflowWrap: 'anywhere' }}
+    >
+      {recoveredFromReload && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3 rounded-[10px] border border-brand/30 bg-tint text-xs text-content space-y-2"
+        >
+          <p className="font-medium">
+            La página se recargó mientras sacabas la foto (probablemente por poca memoria del teléfono). Recuperamos tu borrador; podés sacar la foto de nuevo con la cámara de la página.
+          </p>
+          {typeof onDiscardDraft === 'function' && (
+            <button
+              type="button"
+              onClick={onDiscardDraft}
+              className="min-h-[44px] px-3 rounded-[8px] border border-border-strong bg-surface hover:bg-surface-hover text-xs font-medium text-content transition-colors"
+            >
+              Descartar borrador
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Sección Fotos arriba del formulario (cámara en página/nativa, galería 4:5 y asociación por color) */}
       <ProductPhotosSection
         sku={formData.sku}
         imageUrl={formData.imageUrl}
@@ -642,9 +736,11 @@ const ProductForm = ({
         onSelectTarget={setSelectedImageTarget}
         onChangeImages={handleImagesChange}
         onUploadStateChange={setUploadingImage}
+        onBeforeNativePick={flushDraft}
+        photoDialogsHost={photoDialogsHost}
       />
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-        <div className="sm:col-span-2">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 min-w-0">
+        <div className="md:col-span-2 min-w-0">
           <Input
             label="Nombre del Calzado *"
             name="name"
@@ -654,16 +750,18 @@ const ProductForm = ({
             placeholder="Ej: Sandalia Faja Baja"
           />
         </div>
-        <Input
-          label="SKU Base *"
-          name="sku"
-          value={formData.sku}
-          onChange={handleChange}
-          placeholder="Ej: MUJ01"
-        />
+        <div className="min-w-0">
+          <Input
+            label="SKU Base *"
+            name="sku"
+            value={formData.sku}
+            onChange={handleChange}
+            placeholder="Ej: MUJ01"
+          />
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-w-0">
         <Select
           label="Categoría (Público) *"
           name="parentCategoryId"
@@ -682,7 +780,7 @@ const ProductForm = ({
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-w-0">
         <Input
           label="Línea / Colección (Opcional)"
           name="brand"
@@ -735,7 +833,7 @@ const ProductForm = ({
       )}
 
       {/* Precios Minorista / Mayorista / Transferencia + Stock Derivado */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 min-w-0">
         <Input
           label="Precio Minorista ($) *"
           type="number"
@@ -796,11 +894,11 @@ const ProductForm = ({
       </label>
 
       {/* Generador + Grilla Color x Talle */}
-      <div className="p-4 rounded-xl border border-border bg-canvas space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-content flex items-center gap-1.5">
-              <FiGrid className="text-brand-deep" />
+      <div className="p-3 sm:p-4 rounded-xl border border-border bg-canvas space-y-4 min-w-0 max-w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
+          <div className="min-w-0 flex-1">
+            <h4 className="font-display font-bold text-xs uppercase tracking-wider text-content flex items-center gap-1.5 min-w-0">
+              <FiGrid className="text-brand-deep shrink-0" />
               <span>Variantes Color × Talle ({formData.variants.length})</span>
             </h4>
             <p className="text-[11px] text-content-secondary">
@@ -811,7 +909,7 @@ const ProductForm = ({
             <button
               type="button"
               onClick={handleSyncPriceToAllVariants}
-              className="text-[11px] px-2.5 py-1.5 rounded bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors font-medium"
+              className="min-h-[44px] text-[11px] px-2.5 py-1.5 rounded bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors font-medium shrink-0"
             >
               Igualar precios en todas
             </button>
@@ -819,16 +917,16 @@ const ProductForm = ({
         </div>
 
         {/* Generador de curva Color x Talle */}
-        <div className="p-3.5 rounded-lg bg-surface border border-border space-y-3">
+        <div className="p-3 sm:p-3.5 rounded-lg bg-surface border border-border space-y-3 min-w-0 max-w-full">
           <p className="text-[11px] font-bold uppercase tracking-wider text-brand-deep">
             Generador rápido Color × Talle
           </p>
 
-          <div>
+          <div className="min-w-0">
             <span className="block text-[11px] font-semibold text-content-secondary mb-1.5">
               1. Elegí uno o varios colores:
             </span>
-            <div className="flex flex-wrap gap-1.5 mb-2">
+            <div className="flex flex-wrap gap-1.5 mb-2 min-w-0 max-w-full">
               {COMMON_COLORS.map((colorName) => {
                 const selected = genColors.some(
                   (c) => c.toLowerCase() === colorName.toLowerCase()
@@ -838,7 +936,7 @@ const ProductForm = ({
                     key={colorName}
                     type="button"
                     onClick={() => toggleGeneratorColor(colorName)}
-                    className={`min-h-[34px] px-2.5 py-1 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 ${
+                    className={`min-h-[44px] px-2.5 py-1 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 max-w-full ${
                       selected
                         ? 'bg-brand text-white border-brand-deep font-semibold'
                         : 'bg-canvas text-content-secondary border-border-strong hover:border-brand'
@@ -858,7 +956,7 @@ const ProductForm = ({
               })}
             </div>
 
-            <div className="flex items-center gap-2 max-w-sm">
+            <div className="flex flex-col min-[480px]:flex-row items-stretch min-[480px]:items-center gap-2 w-full max-w-sm min-w-0">
               <input
                 type="text"
                 value={customColorInput}
@@ -870,31 +968,31 @@ const ProductForm = ({
                   }
                 }}
                 placeholder="Otro color (ej: Animal Print, Suela...)"
-                className="flex-1 text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-1.5 text-content"
+                className="flex-1 min-w-0 w-full min-h-[44px] text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-1.5 text-content"
               />
               <button
                 type="button"
                 onClick={handleAddCustomColor}
-                className="px-2.5 py-1.5 text-xs font-semibold rounded-md bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors"
+                className="min-h-[44px] px-3 py-1.5 text-xs font-semibold rounded-md bg-surface-elevated hover:bg-brand text-content hover:text-white border border-border-strong transition-colors shrink-0"
               >
                 Agregar color
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-            <div className="sm:col-span-2">
-              <div className="flex flex-wrap items-center justify-between gap-1 mb-1">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end min-w-0">
+            <div className="md:col-span-2 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-1 mb-1 min-w-0">
                 <label className="text-[11px] font-semibold text-content-secondary">
                   2. Talles (rango o lista):
                 </label>
-                <div className="flex flex-wrap gap-1">
+                <div className="flex flex-wrap gap-1 min-w-0">
                   {SIZE_PRESETS.map((preset) => (
                     <button
                       key={preset.spec}
                       type="button"
                       onClick={() => setGenSizesSpec(preset.spec)}
-                      className="text-[10px] px-2 py-0.5 rounded bg-surface-elevated hover:bg-brand hover:text-white text-content-secondary border border-border transition-colors"
+                      className="text-[10px] min-h-[32px] px-2 py-0.5 rounded bg-surface-elevated hover:bg-brand hover:text-white text-content-secondary border border-border transition-colors"
                     >
                       {preset.label}
                     </button>
@@ -906,12 +1004,12 @@ const ProductForm = ({
                 value={genSizesSpec}
                 onChange={(e) => setGenSizesSpec(e.target.value)}
                 placeholder="Ej: 35-40 o 35,36,38"
-                className="w-full text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content font-mono"
+                className="w-full min-w-0 max-w-full min-h-[44px] text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content font-mono"
               />
             </div>
 
-            <div className="flex items-end gap-2">
-              <div className="w-24">
+            <div className="flex flex-col min-[480px]:flex-row min-[480px]:items-end gap-2 min-w-0 w-full">
+              <div className="w-full min-[480px]:w-24 min-w-0">
                 <label className="block text-[11px] font-semibold text-content-secondary mb-1">
                   Pares c/u
                 </label>
@@ -920,7 +1018,7 @@ const ProductForm = ({
                   min="0"
                   value={genInitialStock}
                   onChange={(e) => setGenInitialStock(e.target.value)}
-                  className="w-full text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content"
+                  className="w-full min-w-0 min-h-[44px] text-xs rounded-md border border-border-strong bg-canvas px-2.5 py-2 text-content"
                 />
               </div>
               <Button
@@ -928,10 +1026,10 @@ const ProductForm = ({
                 variant="primary"
                 size="sm"
                 onClick={handleGenerateVariants}
-                className="flex-1 whitespace-nowrap min-h-[36px]"
+                className="w-full min-[480px]:flex-1 min-h-[44px]"
               >
-                <FiPlus className="mr-1" />
-                Generar variantes
+                <FiPlus className="mr-1 shrink-0" />
+                <span>Generar variantes</span>
               </Button>
             </div>
           </div>
@@ -939,12 +1037,12 @@ const ProductForm = ({
 
         {/* Grilla editable Color x Talle */}
         {gridModel.colors.length > 0 && gridModel.sizes.length > 0 ? (
-          <div className="space-y-2">
+          <div className="space-y-2 min-w-0 max-w-full">
             <div
               tabIndex={0}
               role="region"
               aria-label="Grilla editable de stock por color y talle"
-              className="overflow-x-auto bg-surface border border-border rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              className="w-full max-w-full min-w-0 overflow-x-auto bg-surface border border-border rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               <table className="min-w-full border-collapse text-xs">
                 <thead className="bg-surface-elevated">
@@ -1064,13 +1162,13 @@ const ProductForm = ({
             </button>
 
             {showDetailedVariants && (
-              <div className="space-y-2 max-h-64 overflow-y-auto pr-1 pt-1">
+              <div className="space-y-2 pt-1 min-w-0">
                 {formData.variants.map((v, idx) => (
                   <div
                     key={v.id || `${v.color}-${v.size}-${idx}`}
-                    className="grid grid-cols-2 sm:grid-cols-6 gap-2 items-center p-2 rounded border border-border bg-surface text-xs"
+                    className="grid grid-cols-1 md:grid-cols-6 gap-2 items-center p-2 rounded border border-border bg-surface text-xs min-w-0"
                   >
-                    <div className="font-semibold text-content truncate">
+                    <div className="font-semibold text-content truncate min-w-0">
                       {v.color} · {v.size}
                     </div>
                     <input
@@ -1078,7 +1176,7 @@ const ProductForm = ({
                       value={v.sku}
                       onChange={(e) => handleVariantChange(idx, 'sku', e.target.value)}
                       placeholder="SKU variante"
-                      className="rounded border border-border-strong bg-canvas px-2 py-1 font-mono text-[11px]"
+                      className="w-full min-w-0 min-h-[40px] rounded border border-border-strong bg-canvas px-2 py-1 font-mono text-[11px]"
                     />
                     <input
                       type="number"
@@ -1086,7 +1184,7 @@ const ProductForm = ({
                       value={v.price}
                       onChange={(e) => handleVariantChange(idx, 'price', e.target.value)}
                       placeholder="Minorista $"
-                      className="rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
+                      className="w-full min-w-0 min-h-[40px] rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
                     />
                     <input
                       type="number"
@@ -1096,12 +1194,12 @@ const ProductForm = ({
                         handleVariantChange(idx, 'wholesalePrice', e.target.value)
                       }
                       placeholder="Mayorista $"
-                      className="rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
+                      className="w-full min-w-0 min-h-[40px] rounded border border-border-strong bg-canvas px-2 py-1 text-[11px]"
                     />
                     <button
                       type="button"
                       onClick={() => handleToggleCellActive(idx)}
-                      className={`px-2 py-1 rounded text-[11px] font-semibold border ${
+                      className={`min-h-[40px] px-2 py-1 rounded text-[11px] font-semibold border ${
                         v.active !== false
                           ? 'bg-status-success-bg text-status-success border-status-success-border'
                           : 'bg-surface-elevated text-content-secondary border-border'
@@ -1112,7 +1210,7 @@ const ProductForm = ({
                     <button
                       type="button"
                       onClick={() => removeVariantRow(idx)}
-                      className="text-status-error hover:underline text-[11px] text-right"
+                      className="min-h-[40px] text-status-error hover:underline text-[11px] text-left md:text-right"
                     >
                       Quitar
                     </button>
@@ -1152,8 +1250,11 @@ const ProductForm = ({
         </div>
       )}
 
-      <div className="sticky bottom-0 z-10 bg-surface/95 backdrop-blur-md border-t border-border pt-3 pb-1 -mx-1 px-1 flex items-center justify-between gap-3">
-        <span className="text-xs text-content-secondary">
+      <div
+        className="sticky bottom-0 z-10 bg-surface/95 backdrop-blur-md border-t border-border pt-3 -mx-4 sm:-mx-6 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2.5 min-w-0"
+        style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+      >
+        <span className="text-xs text-content-secondary min-w-0 flex-1">
           Revisá talle y color antes de guardar
         </span>
         <Button
@@ -1161,7 +1262,7 @@ const ProductForm = ({
           variant="primary"
           loading={loading || uploadingImage}
           disabled={uploadingImage}
-          className="px-6 min-h-[44px]"
+          className="px-6 min-h-[44px] shrink-0 w-full min-[420px]:w-auto"
         >
           {initialData && (initialData.id || initialData._id)
             ? 'Guardar'
@@ -1169,6 +1270,8 @@ const ProductForm = ({
         </Button>
       </div>
     </form>
+    <div ref={setPhotoDialogsHost} className="contents" />
+    </>
   );
 };
 

@@ -35,7 +35,7 @@ export function extractPlaceholderTokens(value) {
 export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) {
   const seenTokens = new Map();
 
-  const register = (rawText, label, source) => {
+  const register = (rawText, label, source, group = 'Datos del negocio', ownerNote = 'Lo definimos juntos') => {
     const tokens = extractPlaceholderTokens(rawText);
     for (const token of tokens) {
       if (!seenTokens.has(token)) {
@@ -43,37 +43,39 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
           token,
           label,
           source,
+          group,
+          ownerNote,
           currentValue: String(rawText || ''),
         });
       }
     }
   };
 
-  register(themeConfig?.policies?.shippingCostsAndTimes, 'Costos y plazos de envío', 'frontend/src/config/theme.js');
-  register(themeConfig?.contact?.hours, 'Horarios de atención', 'frontend/src/config/theme.js');
-  register(themeConfig?.contact?.email, 'Correo electrónico oficial', 'frontend/src/config/theme.js');
-  register(themeConfig?.contact?.legalEntity, 'Razón social y CUIT', 'frontend/src/config/theme.js');
-  register(themeConfig?.policies?.exchangeWindow, 'Plazo para cambios', 'frontend/src/config/theme.js');
-  register(themeConfig?.policies?.exchangeConditions, 'Condiciones de cambio por talle o falla', 'frontend/src/config/theme.js');
-  register(themeConfig?.sizeGuide?.placeholderNotice, 'Medidas oficiales en cm para /guia-de-talles', 'frontend/src/config/theme.js');
-  register(themeConfig?.legal?.regretButtonNotice, 'Texto y canal del Botón de arrepentimiento', 'frontend/src/config/theme.js');
+  register(themeConfig?.policies?.shippingCostsAndTimes, 'Costos y plazos de envío', 'frontend/src/config/theme.js', 'Políticas', 'Lo definimos juntos');
+  register(themeConfig?.contact?.hours, 'Horarios de atención', 'frontend/src/config/theme.js', 'Datos del negocio', 'Lo definimos juntos');
+  register(themeConfig?.contact?.email, 'Correo electrónico oficial', 'frontend/src/config/theme.js', 'Datos del negocio', 'Lo definimos juntos');
+  register(themeConfig?.contact?.legalEntity, 'Razón social y CUIT', 'frontend/src/config/theme.js', 'Datos del negocio', 'Lo definimos juntos');
+  register(themeConfig?.policies?.exchangeWindow, 'Plazo para cambios', 'frontend/src/config/theme.js', 'Políticas', 'Lo definimos juntos');
+  register(themeConfig?.policies?.exchangeConditions, 'Condiciones de cambio por talle o falla', 'frontend/src/config/theme.js', 'Políticas', 'Lo definimos juntos');
+  register(themeConfig?.sizeGuide?.placeholderNotice, 'Medidas oficiales en cm para la guía de talles', 'frontend/src/config/theme.js', 'Políticas', 'Lo definimos juntos');
+  register(themeConfig?.legal?.regretButtonNotice, 'Texto y canal del Botón de arrepentimiento', 'frontend/src/config/theme.js', 'Políticas', 'Lo definimos juntos');
 
   if (themeConfig?.pendingCopy && typeof themeConfig.pendingCopy === 'object') {
     for (const entry of Object.values(themeConfig.pendingCopy)) {
       if (entry && entry.value) {
-        register(entry.value, entry.label || 'Texto pendiente', 'frontend/src/config/theme.js (pendingCopy)');
+        register(entry.value, entry.label || 'Texto pendiente', 'frontend/src/config/theme.js (pendingCopy)', 'Datos del negocio', 'Lo definimos juntos');
       }
     }
   }
 
   if (settings && typeof settings === 'object') {
-    register(settings.shippingNoticeText, 'Aviso de envíos (Configuración Tienda)', 'Admin › Configuración');
-    register(settings.generalTermsText, 'Condiciones generales (Configuración Tienda)', 'Admin › Configuración');
-    register(settings.bankTransferInstructions, 'Instrucciones de transferencia', 'Admin › Configuración');
+    register(settings.shippingNoticeText, 'Aviso de envíos en tienda', 'Admin › Configuración', 'Políticas', 'Lo definimos juntos');
+    register(settings.generalTermsText, 'Condiciones generales', 'Admin › Configuración', 'Políticas', 'Lo definimos juntos');
+    register(settings.bankTransferInstructions, 'Instrucciones de transferencia', 'Admin › Configuración', 'Políticas', 'Lo definimos juntos');
   }
 
   // Confirmaciones operativas cargadas desde WhatsApp de la tienda
-  const storeSource = themeConfig?.store?.sourceNote || 'Fuente: WhatsApp de la tienda — confirmar con Paola';
+  const storeSource = themeConfig?.store?.sourceNote || 'Confirmar con Paola';
   const isWholesaleConfirmed =
     settings && typeof settings === 'object' && settings.wholesale?.confirmed !== undefined
       ? Boolean(settings.wholesale.confirmed)
@@ -84,6 +86,8 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
       token: 'Confirmar con Paola · WhatsApp pedidos',
       label: 'Línea de WhatsApp que recibe los pedidos',
       source: storeSource,
+      group: 'Datos del negocio',
+      ownerNote: 'Confirmar con Paola',
       currentValue: themeConfig?.store?.whatsappLines?.[themeConfig?.store?.orderRecipientIndex ?? 0]?.label || '',
     },
     ...(isWholesaleConfirmed
@@ -93,6 +97,8 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
             token: 'Confirmar con Paola · Mayorista',
             label: 'Condiciones mayoristas (descuento, mínimo, combinaciones)',
             source: storeSource,
+            group: 'Valores de ejemplo',
+            ownerNote: 'Confirmar con Paola',
             currentValue: themeConfig?.store?.wholesale?.text || '',
           },
         ]),
@@ -110,19 +116,22 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
       key: 'shippingCostConfirmed',
       def: defaults.shippingCost,
       token: 'Valor de ejemplo ($4.500)',
-      label: 'Costo base de envío — confirmar con Paola',
+      label: 'Costo base de envío',
+      ownerNote: 'Valor de ejemplo ($4.500)',
     },
     {
       key: 'freeShippingThresholdConfirmed',
       def: defaults.freeShippingThreshold,
       token: 'Valor de ejemplo ($45.000)',
-      label: 'Umbral de envío gratis — confirmar con Paola',
+      label: 'Umbral de envío gratis',
+      ownerNote: 'Valor de ejemplo ($45.000)',
     },
     {
       key: 'transferDiscountConfirmed',
       def: defaults.transferDiscountPercent,
       token: 'Valor de ejemplo (10%)',
-      label: 'Descuento por transferencia — confirmar con Paola',
+      label: 'Descuento por transferencia',
+      ownerNote: 'Valor de ejemplo (10%)',
     },
   ];
 
@@ -135,7 +144,9 @@ export function getPendingPlaceholdersReport(themeConfig = {}, settings = null) 
       seenTokens.set(item.token, {
         token: item.token,
         label: item.label,
-        source: 'Admin › Configuración',
+        source: 'Configuración de la tienda',
+        group: 'Valores de ejemplo',
+        ownerNote: item.ownerNote,
         currentValue: String(item.def?.value ?? ''),
       });
     }

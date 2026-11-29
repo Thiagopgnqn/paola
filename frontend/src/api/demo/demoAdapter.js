@@ -1790,16 +1790,30 @@ export const demoAxiosAdapter = async (config) => {
       throw makeError(config, 400, { error: 'No se recibió ningún archivo de imagen.' });
     }
     let dataUrl;
-    try {
-      dataUrl = await resizeImageToDataUrl(file, 800, 0.78);
-    } catch {
-      // Fallback en entornos sin decodificación Canvas (ej. tests) leyendo File directo
+    const isAlreadyReduced =
+      typeof file.size === 'number' &&
+      file.size > 0 &&
+      file.size <= 450 * 1024 &&
+      /^image\/(webp|jpeg|png)$/i.test(file.type || '');
+    if (isAlreadyReduced) {
       dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen reducida.'));
         reader.readAsDataURL(file);
       });
+    } else {
+      try {
+        dataUrl = await resizeImageToDataUrl(file, 800, 0.78);
+      } catch {
+        // Fallback en entornos sin decodificación Canvas (ej. tests) leyendo File directo
+        dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+          reader.readAsDataURL(file);
+        });
+      }
     }
     // Verificar cuota disponible en localStorage antes de aceptar la foto
     try {

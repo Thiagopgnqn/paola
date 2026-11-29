@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import useCart from '../../hooks/useCart';
 import Button from '../ui/Button';
 import WholesaleNotice from './WholesaleNotice';
+import { computeDisplaySavings } from '../../utils/wholesale';
 import {
   FiTruck,
   FiTag,
@@ -57,7 +58,15 @@ const CartSummary = () => {
 
   const totalFormatted = Number(cartTotal || 0).toLocaleString('es-AR');
   const subtotalFormatted = Number(quote?.subtotal ?? cartSubtotal ?? 0).toLocaleString('es-AR');
-  const savingsFormatted = Number(totalSavings || 0).toLocaleString('es-AR');
+  const savingsInfo = computeDisplaySavings(quote);
+  const displaySavings = quote
+    ? savingsInfo.amount
+    : Math.max(0, Number(totalSavings || 0) - (isFreeShipping ? 0 : 0));
+  const savingsFormatted = Number(displaySavings || 0).toLocaleString('es-AR');
+  const hideTransferDiscount = Boolean(
+    quote?.wholesale?.applied &&
+      !effectiveStoreSettings?.wholesale?.stackWithPaymentDiscount
+  );
 
   return (
     <div className="bg-surface rounded-[12px] border border-border p-6 space-y-5">
@@ -111,10 +120,17 @@ const CartSummary = () => {
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="font-medium text-content">Transferencia</span>
-                <span className="text-[11px] font-semibold text-brand-deep tabular-nums">
-                  -{transferDiscountPercent}%
-                </span>
+                {!hideTransferDiscount && (
+                  <span className="text-[11px] font-semibold text-brand-deep tabular-nums">
+                    -{transferDiscountPercent}%
+                  </span>
+                )}
               </div>
+              {hideTransferDiscount && (
+                <span className="block text-[11px] text-content-secondary mt-0.5">
+                  No aplica a precios mayoristas
+                </span>
+              )}
             </button>
 
             <button
@@ -130,14 +146,6 @@ const CartSummary = () => {
               <span className="font-medium text-content block">Otro medio</span>
             </button>
           </div>
-          {paymentMethod === 'TRANSFER' &&
-            quote?.wholesale?.applied &&
-            quote?.paymentMethodDiscount === 0 &&
-            !effectiveStoreSettings?.wholesale?.stackWithPaymentDiscount && (
-              <p className="text-xs text-content-secondary">
-                La bonificación por transferencia no aplica sobre ítems mayoristas.
-              </p>
-            )}
         </div>
       )}
 
@@ -288,10 +296,11 @@ const CartSummary = () => {
         </div>
       </dl>
 
-      {totalSavings > 0 && (
+      {displaySavings > 0 && (
         <p className="text-xs text-status-success font-medium tabular-nums">
-          Ahorrás {themeConfig.brand.currencySymbol}
-          {savingsFormatted} en este pedido
+          {savingsInfo.hasWholesaleLines
+            ? `Ahorro vs. precio minorista: ${themeConfig.brand.currencySymbol}${savingsFormatted}`
+            : `Ahorrás ${themeConfig.brand.currencySymbol}${savingsFormatted} en este pedido`}
         </p>
       )}
 

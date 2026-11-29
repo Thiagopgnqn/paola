@@ -475,8 +475,11 @@ const CampaignsPage = () => {
 
       {/* Modal de Confirmación para Acciones Críticas */}
       {confirmAction && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-xs">
-          <div className="bg-surface border border-border-strong rounded-xl max-w-md w-full p-6 text-content space-y-4 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-content/40 backdrop-blur-xs">
+          <div
+            style={{ width: 'min(calc(100vw - 24px), 448px)', maxHeight: 'calc(100dvh - 24px)' }}
+            className="bg-surface border border-border-strong rounded-xl p-5 sm:p-6 text-content space-y-4 shadow-2xl overflow-y-auto overflow-x-clip"
+          >
             <div className="flex items-center space-x-3 text-status-warning">
               <FiAlertTriangle size={24} />
               <h3 className="text-base font-bold font-display text-content">

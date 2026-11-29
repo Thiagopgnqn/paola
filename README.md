@@ -178,6 +178,19 @@ npm run dev:frontend
    - Prioridad de resolución: SKU de variante → `{sku_base}-{colorslug}` → `{sku_base}` → `ProductPlaceholder`.
 3. Definir todas las variables de entorno en el servidor (`DATABASE_URL`, `JWT_*`, `CLOUDINARY_*`, `WHATSAPP_PHONE`, `FRONTEND_URL`).
 4. Ejecutar `npx --prefix backend prisma migrate deploy`, `npm run import:catalog`, `npm run images:build`, `npm run images:report` y desplegar `frontend` con `VITE_DEMO_MODE=false`.
+
+---
+
+## Referencia técnica de datos pendientes (placeholders)
+
+En la vista de administración (`Admin › Configuración`) los pendientes se muestran en lenguaje simple para la dueña sin rutas de archivos ni tokens entre corchetes. Esta tabla documenta dónde vive cada clave técnica para desarrolladores:
+
+| Área | Archivo / Origen | Clave / Token técnico |
+|------|------------------|-----------------------|
+| Datos del negocio | `frontend/src/config/theme.js` | `contact.hours` (`[HORARIOS]`), `contact.email` (`[EMAIL]`), `contact.legalEntity` (`[RAZÓN SOCIAL / CUIT]`), `store.orderRecipientIndex` |
+| Políticas | `frontend/src/config/theme.js` | `policies.shippingCostsAndTimes` (`[COSTOS Y PLAZOS DE ENVÍO]`), `policies.exchangeWindow` (`[PLAZO DE CAMBIOS]`), `policies.exchangeConditions` (`[CONDICIONES DE CAMBIO]`), `sizeGuide.placeholderNotice` (`[TABLA OFICIAL EN CM]`), `legal.regretButtonNotice` (`[CANAL DE ARREPENTIMIENTO]`) |
+| Valores de ejemplo | `frontend/src/config/theme.js` & `Admin › Configuración` | `store.wholesale` (`minPairs`, `confirmed`), `storeDefaults.shippingCost`, `storeDefaults.freeShippingThreshold`, `storeDefaults.transferDiscountPercent` |
+| Textos editables | `Admin › Configuración` (`settings`) | `shippingNoticeText`, `generalTermsText`, `bankTransferInstructions` |
 5. Confirmar y reemplazar todos los placeholders listados abajo antes de publicar la tienda.
 
 ---

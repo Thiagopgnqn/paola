@@ -207,12 +207,15 @@ const CampaignWizardModal = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-content/40 backdrop-blur-xs overflow-y-auto">
-      <div className="bg-surface border border-border-strong rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col shadow-2xl text-content my-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-content/40 backdrop-blur-xs">
+      <div
+        style={{ width: 'min(calc(100vw - 24px), 896px)', maxHeight: 'calc(100dvh - 24px)' }}
+        className="bg-surface border border-border-strong rounded-2xl flex flex-col overflow-hidden shadow-2xl text-content"
+      >
         {/* Header con Stepper */}
-        <div className="p-4 sm:p-6 border-b border-border flex-shrink-0">
-          <div className="flex items-center justify-between mb-4">
-            <div>
+        <div className="p-4 sm:p-6 border-b border-border flex-shrink-0 min-w-0">
+          <div className="flex items-center justify-between gap-2 mb-4 min-w-0">
+            <div className="min-w-0 flex-1">
               <span className="text-[10px] uppercase tracking-widest text-brand-deep font-semibold">
                 Asistente de Marketing
               </span>
@@ -221,8 +224,10 @@ const CampaignWizardModal = ({
               </h2>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="text-content-secondary hover:text-content p-1.5 rounded-lg hover:bg-surface-elevated transition-colors"
+              aria-label="Cerrar asistente de campaña"
+              className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-content-secondary hover:text-content rounded-lg hover:bg-surface-elevated transition-colors shrink-0"
             >
               <FiX size={20} />
             </button>
@@ -269,7 +274,10 @@ const CampaignWizardModal = ({
         </div>
 
         {/* Body interactivo con scroll interno */}
-        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-6">
+        <div
+          className="p-4 sm:p-6 overflow-y-auto overflow-x-clip flex-1 min-h-0 min-w-0 space-y-6"
+          style={{ overflowWrap: 'anywhere' }}
+        >
           {/* PASO 1: Datos y Fechas */}
           {currentStep === 1 && (
             <div className="space-y-6">
@@ -305,7 +313,7 @@ const CampaignWizardModal = ({
               </div>
 
               {/* Formulario de datos básicos */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
                 <div>
                   <label className="block text-xs font-medium text-content-secondary mb-1">
                     Nombre de la Campaña *
@@ -360,7 +368,7 @@ const CampaignWizardModal = ({
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
                 <div>
                   <label className="block text-xs font-medium text-content-secondary mb-1">
                     Tema Visual (Preset)
@@ -394,7 +402,7 @@ const CampaignWizardModal = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1 min-w-0">
                 <label className="flex items-center space-x-2 text-xs text-content cursor-pointer">
                   <input
                     type="checkbox"
@@ -443,7 +451,7 @@ const CampaignWizardModal = ({
               </div>
 
               {/* Selector de Fechas */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 min-w-0">
                 <div>
                   <label className="block text-xs font-medium text-content-secondary mb-1 flex items-center space-x-1">
                     <FiCalendar size={13} className="text-brand" />
@@ -542,7 +550,7 @@ const CampaignWizardModal = ({
                   <label className="block text-xs font-medium text-content-secondary mb-1">
                     Estado Inicial de la Campaña
                   </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 min-w-0">
                     {['DRAFT', 'SCHEDULED', 'ACTIVE'].map((st) => (
                       <button
                         key={st}
@@ -609,7 +617,7 @@ const CampaignWizardModal = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs min-w-0">
                   <div>
                     <span className="text-content-muted block">Vigencia:</span>
                     <span className="text-content font-medium">
@@ -683,7 +691,10 @@ const CampaignWizardModal = ({
         </div>
 
         {/* Footer con Navegación y Acciones */}
-        <div className="p-4 sm:p-5 border-t border-border bg-surface-elevated/40 flex items-center justify-between flex-shrink-0">
+        <div
+          className="p-4 sm:p-5 border-t border-border bg-surface-elevated/40 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 min-w-0"
+          style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+        >
           <div>
             {currentStep > 1 && (
               <button

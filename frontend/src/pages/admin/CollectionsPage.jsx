@@ -578,8 +578,11 @@ const CollectionsPage = () => {
 
       {/* ================= MODAL: CREATE / EDIT COLLECTION ================= */}
       {isCollectionModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-content/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-surface border border-brand-border/40 rounded-xl max-w-3xl w-full p-6 shadow-2xl space-y-6 max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-50 bg-content/40 backdrop-blur-xs flex items-center justify-center p-3">
+          <div
+            style={{ width: 'min(calc(100vw - 24px), 768px)', maxHeight: 'calc(100dvh - 24px)' }}
+            className="bg-surface border border-brand-border/40 rounded-xl p-4 sm:p-6 shadow-2xl space-y-5 flex flex-col overflow-hidden"
+          >
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-brand-border/20 pb-4">
               <div>
@@ -600,8 +603,8 @@ const CollectionsPage = () => {
             </div>
 
             {/* Modal Body */}
-            <form id="collection-form" onSubmit={handleSaveCollection} className="space-y-5 overflow-y-auto pr-1 flex-1">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form id="collection-form" onSubmit={handleSaveCollection} className="space-y-5 overflow-y-auto overflow-x-clip pr-1 flex-1 min-h-0 min-w-0">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 min-w-0">
                 <Input
                   label="Nombre de la colección *"
                   value={collectionForm.name}

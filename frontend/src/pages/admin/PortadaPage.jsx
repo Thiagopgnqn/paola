@@ -466,22 +466,30 @@ const PortadaPage = () => {
 
       {/* Modal de Crear / Editar Bloque */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-surface border border-border-strong rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-border">
-              <h2 className="font-display text-lg uppercase tracking-wider text-content">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-content/40 backdrop-blur-sm">
+          <div
+            style={{ width: 'min(calc(100vw - 24px), 512px)', maxHeight: 'calc(100dvh - 24px)' }}
+            className="bg-surface border border-border-strong rounded-2xl shadow-2xl flex flex-col overflow-hidden"
+          >
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-border shrink-0 min-w-0">
+              <h2 className="font-display text-base sm:text-lg uppercase tracking-wider text-content min-w-0 flex-1">
                 {editingSection ? 'Editar Bloque de Portada' : 'Nuevo Bloque de Portada'}
               </h2>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="text-content-muted hover:text-content p-1"
+                aria-label="Cerrar modal"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-content-muted hover:text-content rounded-lg shrink-0"
               >
                 <FiX size={18} />
               </button>
             </div>
 
-            <form onSubmit={handleSaveSection} className="space-y-4">
+            <form
+              onSubmit={handleSaveSection}
+              className="flex-1 min-h-0 overflow-y-auto overflow-x-clip px-4 sm:px-6 py-4 space-y-4 min-w-0"
+              style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+            >
               <div>
                 <label className="block text-xs uppercase tracking-widest text-content-secondary mb-1">
                   Tipo de Bloque
@@ -536,7 +544,7 @@ const PortadaPage = () => {
                     />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
                     <div>
                       <label className="block text-xs uppercase tracking-widest text-content-secondary mb-1">
                         Texto del Botón (CTA)
@@ -567,7 +575,7 @@ const PortadaPage = () => {
 
               {formData.type === 'PRODUCT_GRID' && (
                 <>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
                     <div>
                       <label className="block text-xs uppercase tracking-widest text-content-secondary mb-1">
                         Título de la Grilla
@@ -642,7 +650,7 @@ const PortadaPage = () => {
                 </label>
               </div>
 
-              <div className="flex justify-end gap-2.5 pt-4 border-t border-border">
+              <div className="flex flex-wrap justify-end gap-2.5 pt-4 border-t border-border">
                 <Button variant="outline" size="sm" type="button" onClick={() => setIsModalOpen(false)}>
                   Cancelar
                 </Button>
@@ -657,8 +665,11 @@ const PortadaPage = () => {
 
       {/* Modal de Aplicar Plantilla Sugerida */}
       {isTemplateModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-surface border border-border-strong rounded-2xl p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-content/40 backdrop-blur-sm">
+          <div
+            style={{ width: 'min(calc(100vw - 24px), 448px)', maxHeight: 'calc(100dvh - 24px)' }}
+            className="bg-surface border border-border-strong rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 overflow-y-auto overflow-x-clip"
+          >
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <h2 className="font-display text-base uppercase tracking-wider text-content">
                 Aplicar Plantilla Sugerida

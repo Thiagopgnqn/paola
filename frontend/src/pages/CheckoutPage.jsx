@@ -4,6 +4,7 @@ import useCart from '../hooks/useCart';
 import CheckoutForm from '../components/checkout/CheckoutForm';
 import ProductPlaceholder from '../components/ui/ProductPlaceholder';
 import WholesaleNotice from '../components/cart/WholesaleNotice';
+import { computeDisplaySavings } from '../utils/wholesale';
 import { trackInitiateCheckout } from '../utils/metaPixel';
 import { resolveProductImage } from '../utils/productImages';
 import { FiChevronDown, FiLock, FiAlertCircle } from 'react-icons/fi';
@@ -61,7 +62,7 @@ const OrderSummaryContent = ({
               key={item.key || `${item.product._id || item.product.id}__${item.variant?.id || 'base'}`}
               className="py-3 flex items-center gap-3"
             >
-              <div className="w-12 h-12 shrink-0 bg-surface-placeholder rounded-[8px] overflow-hidden flex items-center justify-center">
+              <div className="w-12 h-12 min-w-[48px] min-h-[48px] shrink-0 bg-surface-placeholder rounded-[8px] overflow-hidden flex items-center justify-center">
                 {thumbUrl ? (
                   <img
                     src={thumbUrl}
@@ -69,10 +70,10 @@ const OrderSummaryContent = ({
                     sizes="48px"
                     width="48"
                     height="48"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                     alt={`${item.product.name}${colorSizeText ? ` (${colorSizeText})` : ''}`}
-                    className="h-full w-full object-cover"
+                    className="block h-full w-full object-cover"
                     onError={(e) => {
                       e.currentTarget.style.display = 'none';
                     }}
@@ -196,12 +197,18 @@ const OrderSummaryContent = ({
         </div>
       </dl>
 
-      {totalSavings > 0 && (
-        <p className="text-xs text-status-success font-medium tabular-nums">
-          Ahorrás {themeConfig.brand.currencySymbol}
-          {Number(totalSavings).toLocaleString('es-AR')} en este pedido
-        </p>
-      )}
+      {(() => {
+        const savingsInfo = computeDisplaySavings(quote);
+        const displaySavings = quote ? savingsInfo.amount : Number(totalSavings || 0);
+        if (!(displaySavings > 0)) return null;
+        return (
+          <p className="text-xs text-status-success font-medium tabular-nums">
+            {savingsInfo.hasWholesaleLines
+              ? `Ahorro vs. precio minorista: ${themeConfig.brand.currencySymbol}${Number(displaySavings).toLocaleString('es-AR')}`
+              : `Ahorrás ${themeConfig.brand.currencySymbol}${Number(displaySavings).toLocaleString('es-AR')} en este pedido`}
+          </p>
+        );
+      })()}
     </div>
   );
 };

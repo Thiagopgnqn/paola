@@ -43,8 +43,8 @@ const UserForm = ({ initialData, currentUserId, onSubmit, loading, onCancel }) =
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="space-y-3.5">
+    <form onSubmit={handleSubmit} className="space-y-4 min-w-0">
+      <div className="space-y-3.5 min-w-0">
         <Input
           label="Nombre y Apellido"
           name="name"
@@ -54,7 +54,7 @@ const UserForm = ({ initialData, currentUserId, onSubmit, loading, onCancel }) =
           placeholder="Ej: Marcos Silva"
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-w-0">
           <Input
             label="Correo Electrónico"
             type="email"
@@ -80,7 +80,7 @@ const UserForm = ({ initialData, currentUserId, onSubmit, loading, onCancel }) =
             Rol de Acceso
           </label>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
             {/* Cliente */}
             <div
               onClick={() => handleRoleSelect('CUSTOMER')}

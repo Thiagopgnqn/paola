@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FiTrash2, FiPlus, FiMinus, FiAlertCircle } from 'react-icons/fi';
 import useCart from '../../hooks/useCart';
@@ -32,6 +32,10 @@ const CartItem = ({ item, onNavigate }) => {
 
   const resolvedImg = resolveProductImage(product, variant);
   const imageUrl = resolvedImg?.thumb || resolvedImg?.main || null;
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
 
   const quotedItem = (quote?.items || []).find((qi) => {
     const pMatch = String(qi.productId) === String(productId);
@@ -74,7 +78,7 @@ const CartItem = ({ item, onNavigate }) => {
         <Link
           to={`/producto/${productId}`}
           onClick={onNavigate}
-          className="w-[72px] h-[72px] shrink-0 overflow-hidden rounded-[10px] bg-surface-placeholder flex items-center justify-center"
+          className="w-[72px] h-[72px] min-w-[72px] min-h-[72px] shrink-0 overflow-hidden rounded-[10px] bg-surface-placeholder flex items-center justify-center"
         >
           {imageUrl && !imgError ? (
             <img
@@ -83,10 +87,10 @@ const CartItem = ({ item, onNavigate }) => {
               sizes="72px"
               width="72"
               height="72"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               alt={`${product.name}${colorSizeText ? ` (${colorSizeText})` : ''}`}
-              className="h-full w-full object-cover"
+              className="block h-full w-full object-cover"
               onError={() => setImgError(true)}
             />
           ) : (

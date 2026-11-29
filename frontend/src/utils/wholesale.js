@@ -59,3 +59,51 @@ export function cartHasWholesaleEligibleItem(items = [], quote = null) {
     return wPrice != null && wPrice > 0 && wPrice < listP;
   });
 }
+
+/**
+ * Calcula el ahorro real a mostrar en carrito/checkout SIN contar envío bonificado.
+ * - Si hay ítems mayoristas (`pricingSource === 'WHOLESALE'`), suma la diferencia
+ *   vs. precio minorista más descuentos reales de promos/cupones/transferencia.
+ * - Devuelve `amount: 0` cuando no hay ahorro real, para ocultar la línea.
+ */
+export function computeDisplaySavings(quote) {
+  if (!quote) {
+    return {
+      amount: 0,
+      hasWholesaleLines: false,
+      wholesaleSavings: 0,
+      promoSavings: 0,
+    };
+  }
+
+  const items = Array.isArray(quote.items) ? quote.items : [];
+  let hasWholesaleLines = false;
+  let wholesaleSavings = 0;
+
+  for (const qi of items) {
+    if (qi?.pricingSource === 'WHOLESALE') {
+      hasWholesaleLines = true;
+      const listPrice = Number(qi.listUnitPrice ?? qi.originalUnitPrice ?? 0);
+      const unitPrice = Number(qi.unitPrice ?? 0);
+      const qty = Math.max(1, Number(qi.quantity || 1));
+      if (listPrice > unitPrice) {
+        wholesaleSavings += (listPrice - unitPrice) * qty;
+      }
+    }
+  }
+
+  const promoSavings =
+    Number(quote.itemDiscountsTotal || 0) +
+    Number(quote.cartDiscountsTotal || 0) +
+    Number(quote.couponDiscount || 0) +
+    Number(quote.paymentMethodDiscount || 0);
+
+  const amount = roundARS(Math.max(0, wholesaleSavings + promoSavings));
+
+  return {
+    amount,
+    hasWholesaleLines,
+    wholesaleSavings: roundARS(Math.max(0, wholesaleSavings)),
+    promoSavings: roundARS(Math.max(0, promoSavings)),
+  };
+}

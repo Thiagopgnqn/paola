@@ -66,13 +66,15 @@ const OrderConfirmationPage = () => {
           {/* Resumen del pedido */}
           {order && Array.isArray(order.items) && order.items.length > 0 && (
             <div className="text-left border-t border-b border-border py-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
+              <div className="space-y-1.5">
                 <h2 className="text-sm font-semibold text-content">Resumen del pedido</h2>
                 {isOrderWholesale(order) && (
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-elevated border border-border text-content tabular-nums">
-                    Compra mayorista ({getOrderTotalPairs(order)}{' '}
-                    {getOrderTotalPairs(order) === 1 ? 'par' : 'pares'})
-                  </span>
+                  <div>
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-elevated border border-border text-content tabular-nums whitespace-nowrap">
+                      Compra mayorista ({getOrderTotalPairs(order)}{' '}
+                      {getOrderTotalPairs(order) === 1 ? 'par' : 'pares'})
+                    </span>
+                  </div>
                 )}
               </div>
               <ul className="space-y-2 text-sm">

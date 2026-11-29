@@ -111,8 +111,13 @@ const CheckoutForm = ({ onOrderSuccess }) => {
     transferDiscountPercent,
     transferDiscountEnabled,
     storeSettings,
+    effectiveStoreSettings,
     hasStockIssues,
   } = useCart();
+  const hideTransferDiscount = Boolean(
+    quote?.wholesale?.applied &&
+      !(effectiveStoreSettings?.wholesale?.stackWithPaymentDiscount)
+  );
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -599,12 +604,16 @@ const CheckoutForm = ({ onOrderSuccess }) => {
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-content">Transferencia bancaria</span>
-                <span className="text-xs font-semibold text-brand-deep tabular-nums">
-                  -{transferDiscountPercent}%
-                </span>
+                {!hideTransferDiscount && (
+                  <span className="text-xs font-semibold text-brand-deep tabular-nums">
+                    -{transferDiscountPercent}%
+                  </span>
+                )}
               </div>
               <p className="text-xs text-content-secondary mt-1">
-                {transferDiscountPercent}% de descuento sobre productos.
+                {hideTransferDiscount
+                  ? 'No aplica a precios mayoristas'
+                  : `${transferDiscountPercent}% de descuento sobre productos.`}
               </p>
             </button>
 

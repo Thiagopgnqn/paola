@@ -32,6 +32,7 @@ const STORE_CONFIG = {
     stackWithPaymentDiscount: false,
     confirmed: false,
     text: 'Mayorista a partir de 6 pares, surtidos o iguales',
+    shortText: 'Mayorista desde 6 pares',
   },
   shippingText: 'Envíos a todo el país y al interior de Formosa',
 };

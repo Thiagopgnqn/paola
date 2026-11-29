@@ -59,7 +59,7 @@ const PhotoConfirmDialog = ({
           onCancel?.();
         }
       }}
-      className="p-0 m-0 mt-auto mb-0 w-full max-w-none sm:m-auto sm:max-w-md bg-surface text-content rounded-t-[20px] sm:rounded-[16px] shadow-overlay border-t sm:border border-border backdrop:bg-content/55 backdrop:backdrop-blur-[2px] open:flex flex-col max-h-[92svh]"
+      className="p-0 m-0 mt-auto mb-0 w-full max-w-none sm:m-auto sm:max-w-md bg-surface text-content rounded-t-[20px] sm:rounded-[16px] shadow-overlay border-t sm:border border-border backdrop:bg-content/55 backdrop:backdrop-blur-[2px] open:flex flex-col max-h-[92dvh] overflow-x-clip"
     >
       {/* Cabecera compacta */}
       <div className="flex items-center justify-between px-4 py-3.5 border-b border-border shrink-0">
@@ -85,7 +85,7 @@ const PhotoConfirmDialog = ({
       </div>
 
       {/* Vista previa 4:5 centrada */}
-      <div className="p-4 flex-1 overflow-y-auto flex flex-col items-center justify-center gap-2.5 bg-canvas">
+      <div className="p-4 flex-1 min-h-0 overflow-y-auto overflow-x-clip flex flex-col items-center justify-center gap-2.5 bg-canvas">
         <div className="w-full max-w-[260px] aspect-[4/5] max-h-[46svh] rounded-[12px] overflow-hidden bg-surface-placeholder border border-border flex items-center justify-center">
           {pendingPhoto?.dataUrl && (
             <img
@@ -110,7 +110,10 @@ const PhotoConfirmDialog = ({
       </div>
 
       {/* Controles al alcance del pulgar (>=48px) */}
-      <div className="p-4 border-t border-border bg-surface space-y-2.5 shrink-0">
+      <div
+        className="p-4 border-t border-border bg-surface space-y-2.5 shrink-0"
+        style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+      >
         <Button
           type="button"
           variant="primary"

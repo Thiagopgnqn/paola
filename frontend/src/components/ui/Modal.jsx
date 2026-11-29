@@ -1,53 +1,100 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { FiX } from 'react-icons/fi';
 
+const MAX_WIDTH_PX = {
+  'max-w-md': '448px',
+  'max-w-lg': '512px',
+  'max-w-xl': '576px',
+  'max-w-2xl': '672px',
+  'max-w-3xl': '768px',
+  'max-w-4xl': '896px',
+};
+
 const Modal = ({ isOpen, onClose, title, children, maxWidth = 'max-w-xl' }) => {
+  const dialogRef = useRef(null);
+  const pressedOutsideRef = useRef(false);
+  const titleId = useId();
+  const desktopMaxPx = MAX_WIDTH_PX[maxWidth] || '576px';
+
   useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
     if (isOpen) {
-      document.body.style.overflow = 'hidden';
+      if (typeof dialog.showModal === 'function') {
+        if (!dialog.open) dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    } else if (typeof dialog.close === 'function') {
+      if (dialog.open) dialog.close();
     } else {
-      document.body.style.overflow = 'unset';
+      dialog.removeAttribute('open');
     }
-    return () => {
-      document.body.style.overflow = 'unset';
-    };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
+  const isOutsideDialog = (e) => {
+    const dialog = dialogRef.current;
+    if (!dialog) return false;
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={title ? titleId : undefined}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose?.();
+      }}
+      onPointerDown={(e) => {
+        pressedOutsideRef.current = isOutsideDialog(e);
+      }}
+      onPointerUp={(e) => {
+        if (pressedOutsideRef.current && isOutsideDialog(e)) {
+          onClose?.();
+        }
+        pressedOutsideRef.current = false;
+      }}
+      style={{
+        width: `min(calc(100vw - 24px), ${desktopMaxPx})`,
+        maxHeight: 'calc(100dvh - 24px)',
+      }}
+      className="m-auto p-0 max-w-none bg-surface rounded-[14px] border border-border shadow-overlay text-content open:flex flex-col overflow-hidden backdrop:bg-[#141014]/50 backdrop:backdrop-blur-[2px]"
     >
-      <div
-        className="fixed inset-0 bg-[#141014]/50 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-        aria-hidden="true"
-      />
-
-      <div
-        className={`relative bg-surface rounded-lg w-full ${maxWidth} max-h-[90vh] flex flex-col p-6 shadow-overlay border border-border z-10 my-auto text-content`}
-      >
-        <div className="flex justify-between items-center pb-4 mb-4 border-b border-border-subtle flex-shrink-0">
-          {title && (
-            <h3 className="text-lg font-display font-normal tracking-wider text-content">
-              {title}
-            </h3>
-          )}
-          <button
-            onClick={onClose}
-            className="text-content-secondary hover:text-content p-1.5 rounded-md hover:bg-surface-elevated transition-smooth"
-            aria-label="Cerrar modal"
+      <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-border min-w-0">
+        {title && (
+          <h3
+            id={titleId}
+            className="text-base sm:text-lg font-semibold text-content min-w-0 flex-1"
+            style={{ overflowWrap: 'anywhere' }}
           >
-            <FiX size={18} />
-          </button>
-        </div>
-
-        <div className="overflow-y-auto flex-1 pr-1">{children}</div>
+            {title}
+          </h3>
+        )}
+        <button
+          type="button"
+          onClick={onClose}
+          className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center rounded-[10px] text-content-secondary hover:text-content hover:bg-surface-hover transition-colors shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          aria-label="Cerrar modal"
+        >
+          <FiX size={18} />
+        </button>
       </div>
-    </div>
+
+      <div
+        className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-clip px-4 sm:px-6 py-4 overscroll-contain"
+        style={{
+          overflowWrap: 'anywhere',
+          paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+        }}
+      >
+        {children}
+      </div>
+    </dialog>
   );
 };
 

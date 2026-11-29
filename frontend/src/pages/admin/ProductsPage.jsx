@@ -8,6 +8,11 @@ import Modal from '../../components/ui/Modal';
 import themeConfig from '../../config/theme';
 import { resolveProductImage } from '../../utils/productImages';
 import {
+  clearProductDraft,
+  consumePhotoFlowPending,
+  loadProductDraft,
+} from '../../utils/productDraft';
+import {
   FiPlus,
   FiChevronLeft,
   FiChevronRight,
@@ -56,6 +61,8 @@ const ProductsPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
   const [duplicateTemplate, setDuplicateTemplate] = useState(null);
+  const [recoveredDraft, setRecoveredDraft] = useState(null);
+  const [recoveredFromReload, setRecoveredFromReload] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [page, setPage] = useState(1);
@@ -257,8 +264,37 @@ const ProductsPage = () => {
     return filteredProducts.slice(start, start + PAGE_SIZE);
   }, [filteredProducts, page]);
 
+  useEffect(() => {
+    let active = true;
+    const pendingMeta = consumePhotoFlowPending();
+    if (!pendingMeta?.pending) return undefined;
+
+    loadProductDraft().then((draft) => {
+      if (!active || !draft) return;
+      setRecoveredDraft(draft);
+      setRecoveredFromReload(true);
+      setIsModalOpen(true);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!recoveredDraft?.productId || editingProduct || allProducts.length === 0) return;
+    const matched = allProducts.find(
+      (p) => p.id === recoveredDraft.productId || p._id === recoveredDraft.productId
+    );
+    if (matched) {
+      setEditingProduct(matched);
+    }
+  }, [recoveredDraft, editingProduct, allProducts]);
+
   const handleOpenModal = (product = null) => {
     setSubmitError('');
+    setRecoveredDraft(null);
+    setRecoveredFromReload(false);
     setDuplicateTemplate(null);
     setEditingProduct(product);
     setIsModalOpen(true);
@@ -289,7 +325,16 @@ const ProductsPage = () => {
     setIsModalOpen(false);
     setEditingProduct(null);
     setDuplicateTemplate(null);
+    setRecoveredDraft(null);
+    setRecoveredFromReload(false);
     setSubmitError('');
+    clearProductDraft();
+  };
+
+  const handleDiscardRecoveredDraft = () => {
+    clearProductDraft();
+    setRecoveredDraft(null);
+    setRecoveredFromReload(false);
   };
 
   const handleSubmit = async (formData) => {
@@ -927,6 +972,9 @@ const ProductsPage = () => {
           onSubmit={handleSubmit}
           loading={loading}
           submitError={submitError}
+          recoveredDraft={recoveredDraft}
+          recoveredFromReload={recoveredFromReload}
+          onDiscardDraft={handleDiscardRecoveredDraft}
         />
       </Modal>
 
@@ -936,13 +984,13 @@ const ProductsPage = () => {
         onClose={() => setIsBulkPriceOpen(false)}
         title="Ajuste Masivo de Precios"
       >
-        <form onSubmit={handleApplyBulkPrices} className="space-y-4">
+        <form onSubmit={handleApplyBulkPrices} className="space-y-4 min-w-0">
           <p className="text-xs text-content-secondary">
             Actualizá precios de lista, variantes y precios con descuento por transferencia en un
             solo paso con redondeo automático.
           </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 min-w-0">
             <div>
               <label className="block text-[11px] font-medium text-content-secondary uppercase tracking-wider mb-1">
                 Aplicar a
@@ -1068,7 +1116,7 @@ const ProductsPage = () => {
               </span>
               <span>Muestra de los primeros 5 productos</span>
             </div>
-            <div className="border border-border rounded-md overflow-hidden divide-y divide-border/60 bg-canvas max-h-48 overflow-y-auto">
+            <div className="border border-border rounded-md overflow-hidden divide-y divide-border/60 bg-canvas">
               {bulkTargetProducts.slice(0, 5).map((p) => {
                 const currentPrice = Number(p.price || 0);
                 const nextPrice = calculateNewPrice(currentPrice);
@@ -1076,9 +1124,9 @@ const ProductsPage = () => {
                 return (
                   <div
                     key={p.id || p._id}
-                    className="px-3 py-2 flex items-center justify-between text-xs"
+                    className="px-3 py-2 flex flex-wrap items-center justify-between gap-1.5 text-xs min-w-0"
                   >
-                    <span className="truncate max-w-[200px] text-content">{p.name}</span>
+                    <span className="truncate max-w-full sm:max-w-[200px] text-content min-w-0">{p.name}</span>
                     <div className="flex items-center gap-2 font-mono">
                       <span className="text-content-muted line-through">
                         {themeConfig.brand.currencySymbol}

@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import client from '../../api/client';
 import { DEMO_STORAGE_QUOTA_ERROR, isDemoMode } from '../../api/demo/demoAdapter';
 import { processProductPhoto } from '../../utils/imageProcessor';
+import { buildPhotoErrorInfo } from '../../utils/photoDiagnostics';
+import {
+  clearPhotoFlowPending,
+  markPhotoFlowPending,
+} from '../../utils/productDraft';
 import {
   normalizeColorImagesMap,
   normalizeImageList,
@@ -9,6 +15,7 @@ import {
 } from '../../utils/productImages';
 import { getColorSwatchBackground, isLightSwatch } from '../../utils/colorSwatches';
 import PhotoConfirmDialog from './PhotoConfirmDialog';
+import InPageCameraDialog from './InPageCameraDialog';
 import Input from '../ui/Input';
 import {
   FiCamera,
@@ -18,6 +25,8 @@ import {
   FiLink,
   FiRefreshCw,
   FiAlertCircle,
+  FiSmartphone,
+  FiCopy,
 } from 'react-icons/fi';
 
 const isQuotaError = (err) =>
@@ -50,6 +59,8 @@ const ProductPhotosSection = ({
   onSelectTarget,
   onChangeImages,
   onUploadStateChange,
+  onBeforeNativePick,
+  photoDialogsHost = null,
 }) => {
   const demoActive = isDemoMode();
   const normalizedMap = normalizeColorImagesMap(colorImages);
@@ -59,17 +70,20 @@ const ProductPhotosSection = ({
   const cameraInputRef = useRef(null);
   const galleryInputRef = useRef(null);
 
+  const [inPageCameraOpen, setInPageCameraOpen] = useState(false);
   const [pendingQueue, setPendingQueue] = useState([]);
   const [queueIndex, setQueueIndex] = useState(0);
   const [processingPhoto, setProcessingPhoto] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorInfo, setErrorInfo] = useState(null);
+  const [copiedErrorDetail, setCopiedErrorDetail] = useState(false);
   const [failedUpload, setFailedUpload] = useState(null);
   const [showUrlInput, setShowUrlInput] = useState(false);
 
   const pendingPhoto = pendingQueue[queueIndex] || null;
+  const errorMessage = errorInfo?.userMessage || '';
 
   useEffect(() => {
     onUploadStateChange?.(processingPhoto || uploadingPhoto);
@@ -110,11 +124,32 @@ const ProductPhotosSection = ({
     });
   };
 
+  const triggerNativeCameraPick = async () => {
+    try {
+      await onBeforeNativePick?.();
+    } catch {
+      // ignore flush errors
+    }
+    markPhotoFlowPending({ source: 'native-camera', targetKey: activeTarget });
+    cameraInputRef.current?.click();
+  };
+
+  const triggerGalleryPick = async () => {
+    try {
+      await onBeforeNativePick?.();
+    } catch {
+      // ignore flush errors
+    }
+    galleryInputRef.current?.click();
+  };
+
   const handleFilesChosen = async (fileList, source = 'gallery') => {
+    clearPhotoFlowPending();
     const files = Array.from(fileList || []).filter(Boolean);
     if (files.length === 0) return;
 
-    setErrorMessage('');
+    setErrorInfo(null);
+    setCopiedErrorDetail(false);
     setFailedUpload(null);
     setProcessingPhoto(true);
     setStatusMessage(
@@ -123,10 +158,16 @@ const ProductPhotosSection = ({
         : 'Optimizando foto en formato 4:5…'
     );
 
+    let lastFileMeta = {};
     try {
       const processedItems = [];
       for (const file of files) {
-        if (!file.type.startsWith('image/')) {
+        lastFileMeta = {
+          fileSize: file.size,
+          fileType: file.type,
+          source,
+        };
+        if (file.type && !file.type.startsWith('image/')) {
           throw new Error('Elegí un archivo de imagen válido (JPG, PNG o WEBP).');
         }
         const processed = await processProductPhoto(file, {
@@ -143,9 +184,7 @@ const ProductPhotosSection = ({
       setQueueIndex(0);
       setStatusMessage('Foto lista para confirmar.');
     } catch (err) {
-      setErrorMessage(
-        err?.message || 'No se pudo procesar la imagen. Probá con otra foto.'
-      );
+      setErrorInfo(buildPhotoErrorInfo(err, lastFileMeta));
       setStatusMessage('');
     } finally {
       setProcessingPhoto(false);
@@ -164,10 +203,28 @@ const ProductPhotosSection = ({
     e.target.value = '';
   };
 
+  const handleInPageCaptured = (processed) => {
+    setInPageCameraOpen(false);
+    if (!processed) return;
+    setErrorInfo(null);
+    setCopiedErrorDetail(false);
+    setFailedUpload(null);
+    setPendingQueue([
+      {
+        ...processed,
+        source: 'in-page-camera',
+        targetKey: activeTarget,
+      },
+    ]);
+    setQueueIndex(0);
+    setStatusMessage('Foto lista para confirmar.');
+  };
+
   const uploadProcessedItem = async (item) => {
     if (!item) return;
 
-    setErrorMessage('');
+    setErrorInfo(null);
+    setCopiedErrorDetail(false);
     setUploadingPhoto(true);
     setUploadProgress(demoActive ? 60 : 10);
     setStatusMessage('Subiendo foto al catálogo…');
@@ -183,7 +240,6 @@ const ProductPhotosSection = ({
       let uploadedUrl = '';
 
       if (demoActive) {
-        // Verificar cuota / persistencia en demoAdapter
         const data = new FormData();
         data.append('image', item.file || item.blob);
         const res = await client.post('/upload/image', data);
@@ -215,7 +271,6 @@ const ProductPhotosSection = ({
       setFailedUpload(null);
       setStatusMessage('Foto cargada correctamente.');
 
-      // Avanzar en la cola si había múltiples archivos
       if (queueIndex + 1 < pendingQueue.length) {
         setQueueIndex((prev) => prev + 1);
       } else {
@@ -224,14 +279,27 @@ const ProductPhotosSection = ({
       }
     } catch (err) {
       if (isQuotaError(err)) {
-        setErrorMessage(DEMO_STORAGE_QUOTA_ERROR);
-      } else if (!err?.response && typeof navigator !== 'undefined' && navigator.onLine === false) {
-        setErrorMessage('Sin conexión a internet. Tus datos del producto están guardados; reintentá cuando vuelva la señal.');
+        setErrorInfo(
+          buildPhotoErrorInfo(
+            Object.assign(new Error(DEMO_STORAGE_QUOTA_ERROR), { code: 'QUOTA_EXCEEDED' }),
+            {
+              source: item.source || 'upload',
+              fileSize: item.sizeBytes,
+              fileType: item.mimeType,
+              detectedDimensions: item.diagnostics?.detectedDimensions,
+              outputSize: item.diagnostics?.outputSize,
+            }
+          )
+        );
       } else {
-        setErrorMessage(
-          err?.response?.data?.error ||
-            err?.message ||
-            'No se pudo subir la foto. Podés reintentar sin perder el formulario.'
+        setErrorInfo(
+          buildPhotoErrorInfo(err, {
+            source: item.source || 'upload',
+            fileSize: item.sizeBytes,
+            fileType: item.mimeType,
+            detectedDimensions: item.diagnostics?.detectedDimensions,
+            outputSize: item.diagnostics?.outputSize,
+          })
         );
       }
       setFailedUpload(item);
@@ -244,14 +312,16 @@ const ProductPhotosSection = ({
   };
 
   const handleRetake = () => {
-    const src = pendingPhoto?.source || 'camera';
+    const src = pendingPhoto?.source || 'in-page-camera';
     setPendingQueue([]);
     setQueueIndex(0);
     setStatusMessage('');
-    if (src === 'camera') {
-      cameraInputRef.current?.click();
+    if (src === 'in-page-camera') {
+      setInPageCameraOpen(true);
+    } else if (src === 'camera') {
+      triggerNativeCameraPick();
     } else {
-      galleryInputRef.current?.click();
+      triggerGalleryPick();
     }
   };
 
@@ -277,7 +347,7 @@ const ProductPhotosSection = ({
   };
 
   const handleRemovePhoto = (photoIdx) => {
-    setErrorMessage('');
+    setErrorInfo(null);
     if (activeTarget === '__general__') {
       onChangeImages?.({
         imageUrl: '',
@@ -327,16 +397,53 @@ const ProductPhotosSection = ({
     });
   };
 
+  const handleCopyErrorDetail = async () => {
+    if (!errorInfo?.technicalText) return;
+    try {
+      await navigator.clipboard?.writeText(errorInfo.technicalText);
+      setCopiedErrorDetail(true);
+    } catch {
+      setCopiedErrorDetail(false);
+    }
+  };
+
   const targetDisplayLabel =
     activeTarget === '__general__' ? `Modelo general (${sku || 'SKU'})` : activeTarget;
+
+  const dialogsContent = (
+    <>
+      {inPageCameraOpen && (
+        <InPageCameraDialog
+          isOpen={inPageCameraOpen}
+          targetLabel={targetDisplayLabel}
+          isDemo={demoActive}
+          onCaptured={handleInPageCaptured}
+          onFallbackNativeCamera={triggerNativeCameraPick}
+          onFallbackGallery={triggerGalleryPick}
+          onClose={() => setInPageCameraOpen(false)}
+        />
+      )}
+
+      <PhotoConfirmDialog
+        pendingPhoto={pendingPhoto}
+        targetLabel={targetDisplayLabel}
+        queuePosition={queueIndex + 1}
+        queueTotal={pendingQueue.length}
+        isUploading={uploadingPhoto}
+        onConfirm={() => uploadProcessedItem(pendingPhoto)}
+        onRetake={handleRetake}
+        onCancel={handleCancelDialog}
+      />
+    </>
+  );
 
   return (
     <section
       aria-labelledby="product-photos-heading"
-      className="p-4 rounded-[12px] border border-border bg-surface-elevated/60 space-y-3.5"
+      className="p-3.5 sm:p-4 rounded-[12px] border border-border bg-surface-elevated/60 space-y-3.5 min-w-0 max-w-full"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 min-w-0">
+        <div className="min-w-0">
           <h3 id="product-photos-heading" className="text-sm font-semibold text-content">
             Fotos
           </h3>
@@ -347,7 +454,7 @@ const ProductPhotosSection = ({
       </div>
 
       {/* Selector de color ("Foto de: [color]") */}
-      <div className="space-y-1.5">
+      <div className="space-y-1.5 min-w-0">
         <span className="block text-xs font-medium text-content-secondary">
           Foto de:
         </span>
@@ -410,14 +517,14 @@ const ProductPhotosSection = ({
         </div>
       </div>
 
-      {/* Inputs ocultos para cámara nativa y galería */}
+      {/* Inputs ocultos para cámara nativa (alternativa) y galería */}
       <input
         ref={cameraInputRef}
         type="file"
         accept="image/*"
         capture="environment"
         onChange={handleCameraChange}
-        aria-label={`Sacar foto para ${targetDisplayLabel}`}
+        aria-label={`Sacar foto con la cámara del teléfono para ${targetDisplayLabel}`}
         className="hidden"
       />
       <input
@@ -430,12 +537,16 @@ const ProductPhotosSection = ({
         className="hidden"
       />
 
-      {/* Botones grandes >= 48px */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Botones principales >= 48px */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
         <button
           type="button"
           disabled={processingPhoto || uploadingPhoto}
-          onClick={() => cameraInputRef.current?.click()}
+          onClick={() => {
+            setErrorInfo(null);
+            setCopiedErrorDetail(false);
+            setInPageCameraOpen(true);
+          }}
           className="min-h-[48px] px-4 rounded-[10px] bg-brand hover:bg-brand-hover text-white text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           <FiCamera size={18} aria-hidden="true" />
@@ -445,13 +556,46 @@ const ProductPhotosSection = ({
         <button
           type="button"
           disabled={processingPhoto || uploadingPhoto}
-          onClick={() => galleryInputRef.current?.click()}
+          onClick={triggerGalleryPick}
           className="min-h-[48px] px-4 rounded-[10px] bg-surface hover:bg-surface-hover text-content border border-border-strong text-sm font-medium inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
         >
           <FiImage size={18} aria-hidden="true" />
           <span>Elegir de la galería</span>
         </button>
       </div>
+
+      {/* Alternativa secundaria: cámara nativa del teléfono */}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0">
+        <button
+          type="button"
+          disabled={processingPhoto || uploadingPhoto}
+          onClick={triggerNativeCameraPick}
+          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-content-secondary hover:text-content transition-colors disabled:opacity-50"
+        >
+          <FiSmartphone size={14} aria-hidden="true" />
+          <span>Usar la cámara del teléfono</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowUrlInput((prev) => !prev)}
+          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-brand-deep hover:underline"
+        >
+          <FiLink size={13} aria-hidden="true" />
+          <span>{showUrlInput ? 'Ocultar URL directa' : 'Ingresar URL de imagen'}</span>
+        </button>
+      </div>
+
+      {showUrlInput && (
+        <div className="min-w-0">
+          <Input
+            label={`URL directa para ${targetDisplayLabel}`}
+            value={activePhotosList[0] || ''}
+            onChange={(e) => handleManualUrlChange(e.target.value)}
+            placeholder="https://ejemplo.com/foto.jpg"
+          />
+        </div>
+      )}
 
       {/* Barra / estado de progreso y mensajes accesibles */}
       {(processingPhoto || uploadingPhoto) && (
@@ -491,12 +635,32 @@ const ProductPhotosSection = ({
         <div
           role="alert"
           aria-live="assertive"
-          className="p-3 rounded-[10px] bg-status-error-bg border border-status-error-border text-xs text-status-error space-y-2"
+          className="p-3 rounded-[10px] bg-status-error-bg border border-status-error-border text-xs text-status-error space-y-2 min-w-0"
         >
           <p className="font-medium flex items-start gap-2">
             <FiAlertCircle className="mt-0.5 shrink-0" size={15} aria-hidden="true" />
-            <span>{errorMessage}</span>
+            <span className="min-w-0">{errorMessage}</span>
           </p>
+
+          {errorInfo?.technicalText && (
+            <details className="rounded-[8px] border border-status-error-border/60 bg-surface/80 p-2 text-content">
+              <summary className="cursor-pointer font-medium text-content-secondary">
+                Detalle técnico
+              </summary>
+              <pre className="mt-2 whitespace-pre-wrap break-all text-[11px] text-content-secondary font-mono">
+                {errorInfo.technicalText}
+              </pre>
+              <button
+                type="button"
+                onClick={handleCopyErrorDetail}
+                className="mt-2 min-h-[44px] px-3 rounded-[8px] border border-border-strong bg-surface text-content font-medium inline-flex items-center gap-1.5"
+              >
+                <FiCopy size={13} aria-hidden="true" />
+                <span>{copiedErrorDetail ? 'Detalle copiado' : 'Copiar detalle'}</span>
+              </button>
+            </details>
+          )}
+
           {failedUpload && (
             <button
               type="button"
@@ -519,7 +683,7 @@ const ProductPhotosSection = ({
               return (
                 <div
                   key={`${url.slice(0, 48)}-${idx}`}
-                  className={`rounded-[10px] border bg-surface p-1.5 space-y-1.5 ${
+                  className={`rounded-[10px] border bg-surface p-1.5 space-y-1.5 min-w-0 ${
                     isPrimary ? 'border-brand' : 'border-border'
                   }`}
                 >
@@ -574,13 +738,13 @@ const ProductPhotosSection = ({
           )}
         </div>
       ) : fallbackPreview?.main ? (
-        <div className="flex items-center gap-3 p-2.5 rounded-[10px] bg-surface border border-border">
+        <div className="flex items-center gap-3 p-2.5 rounded-[10px] bg-surface border border-border min-w-0">
           <img
             src={fallbackPreview.thumb || fallbackPreview.main}
             alt={`Foto actual de ${targetDisplayLabel}`}
             className="w-14 aspect-[4/5] object-cover rounded-[8px] bg-surface-placeholder shrink-0"
           />
-          <p className="text-xs text-content-secondary">
+          <p className="text-xs text-content-secondary min-w-0">
             Foto actual del catálogo ({fallbackPreview.main}). Sacá o elegí una nueva para reemplazarla.
           </p>
         </div>
@@ -590,40 +754,9 @@ const ProductPhotosSection = ({
         </p>
       )}
 
-      {/* Enlace manual por URL (discreto) */}
-      <div>
-        <button
-          type="button"
-          onClick={() => setShowUrlInput((prev) => !prev)}
-          className="min-h-[44px] inline-flex items-center gap-1.5 text-xs font-medium text-brand-deep hover:underline"
-        >
-          <FiLink size={13} aria-hidden="true" />
-          <span>{showUrlInput ? 'Ocultar URL directa' : 'Ingresar URL de imagen'}</span>
-        </button>
-
-        {showUrlInput && (
-          <div className="mt-2">
-            <Input
-              label={`URL directa para ${targetDisplayLabel}`}
-              value={activePhotosList[0] || ''}
-              onChange={(e) => handleManualUrlChange(e.target.value)}
-              placeholder="https://ejemplo.com/foto.jpg"
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Diálogo nativo de confirmación */}
-      <PhotoConfirmDialog
-        pendingPhoto={pendingPhoto}
-        targetLabel={targetDisplayLabel}
-        queuePosition={queueIndex + 1}
-        queueTotal={pendingQueue.length}
-        isUploading={uploadingPhoto}
-        onConfirm={() => uploadProcessedItem(pendingPhoto)}
-        onRetake={handleRetake}
-        onCancel={handleCancelDialog}
-      />
+      {photoDialogsHost
+        ? createPortal(dialogsContent, photoDialogsHost)
+        : dialogsContent}
     </section>
   );
 };

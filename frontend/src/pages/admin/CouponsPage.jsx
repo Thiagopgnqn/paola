@@ -16,6 +16,7 @@ import {
   FiCopy,
 } from 'react-icons/fi';
 import client from '../../api/client';
+import Modal from '../../components/ui/Modal';
 
 const getRandomCode = () => {
   const prefixes = ['PAOLA', 'CALZADO', 'OFERTA', 'ZAPAS', 'SANDALIAS', 'VERANO', 'BIENVENIDA'];
@@ -378,216 +379,205 @@ const CouponsPage = () => {
       </div>
 
       {/* Modal Crear / Editar */}
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-content/40 backdrop-blur-xs">
-          <div className="bg-surface border border-brand-border/40 rounded-2xl max-w-lg w-full p-6 text-content space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-brand-border/20 pb-3">
-              <h3 className="text-lg font-bold font-display text-content">
-                {editingCoupon ? 'Editar Cupón' : 'Nuevo Cupón de Descuento'}
-              </h3>
+      <Modal
+        isOpen={modalOpen}
+        onClose={() => setModalOpen(false)}
+        maxWidth="max-w-lg"
+        title={editingCoupon ? 'Editar cupón' : 'Nuevo cupón de descuento'}
+      >
+        <form onSubmit={handleSave} className="space-y-4 min-w-0">
+          {/* Código con botón random */}
+          <div className="min-w-0">
+            <label className="block text-xs font-medium text-content-secondary mb-1">
+              Código de cupón *
+            </label>
+            <div className="flex flex-col min-[420px]:flex-row items-stretch min-[420px]:items-center gap-2 min-w-0">
+              <input
+                type="text"
+                required
+                value={formData.code}
+                onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
+                placeholder="Ej: BIENVENIDA10"
+                className="flex-1 min-w-0 w-full min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-sm text-content font-mono font-bold focus:outline-none focus:border-mauve uppercase"
+              />
               <button
-                onClick={() => setModalOpen(false)}
-                className="text-content-secondary hover:text-content p-1"
+                type="button"
+                onClick={() => setFormData({ ...formData, code: getRandomCode() })}
+                className="min-h-[44px] px-3 py-2 bg-surface-elevated hover:bg-brand text-content hover:text-white text-xs font-medium rounded-lg border border-border-strong transition-colors shrink-0"
+                title="Generar código aleatorio"
               >
-                <FiX size={18} />
+                Aleatorio
               </button>
             </div>
-
-            <form onSubmit={handleSave} className="space-y-4">
-              {/* Código con botón random */}
-              <div>
-                <label className="block text-xs font-medium text-content-secondary mb-1">
-                  Código de Cupón *
-                </label>
-                <div className="flex items-center space-x-2">
-                  <input
-                    type="text"
-                    required
-                    value={formData.code}
-                    onChange={(e) => setFormData({ ...formData, code: e.target.value.toUpperCase() })}
-                    placeholder="Ej: BIENVENIDA10"
-                    className="flex-1 bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-sm text-content font-mono font-bold focus:outline-none focus:border-mauve uppercase"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setFormData({ ...formData, code: getRandomCode() })}
-                    className="px-3 py-2 bg-surface-elevated hover:bg-brand text-content hover:text-white text-xs font-medium rounded-lg border border-border-strong transition-colors shrink-0"
-                    title="Generar código aleatorio"
-                  >
-                    Aleatorio
-                  </button>
-                </div>
-              </div>
-
-              {/* Tipo de Beneficio */}
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'PERCENT', label: '% Porcentaje', icon: FiPercent },
-                  { id: 'FIXED_AMOUNT', label: '$ Monto Fijo', icon: FiDollarSign },
-                  { id: 'FREE_SHIPPING', label: 'Envío Gratis', icon: FiTruck },
-                ].map((k) => {
-                  const Icon = k.icon;
-                  return (
-                    <button
-                      key={k.id}
-                      type="button"
-                      onClick={() => setFormData({ ...formData, kind: k.id })}
-                      className={`p-2.5 rounded-lg border text-center transition-all ${
-                        formData.kind === k.id
-                          ? 'bg-brand/50 border-mauve text-content'
-                          : 'bg-canvas border-brand-border/25 text-content-secondary hover:text-content'
-                      }`}
-                    >
-                      <Icon className="mx-auto mb-1" size={14} />
-                      <span className="text-xs font-semibold">{k.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Valor (si no es free shipping) */}
-              {formData.kind !== 'FREE_SHIPPING' && (
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    {formData.kind === 'PERCENT' ? 'Porcentaje de Descuento (%)' : 'Monto de Descuento ($)'}
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    max={formData.kind === 'PERCENT' ? '100' : undefined}
-                    required
-                    value={formData.value}
-                    onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-              )}
-
-              {/* Mínimo y Tope */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Monto Mínimo de Compra ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.minOrderAmount}
-                    onChange={(e) => setFormData({ ...formData, minOrderAmount: e.target.value })}
-                    placeholder="Sin mínimo"
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Tope Máximo de Descuento ($)
-                  </label>
-                  <input
-                    type="number"
-                    min="0"
-                    value={formData.maxDiscountAmount}
-                    onChange={(e) => setFormData({ ...formData, maxDiscountAmount: e.target.value })}
-                    placeholder="Sin tope"
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-              </div>
-
-              {/* Límites de uso */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Límite de Usos Totales
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={formData.usageLimitTotal}
-                    onChange={(e) => setFormData({ ...formData, usageLimitTotal: e.target.value })}
-                    placeholder="Ilimitado"
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Límite por Cliente (email/tel)
-                  </label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={formData.usageLimitPerCustomer}
-                    onChange={(e) => setFormData({ ...formData, usageLimitPerCustomer: e.target.value })}
-                    placeholder="1 uso por persona"
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-              </div>
-
-              {/* Fechas de vigencia */}
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Vigente Desde
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.startsAt}
-                    onChange={(e) => setFormData({ ...formData, startsAt: e.target.value })}
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-content-secondary mb-1">
-                    Vigente Hasta
-                  </label>
-                  <input
-                    type="date"
-                    value={formData.endsAt}
-                    onChange={(e) => setFormData({ ...formData, endsAt: e.target.value })}
-                    className="w-full bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
-                  />
-                </div>
-              </div>
-
-              {/* Acumulable */}
-              <div className="pt-1">
-                <label className="flex items-center space-x-2 text-xs text-content cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={formData.stackableWithPromotions}
-                    onChange={(e) => setFormData({ ...formData, stackableWithPromotions: e.target.checked })}
-                    className="rounded bg-canvas border-brand-border/40 text-brand focus:ring-mauve"
-                  />
-                  <span>Acumulable con otras promociones activas de la tienda</span>
-                </label>
-              </div>
-
-              {errorMsg && (
-                <div className="p-3 bg-status-error-bg border border-status-error-border rounded-lg text-status-error text-xs flex items-center space-x-2">
-                  <FiAlertTriangle size={15} />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-border">
-                <button
-                  type="button"
-                  onClick={() => setModalOpen(false)}
-                  className="px-4 py-2 bg-surface-elevated hover:bg-surface-hover text-content rounded-lg text-xs font-medium border border-border"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 bg-brand text-white hover:bg-brand-deep rounded-lg text-xs font-bold shadow-sm"
-                >
-                  {editingCoupon ? 'Guardar Cambios' : 'Crear Cupón'}
-                </button>
-              </div>
-            </form>
           </div>
-        </div>
-      )}
+
+          {/* Tipo de Beneficio */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2 min-w-0">
+            {[
+              { id: 'PERCENT', label: '% Porcentaje', icon: FiPercent },
+              { id: 'FIXED_AMOUNT', label: '$ Monto Fijo', icon: FiDollarSign },
+              { id: 'FREE_SHIPPING', label: 'Envío Gratis', icon: FiTruck },
+            ].map((k) => {
+              const Icon = k.icon;
+              return (
+                <button
+                  key={k.id}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, kind: k.id })}
+                  className={`min-h-[44px] p-2.5 rounded-lg border text-center transition-all flex items-center justify-center md:block gap-2 ${
+                    formData.kind === k.id
+                      ? 'bg-brand/50 border-mauve text-content'
+                      : 'bg-canvas border-brand-border/25 text-content-secondary hover:text-content'
+                  }`}
+                >
+                  <Icon className="md:mx-auto md:mb-1 shrink-0" size={14} />
+                  <span className="text-xs font-semibold">{k.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Valor (si no es free shipping) */}
+          {formData.kind !== 'FREE_SHIPPING' && (
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                {formData.kind === 'PERCENT' ? 'Porcentaje de descuento (%)' : 'Monto de descuento ($)'}
+              </label>
+              <input
+                type="number"
+                min="1"
+                max={formData.kind === 'PERCENT' ? '100' : undefined}
+                required
+                value={formData.value}
+                onChange={(e) => setFormData({ ...formData, value: Number(e.target.value) })}
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-sm text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+          )}
+
+          {/* Mínimo y Tope */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Monto mínimo de compra ($)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={formData.minOrderAmount}
+                onChange={(e) => setFormData({ ...formData, minOrderAmount: e.target.value })}
+                placeholder="Sin mínimo"
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Tope máximo de descuento ($)
+              </label>
+              <input
+                type="number"
+                min="0"
+                value={formData.maxDiscountAmount}
+                onChange={(e) => setFormData({ ...formData, maxDiscountAmount: e.target.value })}
+                placeholder="Sin tope"
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+          </div>
+
+          {/* Límites de uso */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Límite de usos totales
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={formData.usageLimitTotal}
+                onChange={(e) => setFormData({ ...formData, usageLimitTotal: e.target.value })}
+                placeholder="Ilimitado"
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Límite por cliente (email/tel)
+              </label>
+              <input
+                type="number"
+                min="1"
+                value={formData.usageLimitPerCustomer}
+                onChange={(e) => setFormData({ ...formData, usageLimitPerCustomer: e.target.value })}
+                placeholder="1 uso por persona"
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+          </div>
+
+          {/* Fechas de vigencia */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Vigente desde
+              </label>
+              <input
+                type="date"
+                value={formData.startsAt}
+                onChange={(e) => setFormData({ ...formData, startsAt: e.target.value })}
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+            <div className="min-w-0">
+              <label className="block text-xs font-medium text-content-secondary mb-1">
+                Vigente hasta
+              </label>
+              <input
+                type="date"
+                value={formData.endsAt}
+                onChange={(e) => setFormData({ ...formData, endsAt: e.target.value })}
+                className="w-full min-w-0 min-h-[44px] bg-canvas border border-brand-border/35 rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:border-mauve"
+              />
+            </div>
+          </div>
+
+          {/* Acumulable */}
+          <div className="pt-1">
+            <label className="flex items-center space-x-2 min-h-[44px] text-xs text-content cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.stackableWithPromotions}
+                onChange={(e) => setFormData({ ...formData, stackableWithPromotions: e.target.checked })}
+                className="rounded bg-canvas border-brand-border/40 text-brand focus:ring-mauve"
+              />
+              <span>Acumulable con otras promociones activas de la tienda</span>
+            </label>
+          </div>
+
+          {errorMsg && (
+            <div className="p-3 bg-status-error-bg border border-status-error-border rounded-lg text-status-error text-xs flex items-center space-x-2">
+              <FiAlertTriangle size={15} className="shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-border">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              className="min-h-[44px] px-4 py-2 bg-surface-elevated hover:bg-surface-hover text-content rounded-lg text-xs font-medium border border-border"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              className="min-h-[44px] px-5 py-2 bg-brand text-white hover:bg-brand-deep rounded-lg text-xs font-bold shadow-sm"
+            >
+              {editingCoupon ? 'Guardar Cambios' : 'Crear Cupón'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };
